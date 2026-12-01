@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-01-ly6">
+<html lang="th" data-build="2026-12-01-ly7">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3217,8 +3217,9 @@ function render(){
  const [r,a]=(location.hash.slice(1)||'dashboard').split('/');
  const map={...HR_VIEWS,categoryEditor:()=>{history.replaceState(null,'','#costEditor');viewCostEditor()},reqApprove:viewReqApprove,salesReq:viewSalesReq,coordHist:viewCoordHist,myRequests:viewMyRequests,adminCenter:viewAdminCenter,productNew:()=>viewProductEdit('new'),receiveCenter:viewReceiveCenter,issueCenter:viewIssueCenter,accessControl:viewAccessControl,dashboard:viewDash,stockValue:viewStockValuation,costEditor:viewCostEditor,suppliers:viewSuppliers,warehouses:viewWarehouses,warehouse:viewWarehouse,purchaseOrders:viewPurchaseOrders,poNew:viewPONew,poEdit:viewPOEdit,po:viewPODetail,chinaStock:()=>{S.psrc='CN';S.pcat='';S.pstat='all';viewProducts()},products:viewProducts,outOfStock:viewOutOfStock,product:viewProduct,productEdit:viewProductEdit,inCN:()=>viewForm('IN','CN'),inTH:()=>viewForm('IN','TH'),out:()=>S.form&&S.form.type==='OUT'&&S.form.reqId?viewForm('OUT'):newForm('OUT'),transfer:()=>DEV_ROUTES.has('transfer')?viewDevNotice('transfer','ย้ายระหว่างคลัง','ย้ายสินค้าระหว่างคลัง / Location โดยยอดรวมไม่เปลี่ยน'):viewForm('TRANSFER'),adjust:()=>viewForm('ADJUST'),requests:viewRequests,reqnew:()=>viewForm('REQ'),docs:viewDocs,reorder:viewReorder,jobs:viewJobs,reports:viewReports,scan:viewScan,labels:viewLabels,settings:viewMasters};
  if(!routeAllowed(r)){
-  toast('ไม่มีสิทธิ์เข้าถึงเมนูนี้ กรุณาติดต่อผู้ดูแลระบบ','err');
-  if(r!=='dashboard'){location.hash='dashboard';return}
+  const home=navList(S.user.role).find(n=>n.length>1&&n[4]!=='hidden'&&!DEV_ROUTES.has(n[1])&&routeAllowed(n[1]));
+   if(r!=='dashboard')toast('ไม่มีสิทธิ์เข้าถึงเมนูนี้ กรุณาติดต่อผู้ดูแลระบบ','err');
+   if(home&&home[1]!==r){location.hash=home[1];return}
   $('#app').innerHTML='<div class="login"><div class="box"><h1>ไม่มีสิทธิ์เข้าใช้งาน</h1><p>กรุณาติดต่อผู้ดูแลระบบ</p><button class="btn" onclick="logout()">ออกจากระบบ</button></div></div>';
   return;
  }
