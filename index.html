@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-01-ly4">
+<html lang="th" data-build="2026-12-01-ly5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1793,6 +1793,7 @@ input[type=date]{min-width:0;max-width:100%}
 .ac-mhead h2{margin:0 0 4px}
 tr.ac-on td{background:#fff7ed}
 #modal .no-list li.moved{background:#fff7ed;transition:background 1s}
+.ac-eye{width:28px;height:28px;font-size:14px;vertical-align:middle;margin-left:4px}.ac-eye.on{background:#fff7ed}.ac-pin b{font-family:ui-monospace,monospace;letter-spacing:.12em}
 /* ---------- ใบ PO Tops (layout mirrors the original สมุดบิลเงินสด page) ---------- */
 .tp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
 .tp-stat{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -3037,7 +3038,7 @@ async function setUserPin(id){if(!S.user||S.user.role!=='admin')return toast('�
  if(!/^\d{4}$/.test(a))return toast('PIN ต้องเป็นตัวเลข 4 หลัก','err');if(a!==b)return toast('ยืนยันรหัสผ่านไม่ตรงกัน','err');
  if(!confirm('เปลี่ยนรหัสผ่านของ '+u.name+' ?\nผู้ใช้นี้จะถูกออกจากระบบทุกเครื่อง'))return;
  const btn=$('#ac_pin_ok');if(btn)btn.disabled=true;
- try{await rpc('ly_set_pin',{p_token:token(),p_user:id,p_pin:a});$('#ac_pin1').value='';$('#ac_pin2').value='';toast('เปลี่ยนรหัสผ่านของ '+u.name+' แล้ว','ok');try{await reloadSnapshot()}catch(x){}}catch(e){toast(e.message||'เปลี่ยนรหัสผ่านไม่สำเร็จ','err')}finally{if(btn)btn.disabled=false}}
+ try{await rpc('ly_set_pin',{p_token:token(),p_user:id,p_pin:a});$('#ac_pin1').value='';$('#ac_pin2').value='';toast('เปลี่ยนรหัสผ่านของ '+u.name+' แล้ว','ok');if(S.acPins)S.acPins[id]=a;try{await reloadSnapshot()}catch(x){}viewAccessControl()}catch(e){toast(e.message||'เปลี่ยนรหัสผ่านไม่สำเร็จ','err')}finally{if(btn)btn.disabled=false}}
 function resetUserAccess(id){
  if(S.user.role!=='admin')return;
  const u=U(id);if(!u)return;
@@ -6696,10 +6697,11 @@ function acMembersHtml(chosen){
  const all=(S.db.users||[]).slice().sort((a,b)=>(a.active===false?1:0)-(b.active===false?1:0)||(a.role==='admin'?1:0)-(b.role==='admin'?1:0)||String(a.name||'').localeCompare(String(b.name||''),'th'));
  const dept=id=>{const d=(S.db.departments||[]).find(x=>x.id===id||x.name===id);return d?d.name:(id||'-')};
  const rows=all.map(u=>{const on=chosen&&chosen.id===u.id,me=u.id===S.user.id;return `<tr class="${on?'ac-on':''}"><td><b>${esc(u.name||'-')}</b>${me?' <span class="pill b">คุณ</span>':''}</td><td>${esc(ROLES[u.role]||u.role||'-')}</td><td>${esc(dept(u.dept))}</td>
-  <td>${u.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td class="sub">${Array.isArray(u.permissions)?'กำหนดเฉพาะคน':'ตามตำแหน่ง'}</td>
+  <td>${u.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td class="sub">${Array.isArray(u.permissions)?'กำหนดเฉพาะคน':'ตามตำแหน่ง'}</td><td>${acPinCell(u.id)}</td>
   <td class="hr-act"><button class="btn sm ${on?'':'sec'}" onclick="S.accessUser='${u.id}';viewAccessControl();setTimeout(()=>{const p=document.getElementById('acPerm');p&&p.scrollIntoView({behavior:'smooth',block:'start'})},50)">${ic('check',15)} สิทธิ์</button><button class="btn sm sec" onclick="acMemberEdit('${u.id}')">${ic('edit',15)} แก้ไข</button>${me?'':`<button class="btn sm sec" style="color:var(--r)" onclick="acMemberDel('${u.id}')">${ic('trash',15)} ลบ</button>`}</td></tr>`}).join('');
+ if(!S.acPins)setTimeout(acLoadPins,0);
  return `<div class="panel"><div class="ac-mhead"><div><h2>${ic('job')} สมาชิก / บัญชีผู้ใช้งาน <span class="pill n">${all.filter(u=>u.active!==false).length} คนที่ใช้งาน</span></h2><p class="sub">เพิ่ม แก้ไข ปิดใช้งาน หรือลบสมาชิก แล้วกด "สิทธิ์" เพื่อกำหนดเมนูของแต่ละคนด้านล่าง</p></div><button class="btn" onclick="acMemberEdit()">${ic('plus')} เพิ่มสมาชิก</button></div>
- <div class="tw"><table class="t"><thead><tr><th>ชื่อที่ใช้เข้าระบบ</th><th>ตำแหน่ง</th><th>แผนก</th><th>สถานะ</th><th>สิทธิ์</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="sub" style="text-align:center">ยังไม่มีสมาชิก</td></tr>'}</tbody></table></div>
+ <div class="tw"><table class="t"><thead><tr><th>ชื่อที่ใช้เข้าระบบ</th><th>ตำแหน่ง</th><th>แผนก</th><th>สถานะ</th><th>สิทธิ์</th><th>PIN <button class="icon-btn ac-eye" type="button" title="แสดง / ซ่อน PIN" aria-label="แสดง / ซ่อน PIN" onclick="S.acShow=!S.acShow;acPinsPaint()">👁</button></th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="sub" style="text-align:center">ยังไม่มีสมาชิก</td></tr>'}</tbody></table></div>
  <p class="sub" style="margin-top:8px">สมาชิกที่เคยทำรายการในระบบแล้ว (รับ/เบิกสินค้า ขอเบิก PR ฯลฯ) ลบไม่ได้เพื่อเก็บประวัติ ให้เปลี่ยนสถานะเป็น "ปิดใช้งาน" แทน — บัญชีที่ปิดจะเข้าระบบไม่ได้และไม่แสดงในหน้าเข้าสู่ระบบ</p></div>`;
 }
 function acMemberEdit(id){
@@ -6710,8 +6712,8 @@ function acMemberEdit(id){
   <div class="field"><label for="am_role">ตำแหน่ง (สิทธิ์เริ่มต้น) <span class="req">*</span></label><select id="am_role" ${me?'disabled':''}>${Object.keys(ROLES).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${esc(ROLES[r])}</option>`).join('')}</select></div>
   <div class="field"><label for="am_dept">แผนก</label><select id="am_dept"><option value="">— ไม่ระบุ —</option>${act('departments').map(d=>`<option value="${esc(d.id)}" ${u.dept===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
   <div class="field"><label for="am_active">สถานะ</label><select id="am_active" ${me?'disabled':''}><option value="1" ${u.active!==false?'selected':''}>ใช้งาน</option><option value="0" ${u.active===false?'selected':''}>ปิดใช้งาน (เข้าระบบไม่ได้)</option></select></div>
-  ${id?'':`<div class="field"><label for="am_pin">รหัสผ่าน (PIN) <span class="req">*</span></label><input id="am_pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="ตัวเลข 4 หลัก"></div><div class="field"><label for="am_pin2">ยืนยันรหัสผ่าน <span class="req">*</span></label><input id="am_pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="ตัวเลข 4 หลัก"></div>`}
- </div>${id?'<p class="sub">เปลี่ยนรหัสผ่านได้ที่ส่วน "รหัสผ่าน (PIN)" ด้านล่างของหน้านี้ · ถ้าเปลี่ยนตำแหน่ง สิทธิ์จะกลับเป็นค่าเริ่มต้นของตำแหน่งใหม่</p>':'<p class="sub">หลังเพิ่มแล้ว กำหนดเมนูที่ใช้ได้เพิ่มเติมในส่วน "สิทธิ์ของ…" ด้านล่าง</p>'}
+  ${`<div class="field"><label for="am_pin">${id?'PIN ใหม่ (เว้นว่างถ้าไม่เปลี่ยน)':'รหัสผ่าน (PIN) <span class="req">*</span>'}</label><input id="am_pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="ตัวเลข 4 หลัก"></div><div class="field"><label for="am_pin2">ยืนยัน PIN${id?'':' <span class="req">*</span>'}</label><input id="am_pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="ตัวเลข 4 หลัก"></div>`}
+ </div>${id?'<p class="sub">เปลี่ยน PIN แล้วผู้ใช้นี้จะถูกออกจากระบบทุกเครื่อง · ถ้าเปลี่ยนตำแหน่ง สิทธิ์จะกลับเป็นค่าเริ่มต้นของตำแหน่งใหม่</p>':'<p class="sub">หลังเพิ่มแล้ว กำหนดเมนูที่ใช้ได้เพิ่มเติมในส่วน "สิทธิ์ของ…" ด้านล่าง</p>'}
  <div class="btns" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="am_ok" onclick="acMemberSave('${id||''}')">${ic('check')} บันทึก</button></div>`);
  setTimeout(()=>{const n=$('#am_name');n&&n.focus()},50);
 }
@@ -6721,15 +6723,17 @@ async function acMemberSave(id){
  if(!name)return toast('กรุณากรอกชื่อ','err');
  if((S.db.users||[]).some(x=>x.id!==id&&String(x.name||'').trim()===name))return toast('มีสมาชิกชื่อนี้แล้ว — ใช้ชื่อที่ไม่ซ้ำเพื่อไม่ให้สับสนตอนเข้าระบบ','err');
  let pin='';
- if(!id){pin=$('#am_pin').value.trim();if(!/^\d{4}$/.test(pin))return toast('PIN ต้องเป็นตัวเลข 4 หลัก','err');if(pin!==$('#am_pin2').value.trim())return toast('ยืนยันรหัสผ่านไม่ตรงกัน','err')}
+ pin=$('#am_pin').value.trim();if(!id||pin||$('#am_pin2').value.trim()){if(!/^\d{4}$/.test(pin))return toast('PIN ต้องเป็นตัวเลข 4 หลัก','err');if(pin!==$('#am_pin2').value.trim())return toast('ยืนยัน PIN ไม่ตรงกัน','err')}
  const btn=$('#am_ok');if(btn)btn.disabled=true;
  try{
   if(id){const u=U(id);if(!u)return;const old=JSON.stringify(u);
    if(id===S.user.id){u.name=name;u.dept=dept}else{if(u.role!==role){delete u.permissions;delete u.menuAccess}Object.assign(u,{name,role,dept,active})}
-   audit('users',id,old,u);await save();toast('บันทึกข้อมูล '+name+' แล้ว','ok');
+   audit('users',id,old,u);await save();
+   if(pin){await rpc('ly_set_pin',{p_token:token(),p_user:id,p_pin:pin});if(S.acPins)S.acPins[id]=pin;try{await reloadSnapshot()}catch(x){}}
+   toast('บันทึกข้อมูล '+name+(pin?' และเปลี่ยน PIN':'')+' แล้ว','ok');
   }else{const u={id:uid(),name,role,dept,active};S.db.users.push(u);audit('users',u.id,null,u);await save();
    if(!U(u.id)||U(u.id)._rev==null)throw new Error('เพิ่มสมาชิกไม่สำเร็จ กรุณาลองใหม่');
-   await rpc('ly_set_pin',{p_token:token(),p_user:u.id,p_pin:pin});try{await reloadSnapshot()}catch(x){} /* set_pin bumps the row version */S.accessUser=u.id;toast('เพิ่มสมาชิก '+name+' แล้ว','ok')}
+   await rpc('ly_set_pin',{p_token:token(),p_user:u.id,p_pin:pin});if(S.acPins)S.acPins[u.id]=pin;try{await reloadSnapshot()}catch(x){} /* set_pin bumps the row version */S.accessUser=u.id;toast('เพิ่มสมาชิก '+name+' แล้ว','ok')}
   closeModal();viewAccessControl();
  }catch(e){toast(e.message||'บันทึกไม่สำเร็จ','err')}finally{if(btn)btn.disabled=false}
 }
@@ -6741,6 +6745,10 @@ async function acMemberDel(id){
   if(S.accessUser===id)S.accessUser='';toast('ลบสมาชิก '+u.name+' แล้ว','ok');viewAccessControl();
  }catch(e){toast(e.message||'ลบไม่สำเร็จ','err')}
 }
+
+function acPinCell(id){const p=S.acPins&&S.acPins[id];return `<span class="ac-pin" data-u="${esc(id)}">${!S.acPins?'…':p?(S.acShow?`<b>${esc(p)}</b>`:'••••'):'<small class="sub" title="จะแสดงหลังผู้ใช้นี้เข้าระบบครั้งถัดไป หรือเมื่อตั้ง PIN ใหม่">ยังไม่ทราบ</small>'}</span>`}
+function acPinsPaint(){document.querySelectorAll('.ac-pin').forEach(el=>{el.outerHTML=acPinCell(el.dataset.u)});const e=document.querySelector('.ac-eye');if(e)e.classList.toggle('on',!!S.acShow)}
+async function acLoadPins(){if(!S.user||S.user.role!=='admin'||S.acPinsLoading)return;S.acPinsLoading=true;try{S.acPins=await rpc('ly_user_pins',{p_token:token()})||{}}catch(e){S.acPins={}}finally{S.acPinsLoading=false}acPinsPaint()}
 
 </script>
 </body>
