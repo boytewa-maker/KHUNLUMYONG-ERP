@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-01-ly1">
+<html lang="th" data-build="2026-12-01-ly2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1789,6 +1789,53 @@ input[type=date]{min-width:0;max-width:100%}
  body.hr-printing .hr-orgwrap{overflow:visible}
  body.hr-printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* ---------- ใบ PO Tops ---------- */
+.tp-tag{display:inline-block;color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tp-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2);margin-top:4px}
+.tp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tp-mini td,.tp-mini th{padding-top:7px;padding-bottom:7px}
+.tp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;max-height:132px;overflow:auto}
+.tp-chips .chip{font-size:12.5px}
+.tp-chips .chip:not(.tp-main):not(.on){opacity:.75}
+.tp-head,.tp-row{display:grid;grid-template-columns:28px 92px minmax(0,1fr) 110px 110px 40px;gap:8px;align-items:center}
+.tp-head{font-size:12px;color:var(--mute);padding:0 0 4px}
+.tp-head .num{text-align:right}
+.tp-row{margin-bottom:6px}
+.tp-row input{width:100%;min-width:0}
+.tp-row .tp-a{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tp-empty{padding:10px 0}
+.tp-warn{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:600}
+/* paper */
+.tp-paper{position:relative;font-size:14.5px}
+.tp-copy{position:absolute;top:22px;right:40px;color:#dc2626;font-weight:700;font-size:16px}
+.tp-lh{display:flex;justify-content:space-between;gap:16px;padding-left:12%;line-height:1.55}
+.tp-lh-r{text-align:right;white-space:nowrap;align-self:flex-end}
+.tp-title{text-align:center;font-weight:700;font-size:19px;line-height:1.35;margin:18px 0 12px}
+.tp-meta{margin:2px 0}
+.tp-tbl{margin-top:12px}
+.tp-tbl th{background:#fff;font-weight:400;text-align:right}
+.tp-tbl th.c{text-align:center}
+.tp-tbl .hr-tot td{font-weight:400;background:#fff}
+.tp-sign{display:flex;align-items:flex-end;gap:12px;margin:34px 0 0 12%}
+.tp-sign span{flex:0 1 320px;border-bottom:1px solid #111827;height:22px}
+@media (max-width:700px){
+ .tp-head{display:none}
+ .tp-row{grid-template-columns:24px 1fr 1fr 40px;padding:8px 0;border-bottom:1px dashed var(--line)}
+ .tp-row .tp-n{grid-column:2/4;grid-row:1}
+ .tp-row .tp-q{grid-column:2;grid-row:2}
+ .tp-row .tp-p{grid-column:3;grid-row:2}
+ .tp-row .tp-a{grid-column:2/4;grid-row:3}
+ .tp-row .icon-btn{grid-column:4;grid-row:1}
+ .tp-lh{padding-left:0;flex-direction:column}.tp-lh-r{text-align:left;align-self:auto}
+ .tp-sign{margin-left:0}
+ .tp-copy{top:10px;right:14px}
+}
+@media print{
+ body.hr-printing .tp-paper{font-size:14pt}
+ body.hr-printing .tp-copy{top:0;right:0}
+}
+.tp-row .rqf-no{margin:0;align-self:center}
 </style>
 </head>
 <body>
@@ -1904,7 +1951,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hr',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],costEditor:['productEdit','cost'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hr',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTops:['salesView','salesEdit'],costEditor:['productEdit','cost'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -2355,6 +2402,7 @@ const NAV=[
  ['hr','hrPayroll','money','สลิปเงินเดือน'],
  ['hr','hrOrg','layers','ผังองค์กร'],
  ['salesView','hrSales','rep','ยอดขาย'],
+ ['salesView','hrTops','cart','ใบ PO Tops'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
  ['ผู้ดูแลระบบ'],
  ['value','stockValue','money','รายงานมูลค่าสต็อก'],
@@ -3389,9 +3437,9 @@ function wmZoneStats(){
   return {c,n:ps.length,inStock:ps.length-st.out,st,tone:st.out&&st.out>=ps.length/2?'bad':(st.r||st.y||st.out)?'warn':'ok'}}).filter(z=>z.n>0)
   .sort((a,b)=>b.n-a.n||a.c.name.localeCompare(b.c.name,'th'))}
 /* ---------- Warehouse visual: white + ice-blue isometric picture ----------
-   One marker per product category on assets/warehouse-ice.webp (1672×941 px).
+   One marker per product category on warehouse-ice.webp (1672×941 px).
    Only the selected category shows a card; every number comes from the live ledger. */
-const WI_W=1671,WI_H=941,WI_IMG='assets/warehouse-2c.webp';
+const WI_W=1671,WI_H=941,WI_IMG='warehouse-2c.webp';
 /* the picture shows 2 warehouses: left = อุปกรณ์ออกบูธ · หมึก · วัสดุสิ้นเปลือง, right = วัสดุงานพิมพ์ · วัสดุแผ่น */
 const WH_BUILDINGS=[{id:'A',name:'คลัง 1',groups:['booth','ink','consum']},{id:'B',name:'คลัง 2',groups:['print','sheet']}];
 const WI_GSPOT={booth:[650,500],ink:[212,425],consum:[525,345],print:[1135,440],sheet:[1400,480]};
@@ -3436,7 +3484,7 @@ function outAlertCard(){
  const list=alertProducts(),n=list.length,tot=totals(balances()),out=list.filter(p=>(tot[p.id]||0)<=0).length;
  if(!n)return `<section class="oa ok"><span class="oa-ok-ic">${ic('check',22)}</span><div><b>ไม่มีสินค้าใกล้หมด</b><small>ทุกรายการยังสูงกว่าจุด Min</small></div></section>`;
  return `<button type="button" class="oa" onclick="go('reorder')" aria-label="ต้องตรวจสอบ สินค้าใกล้หมด ${n} รายการ — ดูรายการ">
-  <span class="oa-art"><img src="assets/mascot-alert.webp" alt="" width="760" height="486" decoding="async"><span class="oa-sign"><b>สินค้าใกล้หมด</b><span><strong>${fq(n)}</strong> รายการ</span></span></span>
+  <span class="oa-art"><img src="mascot-alert.webp" alt="" width="760" height="486" decoding="async"><span class="oa-sign"><b>สินค้าใกล้หมด</b><span><strong>${fq(n)}</strong> รายการ</span></span></span>
   <span class="oa-foot"><span>ถึงจุด Min ${fq(n-out)} · หมด ${fq(out)}</span><u>ดูรายการสินค้าใกล้หมด →</u></span>
   <span class="oa-m"><small>ต้องตรวจสอบ</small><b>สินค้าใกล้หมด <strong>${fq(n)}</strong> รายการ</b><u>ดูรายการ →</u></span></button>`}
 function viewOutOfStock(){
@@ -3452,11 +3500,11 @@ function dmHot(i,on){document.querySelectorAll(`.dm [data-i="${i}"]`).forEach(e=
 
 /* ---------- Warehouse rooms: categories grouped into a few rooms (illustrative grouping, live numbers) ---------- */
 const ROOMS=[
- {id:'signs',name:'โครงและป้ายตั้ง',img:'assets/room-signs.webp',re:/backdrop|pop.?up|roll.?up|hanging|แขวน|ขาตั้ง|โครง/i},
- {id:'event',name:'อุปกรณ์งานอีเวนต์',img:'assets/room-event.webp',re:/เต็นท์|tent|ธง|flag|เคาน์เตอร์|โต๊ะ|counter|ออกบูธ|booth/i},
- {id:'light',name:'ไฟและ LED',img:'assets/room-light.webp',re:/ไฟ|led|light/i},
- {id:'print',name:'วัสดุพิมพ์',img:'assets/room-print.webp',re:/หมึก|ink|ผ้า|fabric|ไวนิล|vinyl|สติ๊กเกอร์|sticker|กระดาษ|paper/i},
- {id:'parts',name:'วัสดุและอะไหล่',img:'assets/room-parts.webp',re:/วัสดุ|อะไหล่|part|supply/i}];
+ {id:'signs',name:'โครงและป้ายตั้ง',img:'room-signs.webp',re:/backdrop|pop.?up|roll.?up|hanging|แขวน|ขาตั้ง|โครง/i},
+ {id:'event',name:'อุปกรณ์งานอีเวนต์',img:'room-event.webp',re:/เต็นท์|tent|ธง|flag|เคาน์เตอร์|โต๊ะ|counter|ออกบูธ|booth/i},
+ {id:'light',name:'ไฟและ LED',img:'room-light.webp',re:/ไฟ|led|light/i},
+ {id:'print',name:'วัสดุพิมพ์',img:'room-print.webp',re:/หมึก|ink|ผ้า|fabric|ไวนิล|vinyl|สติ๊กเกอร์|sticker|กระดาษ|paper/i},
+ {id:'parts',name:'วัสดุและอะไหล่',img:'room-parts.webp',re:/วัสดุ|อะไหล่|part|supply/i}];
 function roomsData(){
  const src=S.dsrc||'',bal=balances(),tot=totals(bal);const qty=p=>src?bq(bal,p.id,null,src):(tot[p.id]||0);
  const rooms=ROOMS.map(r=>({...r,cats:[]}));const other=rooms[rooms.length-1];
@@ -6359,6 +6407,225 @@ function hrPickEmp(kind){
 function hrSaleNew(type){if(!hrCan.salesEdit())return toast('บัญชีนี้ไม่มีสิทธิ์สร้างเอกสารการขาย','err');location.hash='hrSales';setTimeout(()=>{hrSaleEdit();setTimeout(()=>{const el=$('#hf_docType');if(el)el.value=type},60)},400)}
 
 const HR_VIEWS={hrEmployees:viewHrEmployees,hrDispatch:viewHrDispatch,hrPayroll:viewHrPayroll,hrOrg:viewHrOrg,hrDocs:viewHrDocs,hrSales:viewHrSales};
+
+/* ===================== ใบ PO Tops (บิลเงินสดส่ง Tops / เซ็นทรัลฟู้ดรีเทล) ===================== */
+const TOPS_CO={name:'ห้างหุ้นส่วนจำกัด คุณลำยอง (สำนักงานใหญ่)',addr1:'83 ซ.ประชานุกูล 3 ซอย 1',addr2:'แขวงวงศ์ส่วาง เขตบางซื่อ กรุงเทพ 10800'};
+const TOPS_BRANCHES={
+ 'ลาดพร้าว':{customer:'เซ็นทรัลฟู้ดรีเทล บจ.สาขาลาดพร้าว',address:'1697 ถ.พหลโยธิน แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร 10900',color:'#4C7A57',
+  items:['LY ผลไม้ตัดแต่ง 49 บาท','LY ผลไม้ตัดแต่ง 59 บาท','LY ผลไม้ราคา 69 บาท','น้ำมะพร้าว','LY ผลไม้ตัดแต่ง 79 บาท','LY ผลไม้ตัดแต่ง 89 บาท','ขนุนแกะแพ็ค','มะพร้าวนอกกะลา','น้ำปลาหวาน','มะขามป้อม','GI สับปะรดภูแล','เสาวรส','สตรอเบอร์รี่เชียงใหม่','เคปกู๊ดเบอรี่']},
+ 'สุขุมวิท':{customer:'เซ็นทรัลฟู้ดรีเทล บจ.สาขาสุขุมวิท',address:'เลขที่ 259 ถนนสุขุมวิท แขวงคลองเตยเหนือ เขตวัฒนา กรุงเทพมหานคร 10110',color:'#E8873A',
+  items:['ส้มโอขาวน้ำผึ้งแพ็ค','LY ผลไม้ราคา 69 บาท','LY ผลไม้ตัดแต่ง 79 บาท','LY ผลไม้ตัดแต่ง 89 บาท','แก้วมังกร','เสาวรส']},
+ 'เอกมัย':{customer:'เซ็นทรัลฟู้ดรีเทล บจ.สาขาเอกมัย',address:'เลขที่ 257/3 ซอย สุขุมวิท 63(เอกมัย) แขวงคลองตันเหนือ เขตวัฒนา กรุงเทพมหานคร 10110',color:'#6B3654',
+  items:['ส้มโอขาวน้ำผึ้งแพ็ค','LY ผลไม้ตัดแต่ง 79 บาท','LY ผลไม้ตัดแต่ง 89 บาท']}};
+const TOPS_PRICES={'LY ผลไม้ตัดแต่ง 49 บาท':39.20,'LY ผลไม้ตัดแต่ง 59 บาท':47.20,'LY ผลไม้ราคา 69 บาท':55.20,'น้ำมะพร้าว':63.20,'LY ผลไม้ตัดแต่ง 79 บาท':63.20,'LY ผลไม้ตัดแต่ง 89 บาท':71.20,
+ 'ขนุนแกะแพ็ค':63.20,'มะพร้าวนอกกะลา':71.20,'มะขามป้อม':159.20,'GI สับปะรดภูแล':135.20,'เสาวรส':111.20,'ส้มโอขาวน้ำผึ้งแพ็ค':119.20,'น้ำปลาหวาน':145.27,'สตรอเบอร์รี่เชียงใหม่':103.20,'เคปกู๊ดเบอรี่':71.20};
+const TOPS_KG=new Set(['มะขามป้อม','GI สับปะรดภูแล','เสาวรส','น้ำปลาหวาน','แก้วมังกร']);
+const TOPS_FALLBACK_COLORS=['#D9A441','#8C6239','#C97B84','#345943','#1e5fa8','#0d9488'];
+const tpUnit=n=>TOPS_KG.has(n)?'กก.':'แพ็ค';
+const tpTotal=b=>(b.items||[]).reduce((s,it)=>s+hrN(it.amount),0);
+const tpDate=s=>{if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m+'/'+(+y+543)};
+const tpBranches=()=>{const set=new Set(Object.keys(TOPS_BRANCHES));hrRows('topspo').forEach(b=>{if(b.branch)set.add(b.branch)});return [...set]};
+function tpColor(br){if(TOPS_BRANCHES[br])return TOPS_BRANCHES[br].color;const extra=tpBranches().filter(b=>!TOPS_BRANCHES[b]);return TOPS_FALLBACK_COLORS[Math.max(0,extra.indexOf(br))%TOPS_FALLBACK_COLORS.length]}
+const tpSorted=()=>hrRows('topspo').slice().sort((a,b)=>String(a.date||'').localeCompare(b.date||'')||String(a.orderNo||'').localeCompare(b.orderNo||''));
+/* latest unit price actually used on a bill wins over the default list (prices drift over time) */
+function tpPrices(){const p=Object.assign({},TOPS_PRICES);tpSorted().forEach(b=>(b.items||[]).forEach(it=>{if(it.name&&hrN(it.unitPrice)>0)p[it.name]=hrN(it.unitPrice)}));return p}
+function tpKnownItems(){const set=new Set(Object.keys(TOPS_PRICES));Object.values(TOPS_BRANCHES).forEach(t=>t.items.forEach(n=>set.add(n)));hrRows('topspo').forEach(b=>(b.items||[]).forEach(it=>it.name&&set.add(it.name)));return [...set]}
+function tpBranchInfo(br){const t=TOPS_BRANCHES[br];if(t)return {customer:t.customer,address:t.address};const last=tpSorted().filter(b=>b.branch===br).pop();return {customer:last?last.customer||'':'',address:last?last.address||'':''}}
+function tpNextNo(){let best='';hrRows('topspo').forEach(b=>{const x=String(b.orderNo||'');if(/^\d+$/.test(x)&&(!best||+x>+best))best=x});return best?String(+best+1).padStart(best.length,'0'):''}
+
+/* Thai baht text — mirrors the original Word template's convention (e.g. 0.05 -> "ศูนย์ห้าสตางค์") */
+function tpBahtText(amount){
+ const DIGIT=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],POS=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+ const grp=s=>{s=s.replace(/^0+/,'');let out='';const len=s.length;for(let i=0;i<len;i++){const d=+s[i],p=len-i-1;if(d===0)continue;
+  if(p===0&&d===1&&len>1)out+='เอ็ด';else if(p===1&&d===1)out+='สิบ';else if(p===1&&d===2)out+='ยี่สิบ';else out+=DIGIT[d]+POS[p]}return out};
+ const intText=s=>{s=s.replace(/^0+/,'')||'0';if(s==='0')return 'ศูนย์';const g=[];while(s.length){g.unshift(s.slice(-6));s=s.slice(0,-6)}
+  let out='';g.forEach((x,i)=>{if(+x>0)out+=grp(x)+(i<g.length-1?'ล้าน':'');else if(i<g.length-1&&g.slice(i+1).some(y=>+y>0))out+='ล้าน'});return out};
+ const [ip,dp]=Math.abs(+amount||0).toFixed(2).split('.');
+ const st=dp==='00'?'ถ้วน':dp[0]==='0'?'ศูนย์'+(dp[1]==='0'?'':DIGIT[+dp[1]])+'สตางค์':grp(dp)+'สตางค์';
+ return intText(ip)+'บาท '+st;
+}
+
+/* ---------- page ---------- */
+function tpPeriod(){const p=S.tpPer||'all',now=new Date(),y=now.getFullYear(),m=now.getMonth();
+ if(p==='month')return [ld(new Date(y,m,1)),ld(new Date(y,m+1,0))];
+ if(p==='prev')return [ld(new Date(y,m-1,1)),ld(new Date(y,m,0))];
+ if(p==='year')return [y+'-01-01',y+'-12-31'];
+ if(p==='custom')return [S.tpFrom||y+'-01-01',S.tpTo||ld()];
+ return ['0000-01-01','9999-12-31']}
+function viewHrTops(){
+ hrPage('hrTops','ใบ PO Tops',['topspo'],()=>{
+  if(!hrCan.sales())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
+  const [f,t]=tpPeriod(),br=S.tpBr||'',q=(S.tpq||'').toLowerCase(),canEdit=hrCan.salesEdit();
+  const inP=tpSorted().filter(b=>(b.date||'')>=f&&(b.date||'')<=t);
+  const scoped=inP.filter(b=>!br||b.branch===br);
+  const list=scoped.filter(b=>!q||((b.orderNo||'')+' '+(b.customer||'')+' '+(b.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(q)).reverse();
+  const total=scoped.reduce((s,b)=>s+tpTotal(b),0);
+  // branch ranking (always across all branches in the period)
+  const byBr={};inP.forEach(b=>{const k=b.branch||'ไม่ระบุ';byBr[k]=byBr[k]||{n:0,v:0};byBr[k].n++;byBr[k].v+=tpTotal(b)});
+  const rank=Object.entries(byBr).sort((a,b)=>b[1].v-a[1].v);
+  // top items within branch filter
+  const byIt={};scoped.forEach(b=>(b.items||[]).forEach(it=>{const k=it.name||'-';byIt[k]=byIt[k]||{q:0,v:0};byIt[k].q+=hrN(it.qty);byIt[k].v+=hrN(it.amount)}));
+  const topIt=Object.entries(byIt).sort((a,b)=>b[1].v-a[1].v).slice(0,10);
+  const medal=i=>i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1);
+  // monthly stacked bars by branch
+  const months=[...new Set(scoped.map(b=>(b.date||'').slice(0,7)))].filter(Boolean).sort().slice(-24);
+  const brs=br?[br]:[...new Set(scoped.map(b=>b.branch||'ไม่ระบุ'))];
+  const mv={};scoped.forEach(b=>{const k=(b.date||'').slice(0,7),r=b.branch||'ไม่ระบุ';mv[k]=mv[k]||{};mv[k][r]=(mv[k][r]||0)+tpTotal(b)});
+  const mTot=k=>Object.values(mv[k]||{}).reduce((a,v)=>a+v,0),max=Math.max(1,...months.map(mTot));
+  const bw=Math.max(16,Math.min(46,Math.floor(640/Math.max(1,months.length))-8)),W=Math.max(320,months.length*(bw+8)+34),H=176;
+  const bars=months.map((k,i)=>{let y=142;const x=26+i*(bw+8);const segs=brs.map(r=>{const v=(mv[k]||{})[r]||0;if(!v)return '';const h=Math.max(1,Math.round(v/max*124));y-=h;return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${tpColor(r)}"><title>${esc(r)} · ${esc(monthTH(k))}: ${hrM(v)} บาท</title></rect>`}).join('');
+   const v=mTot(k);return `<g>${segs}<text x="${x+bw/2}" y="158" font-size="10" text-anchor="middle" fill="#71839c">${TH_MON_S[+k.slice(5)-1]}</text><text x="${x+bw/2}" y="170" font-size="9" text-anchor="middle" fill="#9aa8bb">${String(+k.slice(0,4)+543).slice(2)}</text><text x="${x+bw/2}" y="${y-4}" font-size="9.5" text-anchor="middle" fill="#334155">${v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(1)+'k':Math.round(v)}</text></g>`}).join('');
+  const legend=brs.length>1?`<div class="tp-legend">${brs.map(r=>`<span><i style="background:${tpColor(r)}"></i>${esc(r)}</span>`).join('')}</div>`:'';
+  const topBr=rank[0];
+  const rows=list.map(b=>`<tr><td>${tpDate(b.date)}</td><td><b>${esc(b.orderNo||'-')}</b></td><td><span class="tp-tag" style="background:${tpColor(b.branch)}">${esc(b.branch||'ไม่ระบุ')}</span></td><td>${esc(b.customer||'-')}</td><td class="num">${(b.items||[]).length}</td><td class="num"><b>${hrM(tpTotal(b))}</b></td>
+   <td class="hr-act"><button class="btn sm sec" onclick="tpView('${b.id}')">${ic('print',15)} ดู / พิมพ์</button><button class="btn sm sec" onclick="tpDocx('${b.id}',this)">${ic('dl',15)} Word</button>${canEdit?`<button class="btn sm sec" onclick="tpEdit('${b.id}')">${ic('edit',15)} แก้ไข</button>`:''}</td></tr>`).join('');
+  return `<div class="grid4"><div class="kpi grn"><div class="h"><span class="ico">${ic('money')}</span>ยอดรวม${br?' · '+esc(br):''}</div><div class="n money">${fm(total)}</div><div class="s">${hrM(total)} บาท</div></div>
+  <div class="kpi blu"><div class="h"><span class="ico">${ic('docs')}</span>จำนวนบิล</div><div class="n">${scoped.length}</div><div class="s">${scoped.length?'ล่าสุด '+tpDate(scoped[scoped.length-1].date):'&nbsp;'}</div></div>
+  <div class="kpi pur"><div class="h"><span class="ico">${ic('rep')}</span>เฉลี่ยต่อบิล</div><div class="n money">${fm(scoped.length?total/scoped.length:0)}</div><div class="s">บาท / บิล</div></div>
+  <div class="kpi red"><div class="h"><span class="ico">${ic('cart')}</span>สาขาขายดีที่สุด</div><div class="n" style="font-size:20px">${topBr?esc(topBr[0]):'-'}</div><div class="s">${topBr?hrM(topBr[1].v)+' บาท':'&nbsp;'}</div></div></div>
+  <div class="panel"><div class="hr-bar"><div class="hr-chips">${[['month','เดือนนี้'],['prev','เดือนที่แล้ว'],['year','ปีนี้'],['all','ทั้งหมด'],['custom','กำหนดเอง']].map(c=>`<button class="chip ${(S.tpPer||'all')===c[0]?'on':''}" onclick="S.tpPer='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
+   ${S.tpPer==='custom'?`<label class="hr-inl">จาก <input type="date" value="${f}" onchange="S.tpFrom=this.value;hrRedraw()"></label><label class="hr-inl">ถึง <input type="date" value="${t}" onchange="S.tpTo=this.value;hrRedraw()"></label>`:''}
+   <select onchange="S.tpBr=this.value;hrRedraw()" aria-label="สาขา"><option value="">ทุกสาขา</option>${tpBranches().map(x=>`<option ${br===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+   <div class="grid2" style="margin-top:12px"><div><h3 class="hr-h3">ยอดขายรายเดือน${br?' · สาขา'+esc(br):''}</h3>${months.length?`<div class="hr-chart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="ยอดขายรายเดือน"><line x1="22" y1="142" x2="${W-4}" y2="142" stroke="#e4eaf3"/>${bars}</svg></div>${legend}`:'<p class="sub">ยังไม่มีข้อมูลในช่วงนี้</p>'}</div>
+   <div><h3 class="hr-h3">อันดับสาขา</h3><div class="tw"><table class="t tp-mini"><thead><tr><th>อันดับ</th><th>สาขา</th><th class="num">บิล</th><th class="num">ยอดรวม</th><th class="num">เฉลี่ย/บิล</th></tr></thead><tbody>${rank.map(([n,o],i)=>`<tr><td>${medal(i)}</td><td><i class="tp-dot" style="background:${tpColor(n)}"></i>${esc(n)}</td><td class="num">${o.n}</td><td class="num">${hrM(o.v)}</td><td class="num">${hrM(o.v/o.n)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div></div></div>
+  <div class="panel"><h3 class="hr-h3">Top 10 สินค้าขายดี${br?' · สาขา'+esc(br):''}</h3><div class="tw"><table class="t tp-mini" id="tpTopTable"><thead><tr><th>อันดับ</th><th>สินค้า</th><th class="num">จำนวนรวม</th><th class="num">มูลค่ารวม (บาท)</th></tr></thead><tbody>${topIt.map(([n,o],i)=>`<tr><td>${medal(i)}</td><td>${esc(n)}</td><td class="num">${o.q.toLocaleString('th-TH',{maximumFractionDigits:2})} ${tpUnit(n)}</td><td class="num">${hrM(o.v)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>
+  <div class="panel"><div class="hr-bar"><input class="hr-search" placeholder="ค้นหา เลขที่ใบสั่งซื้อ / ลูกค้า / สินค้า" value="${esc(S.tpq||'')}" oninput="S.tpq=this.value;clearTimeout(S._hrT);S._hrT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.hr-search');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)">
+   ${canEdit?`<button class="btn" onclick="tpEdit()">${ic('plus')} บันทึกบิลใหม่</button>`:''}</div>
+   <div class="tw"><table class="t" id="tpTable"><thead><tr><th>วันที่</th><th>เลขที่ใบสั่งซื้อ</th><th>สาขา</th><th>ลูกค้า</th><th class="num">รายการ</th><th class="num">ยอดรวม (บาท)</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="sub" style="text-align:center;padding:26px">ไม่มีบิลในช่วงนี้</td></tr>'}</tbody></table></div>
+   <div class="btns" style="margin-top:10px"><button class="btn sm sec" onclick="exportTable('tpTable','ใบ PO Tops')">${ic('dl',15)} Excel</button></div></div>`;
+ });
+}
+
+/* ---------- form ---------- */
+function tpEdit(id){
+ if(!hrCan.salesEdit())return toast('บัญชีนี้ไม่มีสิทธิ์บันทึกใบ PO Tops','err');
+ hrLoad(['topspo']).then(()=>{
+  if(id&&!(S.tp&&S.tp.id===id&&S.tpBack)){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;S.tp=JSON.parse(JSON.stringify(b))}
+  else if(!id&&!S.tpBack){const br=S.tpBr&&TOPS_BRANCHES[S.tpBr]?S.tpBr:Object.keys(TOPS_BRANCHES)[0],inf=tpBranchInfo(br);S.tp={date:ld(),branch:br,customer:inf.customer,address:inf.address,orderNo:tpNextNo(),items:[]}}
+  S.tpBack=false;const b=S.tp,known=tpBranches(),isCustom=!known.includes(b.branch);
+  modal(b.id?'แก้ไขบิล '+esc(b.orderNo||''):'บันทึกบิลเงินสดใหม่ (ใบ PO Tops)',`<datalist id="tp_items">${tpKnownItems().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="hr-form">
+   <div class="field"><label for="tp_br">สาขา <span class="req">*</span></label><select id="tp_br" onchange="tpBranchPick(this.value)">${known.map(x=>`<option ${!isCustom&&b.branch===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__custom__" ${isCustom?'selected':''}>อื่นๆ (ระบุเอง)</option></select></div>
+   <div class="field" id="tp_brc_w" style="${isCustom?'':'display:none'}"><label for="tp_brc">ชื่อสาขาใหม่ <span class="req">*</span></label><input id="tp_brc" value="${esc(isCustom?b.branch:'')}" placeholder="เช่น ทองหล่อ" oninput="S.tp.branch=this.value.trim()"></div>
+   <div class="field"><label for="tp_date">วันที่ <span class="req">*</span></label><input type="date" id="tp_date" value="${esc(b.date||'')}" oninput="S.tp.date=this.value"></div>
+   <div class="field"><label for="tp_no">เลขที่ใบสั่งซื้อ (PO)</label><input id="tp_no" inputmode="numeric" value="${esc(b.orderNo||'')}" placeholder="เช่น 16870146" oninput="S.tp.orderNo=this.value.trim()"></div>
+   <div class="field hr-span2"><label for="tp_cu">นาม (ลูกค้า / สาขาในบิล)</label><input id="tp_cu" value="${esc(b.customer||'')}" oninput="S.tp.customer=this.value"></div>
+   <div class="field hr-span2"><label for="tp_addr">ที่อยู่</label><input id="tp_addr" value="${esc(b.address||'')}" oninput="S.tp.address=this.value"></div>
+  </div>
+  <p class="sub" style="margin:-4px 0 6px">เลขที่ใบสั่งซื้อเติมเลขถัดไปให้อัตโนมัติ แก้เป็นเลข PO จริงของ Tops ได้</p>
+  <div class="hr-sub"><b>รายการสินค้า</b><button class="btn sm sec" type="button" onclick="tpAddRow()">${ic('plus',15)} เพิ่มรายการ</button></div>
+  <p class="sub" style="margin:0 0 6px">แตะชื่อสินค้าเพื่อเพิ่มรายการ ระบบเติมราคาล่าสุดให้อัตโนมัติ แก้ราคาได้ทุกแถว</p>
+  <div class="tp-chips" id="tpChips"></div>
+  <div class="tp-head"><span></span><span>จำนวน</span><span>รายการ</span><span>ราคา/หน่วย</span><span class="num">จำนวนเงิน</span><span></span></div>
+  <div id="tpRows"></div>
+  <div class="hr-net" id="tpTot"></div>
+  <div class="sf-foot"><div class="btns" style="margin-left:auto">${b.id?`<button class="btn sec" style="color:var(--r)" onclick="tpDel('${b.id}')">${ic('trash',15)} ลบ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" onclick="tpReview()">ดูตัวอย่าง →</button></div></div>`,{wide:true});
+  tpChipsDraw();tpRowsDraw();
+ }).catch(e=>toast(e.message,'err'));
+}
+function tpBranchPick(v){
+ const w=$('#tp_brc_w');
+ if(v==='__custom__'){w.style.display='';S.tp.branch=($('#tp_brc').value||'').trim();$('#tp_cu').value=S.tp.customer='';$('#tp_addr').value=S.tp.address='';}
+ else{w.style.display='none';S.tp.branch=v;const inf=tpBranchInfo(v);$('#tp_cu').value=S.tp.customer=inf.customer;$('#tp_addr').value=S.tp.address=inf.address}
+ tpChipsDraw();
+}
+function tpChipsDraw(){
+ const el=$('#tpChips');if(!el)return;const t=TOPS_BRANCHES[S.tp.branch];
+ const first=t?t.items:[],rest=tpKnownItems().filter(n=>!first.includes(n)),used=new Set((S.tp.items||[]).map(i=>i.name));
+ el.innerHTML=[...first,...rest].map(n=>`<button type="button" class="chip ${used.has(n)?'on':''} ${first.includes(n)?'tp-main':''}" onclick="tpChip(this.dataset.n)" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+}
+function tpChip(n){const i=S.tp.items.findIndex(x=>x.name===n);if(i>=0){const el=document.querySelectorAll('#tpRows .tp-q')[i];el&&el.focus();return toast('มี "'+n+'" ในบิลแล้ว')}
+ S.tp.items.push({qty:'',name:n,unitPrice:tpPrices()[n]!=null?tpPrices()[n]:''});tpRowsDraw();tpChipsDraw();const qs=document.querySelectorAll('#tpRows .tp-q');qs.length&&qs[qs.length-1].focus()}
+function tpAddRow(){S.tp.items.push({qty:'',name:'',unitPrice:''});tpRowsDraw();const ns=document.querySelectorAll('#tpRows .tp-n');ns.length&&ns[ns.length-1].focus()}
+function tpRowsDraw(){
+ const el=$('#tpRows');if(!el)return;
+ el.innerHTML=S.tp.items.length?S.tp.items.map((it,i)=>`<div class="tp-row"><span class="rqf-no">${i+1}</span><input class="tp-q" type="number" step="any" min="0" inputmode="decimal" value="${esc(it.qty)}" placeholder="0" aria-label="จำนวน" oninput="S.tp.items[${i}].qty=this.value;tpCalc()"><input class="tp-n" list="tp_items" value="${esc(it.name)}" placeholder="ชื่อสินค้า" aria-label="ชื่อสินค้า" oninput="tpName(${i},this.value)"><input class="tp-p" type="number" step="any" min="0" inputmode="decimal" value="${esc(it.unitPrice)}" placeholder="0.00" aria-label="ราคาต่อหน่วย" oninput="S.tp.items[${i}].unitPrice=this.value;tpCalc()"><span class="tp-a num" id="tpA${i}"></span><button type="button" class="icon-btn" aria-label="ลบรายการ" onclick="S.tp.items.splice(${i},1);tpRowsDraw();tpChipsDraw()">${ic('trash',15)}</button></div>`).join(''):'<p class="sub tp-empty">ยังไม่มีรายการ — แตะชื่อสินค้าด้านบน หรือกด "เพิ่มรายการ"</p>';
+ tpCalc();
+}
+function tpName(i,v){const it=S.tp.items[i];it.name=v;const p=tpPrices();if((it.unitPrice===''||it.unitPrice==null)&&p[v]!=null){it.unitPrice=p[v];const el=document.querySelectorAll('#tpRows .tp-p')[i];if(el)el.value=p[v]}tpCalc()}
+function tpCalc(){let tot=0;S.tp.items.forEach((it,i)=>{const a=Math.round(hrN(it.qty)*hrN(it.unitPrice)*100)/100;tot+=a;const el=document.getElementById('tpA'+i);if(el)el.textContent=hrM(a)});const t=$('#tpTot');if(t)t.innerHTML=`${S.tp.items.length} รายการ · รวมทั้งสิ้น <b class="hr-netv">${hrM(tot)}</b> บาท`}
+function tpClean(){
+ const b=S.tp;b.branch=String(b.branch||'').trim();
+ if(!b.branch)return toast('กรุณาระบุชื่อสาขา','err');if(!b.date)return toast('กรุณาระบุวันที่','err');
+ const items=b.items.map(it=>({qty:hrN(it.qty),name:String(it.name||'').trim(),unitPrice:hrN(it.unitPrice)})).filter(it=>it.name||it.qty);
+ if(!items.length)return toast('กรุณาใส่รายการสินค้าอย่างน้อย 1 รายการ','err');
+ const bad=items.find(it=>!it.name||it.qty<=0||it.unitPrice<0);if(bad)return toast('ตรวจชื่อสินค้า จำนวน และราคาให้ครบทุกแถว'+(bad.name?' ('+bad.name+')':''),'err');
+ items.forEach(it=>it.amount=Math.round(it.qty*it.unitPrice*100)/100);
+ return Object.assign({},b,{items,customer:String(b.customer||'').trim(),address:String(b.address||'').trim(),orderNo:String(b.orderNo||'').trim()});
+}
+function tpReview(){
+ const b=tpClean();if(!b)return;
+ const dup=b.orderNo&&hrRows('topspo').find(x=>x.id!==b.id&&String(x.orderNo||'')===b.orderNo);
+ modal('ตรวจสอบตัวอย่างก่อนบันทึก',`${dup?`<div class="tp-warn">⚠️ เลขที่ใบสั่งซื้อ ${esc(b.orderNo)} ซ้ำกับบิลวันที่ ${tpDate(dup.date)} (สาขา${esc(dup.branch||'')}) — ตรวจเลข PO อีกครั้ง</div>`:''}
+  <p class="sub">ตรวจชื่อ ที่อยู่ รายการ และยอดรวมให้ครบก่อนบันทึก</p><div class="hr-prev">${tpPaper(b)}</div>
+  <div class="sf-foot"><div class="btns" style="margin-left:auto"><button class="btn sec" onclick="S.tpBack=true;tpEdit(S.tp.id)">${ic('edit',15)} กลับไปแก้ไข</button><button class="btn" id="tpSaveBtn" onclick="tpSave()">${ic('check',15)} บันทึกบิล</button></div></div>`,{wide:true});
+}
+function tpSave(){
+ const b=tpClean();if(!b)return;
+ hrBusy($('#tpSaveBtn'),async()=>{const r=await hrSave('topspo',b);S.tp=null;toast('บันทึกบิลแล้ว');hrRedraw();setTimeout(()=>tpView(r.id,true),120)});
+}
+function tpDel(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;if(!confirm('ลบบิล '+(b.orderNo||'')+' วันที่ '+tpDate(b.date)+' ถาวร? ลบแล้วกู้คืนไม่ได้'))return;
+ hrBusy(null,async()=>{await hrDelete('topspo',id);S.tp=null;closeModal();toast('ลบบิลแล้ว');hrRedraw()})}
+
+/* ---------- paper / print ---------- */
+function tpPaper(b,copy){
+ const tot=tpTotal(b);
+ return `<article class="hr-paper tp-paper">${copy?'<div class="tp-copy">สำเนา</div>':''}
+  <div class="tp-lh"><div><b>${esc(TOPS_CO.name)}</b><br>${esc(TOPS_CO.addr1)}<br>${esc(TOPS_CO.addr2)}</div><div class="tp-lh-r">เลขที่ใบสั่งซื้อ : <u>${esc(b.orderNo||'-')}</u><br>วันที่ : <u>${tpDate(b.date)}</u></div></div>
+  <div class="tp-title">บิลเงินสด<br>CASH SALE</div>
+  <div class="tp-meta">นาม : <u>${esc(b.customer||'-')}</u></div><div class="tp-meta">ที่อยู่ : <u>${esc(b.address||'-')}</u></div>
+  <table class="hr-tbl tp-tbl"><thead><tr><th class="num" style="width:14%">จำนวน<br>QUANTITY</th><th class="c">รายการ<br>DESCRIPTION</th><th class="num" style="width:15%">หน่วยละ<br>UNIT PRICE</th><th class="num" style="width:18%">จำนวนเงิน<br>AMOUNT</th></tr></thead>
+  <tbody>${(b.items||[]).map(it=>`<tr><td class="num">${hrM(it.qty)}</td><td>${esc(it.name)}</td><td class="num">${hrM(it.unitPrice)}</td><td class="num">${hrM(it.amount)}</td></tr>`).join('')}<tr><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+  <tr class="hr-tot"><td colspan="2" class="c">${esc(tpBahtText(tot))}</td><td class="c">รวมทั้งสิ้น</td><td class="num">${hrM(tot)}</td></tr></tbody></table>
+  <div class="tp-sign">ผู้รับเงิน <span></span></div></article>`;
+}
+function tpView(id,justSaved){
+ const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;
+ S.tpViewId=id;
+ modal((justSaved?'บันทึกแล้ว · ':'')+'บิลเงินสด '+esc(b.orderNo||'')+' · '+esc(b.branch||''),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tpPrint(S.tpViewId)">${ic('print')} พิมพ์ (ต้นฉบับ + สำเนา)</button><button class="btn sec" onclick="tpDocx(S.tpViewId,this)">${ic('dl')} ดาวน์โหลด Word</button>${hrCan.salesEdit()?`<button class="btn sec" onclick="tpEdit(S.tpViewId)">${ic('edit')} แก้ไข</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div><div class="hr-prev">${tpPaper(b)}</div>`,{wide:true});
+}
+function tpPrint(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;hrPrint(tpPaper(b)+tpPaper(b,true),{title:tpFileName(b).replace(/\.docx$/,'')})}
+function tpFileName(b){const [y,m,d]=String(b.date||'').split('-');return 'บิลเงินสด_สาขา'+(b.branch||'ไม่ระบุ')+'_'+(d||'')+(m||'')+(y?+y+543:'')+'.docx'}
+
+/* ---------- Word (.docx) — same layout as the original template ---------- */
+let tpZipP=null;
+function tpZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!tpZipP)tpZipP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?ok(window.JSZip):no(new Error('โหลดตัวสร้างไฟล์ Word ไม่สำเร็จ'));s.onerror=()=>{tpZipP=null;no(new Error('โหลดตัวสร้างไฟล์ Word ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วลองใหม่'))};document.head.appendChild(s)});return tpZipP}
+function tpDocXml(b){
+ const F='Angsana New',EA='Times New Roman',SZ=28,TW=10513,CW=[1390,5775,1477,1871];
+ const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+ const run=(t,o)=>{o=o||{};const sz=o.sz||SZ;return `<w:r><w:rPr><w:rFonts w:ascii="${F}" w:eastAsia="${EA}" w:hAnsi="${F}" w:cs="${F}"/>${o.bold?'<w:b/><w:bCs/>':''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${o.underline?'<w:u w:val="single"/>':''}</w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`};
+ const para=(segs,o)=>{o=o||{};if(typeof segs==='string')segs=[{text:segs}];
+  return `<w:p><w:pPr>${o.tab?`<w:tabs><w:tab w:val="right" w:pos="${o.tab}"/></w:tabs>`:''}<w:spacing w:after="${o.after!=null?o.after:40}" w:line="240" w:lineRule="auto"/>${o.indent?'<w:ind w:left="1440"/>':''}${o.align&&o.align!=='left'?`<w:jc w:val="${o.align}"/>`:''}</w:pPr>${segs.map(s=>s.tab?'<w:r><w:tab/></w:r>':s.br?'<w:r><w:br/></w:r>':run(s.text,{bold:s.bold||o.bold,sz:s.sz||o.sz,underline:s.underline})).join('')}</w:p>`};
+ const cell=(c,o)=>{o=o||{};const bd=['top','left','bottom','right'].map(k=>`<w:${k} w:val="single" w:sz="4" w:color="000000"/>`).join('');
+  return `<w:tc><w:tcPr><w:tcW w:w="${o.w||1000}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:''}<w:tcBorders>${bd}</w:tcBorders><w:tcMar><w:top w:w="60" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>${para(c,{align:o.align||'left',after:0})}</w:tc>`};
+ const row=cs=>'<w:tr>'+cs.join('')+'</w:tr>',tot=tpTotal(b),rows=[];
+ rows.push(row([cell([{text:'จำนวน'},{br:1},{text:'QUANTITY'}],{w:CW[0],align:'right'}),cell([{text:'รายการ'},{br:1},{text:'DESCRIPTION'}],{w:CW[1],align:'center'}),cell([{text:'หน่วยละ'},{br:1},{text:'UNIT PRICE'}],{w:CW[2],align:'right'}),cell([{text:'จำนวนเงิน'},{br:1},{text:'AMOUNT'}],{w:CW[3],align:'right'})]));
+ (b.items||[]).forEach(it=>rows.push(row([cell(hrM(it.qty),{w:CW[0],align:'right'}),cell(it.name,{w:CW[1]}),cell(hrM(it.unitPrice),{w:CW[2],align:'right'}),cell(hrM(it.amount),{w:CW[3],align:'right'})])));
+ for(let i=0;i<2;i++)rows.push(row(CW.map(w=>cell('',{w}))));
+ rows.push(row([cell(tpBahtText(tot),{w:CW[0]+CW[1],span:2,align:'center'}),cell('รวมทั้งสิ้น',{w:CW[2],align:'center'}),cell(hrM(tot),{w:CW[3],align:'right'})]));
+ const table=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblLook w:val="04A0" w:firstRow="1" w:firstColumn="1" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>${CW.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+ const page=para([{text:TOPS_CO.name},{br:1},{text:TOPS_CO.addr1},{tab:1},{text:'เลขที่ใบสั่งซื้อ : '},{text:b.orderNo||'-',underline:1},{br:1},{text:TOPS_CO.addr2},{tab:1},{text:'วันที่ : '},{text:tpDate(b.date),underline:1}],{indent:1,tab:TW,after:0})
+  +para('',{after:120})+para('บิลเงินสด',{bold:1,sz:36,align:'center'})+para('CASH SALE',{bold:1,sz:36,align:'center'})+para('',{after:120})
+  +para([{text:'นาม : '},{text:b.customer||'-',underline:1}],{after:60})+para([{text:'ที่อยู่ : '},{text:b.address||'-',underline:1}],{after:200})
+  +table+para('',{after:200})+para([{text:'ผู้รับเงิน'},{tab:1},{text:'_'.repeat(60)}],{indent:1});
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${page}<w:p><w:r><w:br w:type="page"/></w:r></w:p>${page}<w:sectPr><w:headerReference w:type="default" r:id="rIdHeaderCopy"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="708" w:footer="708" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`;
+ const hdr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${F}" w:eastAsia="${EA}" w:hAnsi="${F}" w:cs="${F}"/><w:b/><w:bCs/><w:color w:val="FF0000"/><w:sz w:val="${SZ}"/><w:szCs w:val="${SZ}"/></w:rPr><w:t>สำเนา</w:t></w:r></w:p></w:hdr>`;
+ return {doc,hdr};
+}
+async function tpDocx(id,btn){
+ const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;
+ await hrBusy(btn,async()=>{
+  const JSZip=await tpZip(),z=new JSZip(),{doc,hdr}=tpDocXml(b);
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml',doc);z.file('word/header1.xml',hdr);
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdHeaderCopy" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>');
+  const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=tpFileName(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast('ดาวน์โหลด '+tpFileName(b));
+ });
+}
+HR_VIEWS.hrTops=viewHrTops;
 
 </script>
 </body>
