@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-01-ly2">
+<html lang="th" data-build="2026-12-01-ly3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1789,6 +1789,9 @@ input[type=date]{min-width:0;max-width:100%}
  body.hr-printing .hr-orgwrap{overflow:visible}
  body.hr-printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.ac-mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ac-mhead h2{margin:0 0 4px}
+tr.ac-on td{background:#fff7ed}
 /* ---------- ใบ PO Tops (layout mirrors the original สมุดบิลเงินสด page) ---------- */
 .tp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
 .tp-stat{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -1952,7 +1955,7 @@ const PERM={
  warehouse:['supEdit','po','dash','products','productEdit','scan','in','out','request','approve','transfer','count','adjust','reorder','docs','jobs','reports','labels','value','poView','dataIO'],
  production:['dash','products','scan','request','reqAck','reorder','docs','jobs'],
  sales:['dash','products','request','reorder','docs','jobs'],
- management:['dash','products','productEdit','supEdit','value','reorder','docs','jobs','reports','poView','po','rqView','salesView']
+ management:['dash','products','productEdit','supEdit','value','reorder','docs','jobs','reports','poView','po','rqView','salesView','topsView']
 };
 /* Menu access per role (Admin always MANAGE). M=manage · O=operate · C=create · V=view only · missing=no access.
    Buttons inside a page still need the matching action permission (can(...)); the server checks the same actions. */
@@ -1988,7 +1991,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hr',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTops:['salesView','salesEdit'],costEditor:['productEdit','cost'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -2436,10 +2439,10 @@ const NAV=[
  ['บุคคลและการขาย'],
  ['hr','hrEmployees','job','ข้อมูลพนักงาน'],
  ['hr','hrDispatch','truck','ใบส่งตัวพนักงาน'],
- ['hr','hrPayroll','money','สลิปเงินเดือน'],
+ ['hrPay','hrPayroll','money','สลิปเงินเดือน'],
  ['hr','hrOrg','layers','ผังองค์กร'],
  ['salesView','hrSales','rep','ยอดขาย'],
- ['salesView','hrTops','cart','ใบ PO Tops'],
+ ['topsView','hrTops','cart','ใบ PO Tops'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
  ['ผู้ดูแลระบบ'],
  ['value','stockValue','money','รายงานมูลค่าสต็อก'],
@@ -2450,7 +2453,7 @@ const NAV=[
 ];
 /* ---------- Admin: user access control ---------- */
 const EXTRA_OPERATIONS=[
- ['hr','ข้อมูลพนักงาน / ใบส่งตัว / เงินเดือน / ผังองค์กร'],['salesView','ดูยอดขาย'],['salesEdit','บันทึกการขาย / ออกเอกสารขาย'],
+ ['hr','ข้อมูลพนักงาน / ใบส่งตัว / ผังองค์กร'],['hrPay','ดู / ทำสลิปเงินเดือน'],['salesView','ดูยอดขาย'],['salesEdit','บันทึกการขาย / ออกเอกสารขาย'],['topsView','ดูใบ PO Tops'],['topsEdit','บันทึก / แก้ไข / ลบบิล ใบ PO Tops'],
  ['value','ดูมูลค่าสต็อกและต้นทุน'],['productEdit','เพิ่ม / แก้ไขสินค้าและหมวด'],
  ['in','รับสินค้าเข้าคลัง'],['out','เบิกสินค้าออก'],['request','ส่งคำขอเบิก'],
  ['approve','อนุมัติคำขอเบิก'],['reqAck','รับทราบ / ประสานคำขอเบิกวัสดุ (ฝ่ายผลิต)'],['supEdit','แก้ไขข้อมูล Supplier'],['transfer','โอนสินค้าระหว่างคลัง'],
@@ -2961,11 +2964,11 @@ async function navOrdReset(){if(!S.user||S.user.role!=='admin')return;const role
 function viewAccessControl(){
  if(S.user.role!=='admin'&&viewOnly('accessControl'))return viewAccessReadOnly();
  if(S.user.role!=='admin'){go('dashboard');return}
- const users=act('users').slice().sort((a,b)=>(a.role==='admin'?1:0)-(b.role==='admin'?1:0));
+ const users=(S.db.users||[]).slice().sort((a,b)=>(a.role==='admin'?1:0)-(b.role==='admin'?1:0));
  const chosen=S.accessUser&&users.find(u=>u.id===S.accessUser)||users[0];
  S.accessUser=chosen?chosen.id:'';
- const tabs=users.map(u=>`<button class="chip ${chosen&&chosen.id===u.id?'on':''}" onclick="S.accessUser='${u.id}';viewAccessControl()">${esc(u.name)} <small>(${esc(ROLES[u.role]||u.role)})</small></button>`).join('');
- if(!chosen){$('#app').innerHTML=layout('accessControl','กำหนดสิทธิ์ผู้ใช้งาน',`<div class="panel"><h2>ยังไม่มีผู้ใช้งานที่กำหนดสิทธิ์ได้</h2><p class="sub">เพิ่มผู้ใช้ในเมนูตั้งค่าข้อมูลหลักก่อน</p><button class="btn" onclick="go('settings/users')">เพิ่มผู้ใช้งาน</button></div>`);return}
+ const tabs=acMembersHtml(chosen);
+ if(!chosen){$('#app').innerHTML=layout('accessControl','กำหนดสิทธิ์ผู้ใช้งาน',acMembersHtml(null));return}
  const pinPanel=`<div class="panel"><h2>${ic('gear')} รหัสผ่าน (PIN) ของ ${esc(chosen.name)}</h2><p class="sub">ตั้งรหัสใหม่ได้ทันที ระบบเก็บแบบเข้ารหัส ไม่แสดงรหัสเดิม และจะออกจากระบบทุกเครื่องของผู้ใช้นี้ (ต้องเข้าระบบด้วยรหัสใหม่)</p>
  <div class="grid3" style="align-items:end"><div class="field"><label for="ac_pin1">รหัสผ่านใหม่ <span class="req">*</span></label><input id="ac_pin1" type="password" autocomplete="new-password" maxlength="20" placeholder="4–20 ตัวอักษร"></div><div class="field"><label for="ac_pin2">ยืนยันรหัสผ่านใหม่ <span class="req">*</span></label><input id="ac_pin2" type="password" autocomplete="new-password" maxlength="20"></div><div class="field"><button class="btn" id="ac_pin_ok" onclick="setUserPin('${chosen.id}')">${ic('check')} เปลี่ยนรหัสผ่าน</button></div></div></div>`;
  const perms=new Set(Array.isArray(chosen.permissions)?chosen.permissions:chosen.role==='admin'?[...ACC_MANAGED]:(PERM[chosen.role]||[]));
@@ -2977,8 +2980,8 @@ function viewAccessControl(){
   const ra=ROLE_ACCESS[n[1]],act_=[].concat(ROUTE_ACTION_PERM[n[1]]||[]);
   const on=menuAccess[n[1]]!==false&&(m.base.every(k=>perms.has(k))||!!(ra&&ra[chosen.role])||act_.some(k=>perms.has(k)));
   g.items.push({route:n[1],name:n[3],on,base:m.base.every(k=>perms.has(k)),subs:(m.subs||[]).map(x=>({k:x[0],label:x[1],on:x[0].split(',').every(k=>perms.has(k))}))})}
- const html=`<div class="panel"><h2>${ic('check')} กำหนดสิทธิ์ผู้ใช้งาน</h2><p class="sub">เลือกพนักงานแล้วกำหนดเมนูและสิทธิ์การทำงานได้เฉพาะบุคคล</p><div class="chips" style="margin:18px 0">${tabs}</div></div>
- <div class="panel"><h2>สิทธิ์ของ ${esc(chosen.name)} <span class="r pill n">${esc(ROLES[chosen.role]||chosen.role)}</span></h2>
+ const html=`${tabs}
+ <div class="panel" id="acPerm"><h2>สิทธิ์ของ ${esc(chosen.name)} <span class="r pill n">${esc(ROLES[chosen.role]||chosen.role)}</span></h2>
  ${chosen.role==='admin'?`<div class="note-box" style="background:#fff7ed;border-color:#fed7aa">บัญชีผู้ดูแลระบบ: เอาติ๊กออกเพื่อซ่อนเมนูหรือลดสิทธิ์ได้ · หน้า "กำหนดสิทธิ์" และ "ตั้งค่าระบบ" ใช้ได้เสมอ จึงกด "คืนค่าเริ่มต้น" เพื่อกลับเป็นสิทธิ์เต็มได้ทุกเมื่อ</div>`:''}
  <div class="note-box">ติ๊กเมนูที่ให้ใช้งาน ระบบให้สิทธิ์ที่เมนูนั้นต้องใช้ให้อัตโนมัติ · ตัวเลือกย่อยใต้เมนูคือสิทธิ์เพิ่มเติมของเมนูนั้น · บันทึกลงฐานข้อมูลและตรวจสิทธิ์ที่ระบบหลังบ้านทุกครั้ง</div>
  <div class="ac-grid">${groups.map(g=>`<div class="ac-group"><h3>${esc(g.title)}</h3>${g.items.map(m=>`<div class="ac-item"><label class="ac-check"><input type="checkbox" class="ac-menu" data-route="${m.route}" data-was="${m.on?1:0}" data-base="${m.base?1:0}" ${m.on?'checked':''} onchange="this.closest('.ac-item').querySelectorAll('.ac-sub input').forEach(x=>{x.disabled=!this.checked;if(!this.checked)x.checked=false})"><span>${esc(m.name)}</span></label>${m.subs.map(x=>`<label class="ac-check ac-sub"><input type="checkbox" class="ac-permission" data-perm="${x.k}" ${x.on&&m.on?'checked':''} ${m.on?'':'disabled'}><span>${esc(x.label)}</span></label>`).join('')}</div>`).join('')}</div>`).join('')}</div>
@@ -3001,7 +3004,11 @@ const ACC_MAP={
  jobs:{base:['jobs']},
  stockValue:{base:['value']},
  costEditor:{base:['productEdit'],subs:[['cost','ปรับต้นทุนสินค้า']]},
- reports:{base:['reports']}};
+ reports:{base:['reports']},
+ hrEmployees:{base:['hr']},hrDispatch:{base:['hr']},hrPayroll:{base:['hrPay']},hrOrg:{base:['hr']},
+ hrSales:{base:['salesView'],subs:[['salesEdit','บันทึกการขาย / ออกเอกสารขาย']]},
+ hrTops:{base:['topsView'],subs:[['topsEdit','บันทึก / แก้ไข / ลบบิล']]},
+ hrDocs:{base:['hr']}};
 const ACC_MANAGED=new Set(Object.values(ACC_MAP).flatMap(m=>m.base.concat((m.subs||[]).flatMap(x=>x[0].split(',')))));
 function saveUserAccess(id){
  if(!S.user||S.user.role!=='admin')return toast('เฉพาะผู้ดูแลระบบ เท่านั้น','err');
@@ -3020,7 +3027,7 @@ async function setUserPin(id){if(!S.user||S.user.role!=='admin')return toast('�
  if(a.length<4||a.length>20)return toast('รหัสผ่านต้องยาว 4–20 ตัวอักษร','err');if(a!==b)return toast('ยืนยันรหัสผ่านไม่ตรงกัน','err');
  if(!confirm('เปลี่ยนรหัสผ่านของ '+u.name+' ?\nผู้ใช้นี้จะถูกออกจากระบบทุกเครื่อง'))return;
  const btn=$('#ac_pin_ok');if(btn)btn.disabled=true;
- try{await rpc('ly_set_pin',{p_token:token(),p_user:id,p_pin:a});$('#ac_pin1').value='';$('#ac_pin2').value='';toast('เปลี่ยนรหัสผ่านของ '+u.name+' แล้ว','ok')}catch(e){toast(e.message||'เปลี่ยนรหัสผ่านไม่สำเร็จ','err')}finally{if(btn)btn.disabled=false}}
+ try{await rpc('ly_set_pin',{p_token:token(),p_user:id,p_pin:a});$('#ac_pin1').value='';$('#ac_pin2').value='';toast('เปลี่ยนรหัสผ่านของ '+u.name+' แล้ว','ok');try{await reloadSnapshot()}catch(x){}}catch(e){toast(e.message||'เปลี่ยนรหัสผ่านไม่สำเร็จ','err')}finally{if(btn)btn.disabled=false}}
 function resetUserAccess(id){
  if(S.user.role!=='admin')return;
  const u=U(id);if(!u)return;
@@ -5414,7 +5421,7 @@ function viewMasters(a){
  if(!can('masters')){go('dashboard');return}
  const k=a||S.mk||'categories';S.mk=k;const M=MASTERS[k];
  const show=(r,f)=>f[2]==='role'?ROLES[r[f[0]]]:f[2]==='dept'?nm(D(r[f[0]])):f[2]==='src'?(SRC[r[f[0]]]||{}).name:r[f[0]];
- const normal=k==='backup'?'':`<div class="panel"><h2>${M.t}<span class="r"><button class="btn sm" onclick="editMaster('${k}')">${ic('plus')} เพิ่ม</button></span></h2><div class="tw"><table class="t"><thead><tr>${M.f.map(f=>`<th>${f[1]}</th>`).join('')}<th>สถานะ</th><th></th></tr></thead><tbody>${S.db[k].map(r=>`<tr><td>${M.f.map(f=>esc(show(r,f))).join('</td><td>')}</td><td>${r.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td><button class="btn sm sec" onclick="editMaster('${k}','${r.id}')">${ic('edit')} แก้ไข</button></td></tr>`).join('')}</tbody></table></div><div class="sub" style="margin-top:8px">${k==='users'?'รหัสผ่านเข้าระบบของทุกคนคือ 1234 · ':''}ข้อมูลที่มีประวัติแล้วลบไม่ได้ ให้ "ปิดใช้งาน" แทน</div></div>`;
+ const normal=k==='backup'?'':`<div class="panel"><h2>${M.t}<span class="r"><button class="btn sm" onclick="editMaster('${k}')">${ic('plus')} เพิ่ม</button></span></h2><div class="tw"><table class="t"><thead><tr>${M.f.map(f=>`<th>${f[1]}</th>`).join('')}<th>สถานะ</th><th></th></tr></thead><tbody>${S.db[k].map(r=>`<tr><td>${M.f.map(f=>esc(show(r,f))).join('</td><td>')}</td><td>${r.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td><button class="btn sm sec" onclick="editMaster('${k}','${r.id}')">${ic('edit')} แก้ไข</button></td></tr>`).join('')}</tbody></table></div><div class="sub" style="margin-top:8px">${k==='users'?'ผู้ใช้ใหม่มีรหัสเริ่มต้น 1234 (เปลี่ยนได้ที่หน้า สิทธิ์ผู้ใช้งาน) · ':''}ข้อมูลที่มีประวัติแล้วลบไม่ได้ ให้ "ปิดใช้งาน" แทน</div></div>`;
  $('#app').innerHTML=layout('settings','ข้อมูลหลัก / ผู้ใช้',`<div class="tabs">${Object.keys(MASTERS).map(x=>`<button class="chip ${x===k?'on':''}" onclick="go('settings/${x}')">${MASTERS[x].t}</button>`).join('')}<button class="chip ${k==='backup'?'on':''}" onclick="go('settings/backup')">สำรองข้อมูล</button></div>${k==='backup'?backupHtml():k==='categories'?categoryMasterContent():normal}`);
 }
 function canSup(){return can('masters')||can('supEdit')}
@@ -5973,7 +5980,7 @@ async function hrDelete(kind,id){
  await rpc('ly_hr_delete',{p_token:token(),p_kind:kind,p_id:id});
  HR.d[kind]=hrRows(kind).filter(x=>x.id!==id);
 }
-const hrCan={hr:()=>can('hr'),sales:()=>can('salesView')||can('salesEdit'),salesEdit:()=>can('salesEdit')};
+const hrCan={hr:()=>can('hr'),pay:()=>can('hrPay'),tops:()=>can('topsView')||can('topsEdit'),topsEdit:()=>can('topsEdit'),sales:()=>can('salesView')||can('salesEdit'),salesEdit:()=>can('salesEdit')};
 const hrN=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0};
 const hrM=n=>(+n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const TH_MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -6208,7 +6215,7 @@ const PAY_DED=['ประกันสังคม','ภาษีหัก ณ �
 const slipTot=p=>{const i=(p.inc||[]).reduce((s,x)=>s+hrN(x.amt),0),d=(p.ded||[]).reduce((s,x)=>s+hrN(x.amt),0);return {inc:i,ded:d,net:i-d}};
 function viewHrPayroll(){
  hrPage('hrPayroll','สลิปเงินเดือน',['payslip','employee'],()=>{
-  if(!hrCan.hr())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูเงินเดือน</p></div>';
+  if(!hrCan.pay())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูเงินเดือน</p></div>';
   const ym=S.hrym||ld().slice(0,7);S.hrym=ym;
   const rows=hrRows('payslip').filter(p=>p.month===ym).sort((a,b)=>String((hrEmp(a.empId)||{}).code||'').localeCompare(String((hrEmp(b.empId)||{}).code||''),'th',{numeric:true}));
   const T=rows.reduce((a,p)=>{const t=slipTot(p);a.inc+=t.inc;a.ded+=t.ded;a.net+=t.net;return a},{inc:0,ded:0,net:0});
@@ -6432,7 +6439,7 @@ function viewHrDocs(){
  hrPage('hrDocs','ทำเอกสาร',['employee','sale'],()=>{
   const card=(on,ic_,t,sub,fn)=>on?`<button class="workflow-choice" onclick="${fn}"><span class="wf-icon">${ic(ic_)}</span><strong>${t}</strong><small>${sub}</small></button>`:'';
   const h=hrCan.hr(),s=hrCan.sales(),se=hrCan.salesEdit();
-  return `<div class="panel"><h2>${ic('job')} เอกสารพนักงาน</h2>${h?`<div class="workflow-grid">${card(1,'docs','หนังสือรับรองการทำงาน','เลือกพนักงาน แล้วพิมพ์ทันที',"hrPickEmp('cert0')")}${card(1,'money','หนังสือรับรองเงินเดือน','ระบุเงินเดือนพร้อมตัวอักษร',"hrPickEmp('cert1')")}${card(1,'truck','ใบส่งตัวพนักงาน','ส่งพนักงานไปทำงานที่ไซต์ / ลูกค้า',"location.hash='hrDispatch'")}${card(1,'list','สลิปเงินเดือน','สร้างและพิมพ์รายเดือน',"location.hash='hrPayroll'")}</div>`:'<p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เอกสารพนักงาน</p>'}</div>
+  return `<div class="panel"><h2>${ic('job')} เอกสารพนักงาน</h2>${h?`<div class="workflow-grid">${card(1,'docs','หนังสือรับรองการทำงาน','เลือกพนักงาน แล้วพิมพ์ทันที',"hrPickEmp('cert0')")}${card(1,'money','หนังสือรับรองเงินเดือน','ระบุเงินเดือนพร้อมตัวอักษร',"hrPickEmp('cert1')")}${card(1,'truck','ใบส่งตัวพนักงาน','ส่งพนักงานไปทำงานที่ไซต์ / ลูกค้า',"location.hash='hrDispatch'")}${card(hrCan.pay(),'list','สลิปเงินเดือน','สร้างและพิมพ์รายเดือน',"location.hash='hrPayroll'")}</div>`:'<p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เอกสารพนักงาน</p>'}</div>
   <div class="panel"><h2>${ic('cart')} เอกสารการขาย</h2>${s?`<div class="workflow-grid">${card(se,'docs','ใบเสนอราคา','สร้างใหม่แล้วพิมพ์',"hrSaleNew('quote')")}${card(se,'out','บันทึกการขาย / ใบส่งของ / ใบแจ้งหนี้','ออกเอกสารและนับเป็นยอดขาย',"hrSaleNew('sale')")}${card(s,'money','ใบเสร็จรับเงิน และเอกสารย้อนหลัง','เลือกจากรายการขาย',"location.hash='hrSales'")}</div>`:'<p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เอกสารการขาย</p>'}</div>
   <div class="panel"><h2>${ic('gear')} ข้อมูลหัวกระดาษเอกสาร</h2><p class="sub">ชื่อบริษัท ที่อยู่ เลขผู้เสียภาษี และโลโก้ที่จะขึ้นหัวเอกสารทุกใบ</p><button class="btn sec" onclick="openPOCompany()">แก้ไขข้อมูลบริษัท / โลโก้</button></div>`;
  });
@@ -6490,8 +6497,8 @@ const tpMedal=i=>`<span class="tp-rank ${i<3?'t'+(i+1):''}">${i===0?'🥇':i===1
 const tpBrOpts=(v)=>['ทั้งหมด',...tpBranches()].map(x=>`<option value="${esc(x)}" ${v===x?'selected':''}>${x==='ทั้งหมด'?'ทุกสาขา':esc(x)}</option>`).join('');
 function viewHrTops(){
  hrPage('hrTops','ใบ PO Tops',['topspo'],()=>{
-  if(!hrCan.sales())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
-  const all=tpSorted(),canEdit=hrCan.salesEdit(),total=all.reduce((s,b)=>s+tpTotal(b),0);
+  if(!hrCan.tops())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
+  const all=tpSorted(),canEdit=hrCan.topsEdit(),total=all.reduce((s,b)=>s+tpTotal(b),0);
   const itAgg={};all.forEach(b=>(b.items||[]).forEach(it=>{itAgg[it.name]=(itAgg[it.name]||0)+hrN(it.amount)}));const topI=Object.entries(itAgg).sort((a,b)=>b[1]-a[1])[0];
   const brAgg={};all.forEach(b=>{const k=b.branch||'ไม่ระบุ';brAgg[k]=brAgg[k]||{n:0,v:0};brAgg[k].n++;brAgg[k].v+=tpTotal(b)});
   tpBranches().forEach(k=>{brAgg[k]=brAgg[k]||{n:0,v:0}});
@@ -6546,7 +6553,7 @@ function tpDrawCharts(){
 
 /* ---------- form (same layout as the original) ---------- */
 function tpEdit(id){
- if(!hrCan.salesEdit())return toast('บัญชีนี้ไม่มีสิทธิ์บันทึกใบ PO Tops','err');
+ if(!hrCan.topsEdit())return toast('บัญชีนี้ไม่มีสิทธิ์บันทึกใบ PO Tops','err');
  hrLoad(['topspo']).then(()=>{
   if(id&&!(S.tp&&S.tp.id===id&&S.tpBack)){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;S.tp=JSON.parse(JSON.stringify(b))}
   else if(!id&&!S.tpBack){const br=Object.keys(TOPS_BRANCHES)[0],inf=tpBranchInfo(br);S.tp={date:ld(),branch:br,customer:inf.customer,address:inf.address,orderNo:tpNextNo(),items:[]}}
@@ -6621,7 +6628,7 @@ function tpPaper(b,copy){
 function tpView(id,justSaved){
  const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;
  S.tpViewId=id;
- modal('ตัวอย่างบิล · '+tpDate(b.date)+' — '+esc(b.branch||''),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tpPrint(S.tpViewId)">${ic('print')} พิมพ์ (ต้นฉบับ + สำเนา)</button><button class="btn sec" onclick="tpDocx(S.tpViewId,this)">${ic('dl')} ดาวน์โหลด Word</button>${hrCan.salesEdit()?`<button class="btn sec" onclick="tpEdit(S.tpViewId)">${ic('edit')} แก้ไข</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div><div class="hr-prev">${tpPaper(b)}</div>`,{wide:true});
+ modal('ตัวอย่างบิล · '+tpDate(b.date)+' — '+esc(b.branch||''),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tpPrint(S.tpViewId)">${ic('print')} พิมพ์ (ต้นฉบับ + สำเนา)</button><button class="btn sec" onclick="tpDocx(S.tpViewId,this)">${ic('dl')} ดาวน์โหลด Word</button>${hrCan.topsEdit()?`<button class="btn sec" onclick="tpEdit(S.tpViewId)">${ic('edit')} แก้ไข</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div><div class="hr-prev">${tpPaper(b)}</div>`,{wide:true});
 }
 function tpPrint(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;hrPrint(tpPaper(b)+tpPaper(b,true),{title:tpFileName(b).replace(/\.docx$/,'')})}
 function tpFileName(b){const [y,m,d]=String(b.date||'').split('-');return 'บิลเงินสด_สาขา'+(b.branch||'ไม่ระบุ')+'_'+(d||'')+(m||'')+(y?+y+543:'')+'.docx'}
@@ -6665,6 +6672,57 @@ async function tpDocx(id,btn){
  });
 }
 HR_VIEWS.hrTops=viewHrTops;
+
+/* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
+function acMembersHtml(chosen){
+ const all=(S.db.users||[]).slice().sort((a,b)=>(a.active===false?1:0)-(b.active===false?1:0)||(a.role==='admin'?1:0)-(b.role==='admin'?1:0)||String(a.name||'').localeCompare(String(b.name||''),'th'));
+ const dept=id=>{const d=(S.db.departments||[]).find(x=>x.id===id||x.name===id);return d?d.name:(id||'-')};
+ const rows=all.map(u=>{const on=chosen&&chosen.id===u.id,me=u.id===S.user.id;return `<tr class="${on?'ac-on':''}"><td><b>${esc(u.name||'-')}</b>${me?' <span class="pill b">คุณ</span>':''}</td><td>${esc(ROLES[u.role]||u.role||'-')}</td><td>${esc(dept(u.dept))}</td>
+  <td>${u.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td class="sub">${Array.isArray(u.permissions)?'กำหนดเฉพาะคน':'ตามตำแหน่ง'}</td>
+  <td class="hr-act"><button class="btn sm ${on?'':'sec'}" onclick="S.accessUser='${u.id}';viewAccessControl();setTimeout(()=>{const p=document.getElementById('acPerm');p&&p.scrollIntoView({behavior:'smooth',block:'start'})},50)">${ic('check',15)} สิทธิ์</button><button class="btn sm sec" onclick="acMemberEdit('${u.id}')">${ic('edit',15)} แก้ไข</button>${me?'':`<button class="btn sm sec" style="color:var(--r)" onclick="acMemberDel('${u.id}')">${ic('trash',15)} ลบ</button>`}</td></tr>`}).join('');
+ return `<div class="panel"><div class="ac-mhead"><div><h2>${ic('job')} สมาชิก / บัญชีผู้ใช้งาน <span class="pill n">${all.filter(u=>u.active!==false).length} คนที่ใช้งาน</span></h2><p class="sub">เพิ่ม แก้ไข ปิดใช้งาน หรือลบสมาชิก แล้วกด "สิทธิ์" เพื่อกำหนดเมนูของแต่ละคนด้านล่าง</p></div><button class="btn" onclick="acMemberEdit()">${ic('plus')} เพิ่มสมาชิก</button></div>
+ <div class="tw"><table class="t"><thead><tr><th>ชื่อที่ใช้เข้าระบบ</th><th>ตำแหน่ง</th><th>แผนก</th><th>สถานะ</th><th>สิทธิ์</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="sub" style="text-align:center">ยังไม่มีสมาชิก</td></tr>'}</tbody></table></div>
+ <p class="sub" style="margin-top:8px">สมาชิกที่เคยทำรายการในระบบแล้ว (รับ/เบิกสินค้า ขอเบิก PR ฯลฯ) ลบไม่ได้เพื่อเก็บประวัติ ให้เปลี่ยนสถานะเป็น "ปิดใช้งาน" แทน — บัญชีที่ปิดจะเข้าระบบไม่ได้และไม่แสดงในหน้าเข้าสู่ระบบ</p></div>`;
+}
+function acMemberEdit(id){
+ if(!S.user||S.user.role!=='admin')return toast('เฉพาะผู้ดูแลระบบ เท่านั้น','err');
+ const u=id?U(id):{active:true,role:'sales'};if(!u)return;const me=id===S.user.id;
+ modal(id?'แก้ไขสมาชิก: '+esc(u.name||''):'เพิ่มสมาชิกใหม่',`<div class="hr-form">
+  <div class="field hr-span2"><label for="am_name">ชื่อที่ใช้เข้าระบบ <span class="req">*</span></label><input id="am_name" maxlength="60" value="${esc(u.name||'')}" placeholder="เช่น สมหญิง (บัญชี)"></div>
+  <div class="field"><label for="am_role">ตำแหน่ง (สิทธิ์เริ่มต้น) <span class="req">*</span></label><select id="am_role" ${me?'disabled':''}>${Object.keys(ROLES).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${esc(ROLES[r])}</option>`).join('')}</select></div>
+  <div class="field"><label for="am_dept">แผนก</label><select id="am_dept"><option value="">— ไม่ระบุ —</option>${act('departments').map(d=>`<option value="${esc(d.id)}" ${u.dept===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+  <div class="field"><label for="am_active">สถานะ</label><select id="am_active" ${me?'disabled':''}><option value="1" ${u.active!==false?'selected':''}>ใช้งาน</option><option value="0" ${u.active===false?'selected':''}>ปิดใช้งาน (เข้าระบบไม่ได้)</option></select></div>
+  ${id?'':`<div class="field"><label for="am_pin">รหัสผ่าน (PIN) <span class="req">*</span></label><input id="am_pin" type="password" autocomplete="new-password" maxlength="20" placeholder="4–20 ตัวอักษร"></div><div class="field"><label for="am_pin2">ยืนยันรหัสผ่าน <span class="req">*</span></label><input id="am_pin2" type="password" autocomplete="new-password" maxlength="20"></div>`}
+ </div>${id?'<p class="sub">เปลี่ยนรหัสผ่านได้ที่ส่วน "รหัสผ่าน (PIN)" ด้านล่างของหน้านี้ · ถ้าเปลี่ยนตำแหน่ง สิทธิ์จะกลับเป็นค่าเริ่มต้นของตำแหน่งใหม่</p>':'<p class="sub">หลังเพิ่มแล้ว กำหนดเมนูที่ใช้ได้เพิ่มเติมในส่วน "สิทธิ์ของ…" ด้านล่าง</p>'}
+ <div class="btns" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="am_ok" onclick="acMemberSave('${id||''}')">${ic('check')} บันทึก</button></div>`);
+ setTimeout(()=>{const n=$('#am_name');n&&n.focus()},50);
+}
+async function acMemberSave(id){
+ if(!S.user||S.user.role!=='admin')return;
+ const name=$('#am_name').value.trim(),role=$('#am_role').value,dept=$('#am_dept').value,active=$('#am_active').value==='1';
+ if(!name)return toast('กรุณากรอกชื่อ','err');
+ if((S.db.users||[]).some(x=>x.id!==id&&String(x.name||'').trim()===name))return toast('มีสมาชิกชื่อนี้แล้ว — ใช้ชื่อที่ไม่ซ้ำเพื่อไม่ให้สับสนตอนเข้าระบบ','err');
+ let pin='';
+ if(!id){pin=$('#am_pin').value.trim();if(pin.length<4||pin.length>20)return toast('รหัสผ่านต้องยาว 4–20 ตัวอักษร','err');if(pin!==$('#am_pin2').value.trim())return toast('ยืนยันรหัสผ่านไม่ตรงกัน','err')}
+ const btn=$('#am_ok');if(btn)btn.disabled=true;
+ try{
+  if(id){const u=U(id);if(!u)return;const old=JSON.stringify(u);
+   if(id===S.user.id){u.name=name;u.dept=dept}else{if(u.role!==role){delete u.permissions;delete u.menuAccess}Object.assign(u,{name,role,dept,active})}
+   audit('users',id,old,u);await save();toast('บันทึกข้อมูล '+name+' แล้ว','ok');
+  }else{const u={id:uid(),name,role,dept,active};S.db.users.push(u);audit('users',u.id,null,u);await save();
+   if(!U(u.id)||U(u.id)._rev==null)throw new Error('เพิ่มสมาชิกไม่สำเร็จ กรุณาลองใหม่');
+   await rpc('ly_set_pin',{p_token:token(),p_user:u.id,p_pin:pin});try{await reloadSnapshot()}catch(x){} /* set_pin bumps the row version */S.accessUser=u.id;toast('เพิ่มสมาชิก '+name+' แล้ว','ok')}
+  closeModal();viewAccessControl();
+ }catch(e){toast(e.message||'บันทึกไม่สำเร็จ','err')}finally{if(btn)btn.disabled=false}
+}
+async function acMemberDel(id){
+ const u=U(id);if(!u||id===S.user.id)return;
+ if(!confirm('ลบสมาชิก "'+u.name+'" ถาวร?\nถ้าสมาชิกนี้เคยทำรายการในระบบแล้ว ระบบจะไม่ให้ลบ ให้ใช้ "ปิดใช้งาน" แทน'))return;
+ try{await rpc('ly_user_delete',{p_token:token(),p_id:id});
+  const key=typeof rowKey==='function'?rowKey('users',u):id;S.db.users=S.db.users.filter(x=>x.id!==id);if(S.base&&S.base.users)delete S.base.users[key];
+  if(S.accessUser===id)S.accessUser='';toast('ลบสมาชิก '+u.name+' แล้ว','ok');viewAccessControl();
+ }catch(e){toast(e.message||'ลบไม่สำเร็จ','err')}
+}
 
 </script>
 </body>
