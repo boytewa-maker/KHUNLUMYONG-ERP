@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-01-ly5">
+<html lang="th" data-build="2026-12-01-ly6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3095,7 +3095,7 @@ function viewLogin(){
   <div class="lg-l">บัญชีผู้ใช้</div>
   <div class="ulist" role="radiogroup" aria-label="เลือกบัญชีผู้ใช้">${us.map(u=>`<button class="ubtn ${loginSel===u.id?'on':''}" role="radio" aria-checked="${loginSel===u.id}" onclick="loginSel='${u.id}';pinBuf='';viewLogin();setTimeout(()=>{const i=$('#pinIn');i&&i.focus()},30)"><span class="av">${ROLE_ICON[u.role]||`<b>${esc(u.name.slice(0,1))}</b>`}</span><span class="un"><b>${esc(u.name)}</b>${u.name!==ROLES[u.role]?`<small>${esc(ROLES[u.role]||u.role)}</small>`:''}</span><i class="radio"></i></button>`).join('')}</div>
   <label class="lg2-pin ${sel?'':'off'}" for="pinIn"><span class="lg2-pl">PIN 4 หลัก${sel?` · ${esc(sel.name)}`:''}</span><span class="pindots">${dots}</span>
-   <input id="pinIn" class="pin-in" type="password" inputmode="none" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN 4 หลัก" ${sel?'':'disabled'} value="${pinBuf}" oninput="pinType(this)"></label>
+   <input id="pinIn" class="pin-in" type="text" name="ly-pin-${Date.now()}" inputmode="none" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" aria-label="PIN 4 หลัก" ${sel?'':'disabled'} value="${pinBuf}" oninput="pinType(this)"></label>
   <div class="pinpad lg2-pad ${sel?'':'off'}">${[1,2,3,4,5,6,7,8,9].map(n=>`<button ${sel?'':'disabled'} onclick="pin('${n}')">${n}</button>`).join('')}<button class="pk-sm" ${sel?'':'disabled'} onclick="pin('c')">ล้าง</button><button ${sel?'':'disabled'} onclick="pin('0')">0</button><button class="pk-sm" ${sel?'':'disabled'} onclick="pin('b')" aria-label="ลบ">⌫</button></div>
   <button class="lg2-go" ${sel&&pinBuf.length===4?'':'disabled'} onclick="pinSubmit()">เข้าสู่ระบบ <span aria-hidden="true">→</span></button>
   <p class="lg-hint">${sel?'กดตัวเลขหรือพิมพ์จากคีย์บอร์ด · ครบ 4 หลักระบบจะเข้าสู่ระบบให้':'เลือกบัญชีก่อน แล้วกด PIN'}</p>
