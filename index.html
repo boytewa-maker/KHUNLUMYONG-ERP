@@ -2242,6 +2242,14 @@ body .side .who{background:linear-gradient(135deg,#E8F6EF 0%,#F2F9F5 100%)!impor
 body .side .who small{color:var(--ui-ink2)!important}
 body .side .who .av{background:var(--gr-primary);color:#fff}
 body .side .who button{background:#fff;color:var(--ui-primary)}
+/* sidebar: department sections, flat soft-green active state */
+body .side .nav .sec{color:#117653!important;font-size:11.5px!important;font-weight:700!important;letter-spacing:.3px;margin:16px 12px 6px!important;padding:0 0 6px!important;border-bottom:1px solid var(--ui-line)!important}
+body .side .nav .sec:first-child{margin-top:6px!important}
+body .side .nav a{min-height:40px;border-radius:10px}
+body .side .nav a.on{background:#E3F1EA!important;color:#075B43!important;box-shadow:inset 3px 0 0 #117653!important}
+body .side .nav a.on svg{color:#117653}
+body .side .nav .badge.nav-lowb{cursor:pointer;background:#117653;color:#fff}
+body .side .nav .badge.nav-lowb:hover{background:#075B43}
 </style>
 </head>
 <body>
@@ -2780,45 +2788,48 @@ function splitTxt(bal,p,loc){return SRCS.map(s=>{const q=bq(bal,p.id,loc,s);retu
 
 /* ---------- layout ---------- */
 const NAV=[
- ['เมนูหลัก'],
+ ['ภาพรวม'],
  ['dash','dashboard','dash','ภาพรวม'],
- ['products','warehouses','home','คลังสินค้า'],
- ['reorder','reorder','alert','สินค้าใกล้หมด'],
- // product list is still reachable (search, status links, product pages) but no longer a separate menu: คลังสินค้า covers it
- ['products','products','box','สินค้าและยอดคงเหลือ','hidden'],
- ['scan','scan','scan','สแกนสินค้า'],
- ['ปฏิบัติการคลังสินค้า'],
+ ['คลังสินค้า'],
+ ['products','warehouses','home','สินค้าคงคลัง'],
  ['in','receiveCenter','in','รับสินค้าเข้าคลัง'],
- ['request','issueCenter','out','เบิก / ขอเบิกสินค้า'],
+ ['request','issueCenter','out','เบิก / ขายสินค้า'],
  ['approve','reqApprove','check','คำขอรออนุมัติ'],
  ['reqAck','salesReq','docs','คำขอเบิกวัสดุ'],
- ['transfer','transfer','tf','ย้ายระหว่างคลัง'],
  ['count','adjust','adj','ตรวจนับ / ปรับยอด'],
- ['จัดซื้อและจัดการสินค้า'],
+ ['transfer','transfer','tf','ย้ายระหว่างคลัง'],
+ ['scan','scan','scan','สแกนสินค้า'],
+ ['จัดซื้อ'],
  ['products','suppliers','truck','ข้อมูล Supplier'],
  ['poView','purchaseOrders','cart','ใบขอซื้อ PR'],
- // kept for user access settings; opened from the "เพิ่มสินค้า" button on the products page, not shown in the sidebar
- ['productEdit','productNew','plus','เพิ่มสินค้าใหม่','hidden'],
- ['ติดตามและบริหารงาน'],
- ['docs','docs','docs','ประวัติรายการ'],
- ['jobs','jobs','job','งานและโปรเจกต์'],
- ['บุคคลและการขาย'],
+ ['TOPS และยอดขาย'],
+ ['topsView','hrTopsDash','dash','Dashboard TOPS'],
+ ['topsView','hrTops','cart','ใบ PO TOPS'],
+ ['salesView','hrSales','rep','ยอดขาย'],
+ ['การเงินและค่าใช้จ่าย'],
+ ['dash','expense','money','เบิกค่าใช้จ่าย'],
+ ['บุคลากร'],
  ['hr','hrEmployees','job','ข้อมูลพนักงาน'],
  ['hr','hrDispatch','truck','ใบส่งตัวพนักงาน'],
  ['hrPay','hrPayroll','money','สลิปเงินเดือน'],
  ['hr','hrOrg','layers','ผังองค์กร'],
- ['salesView','hrSales','rep','ยอดขาย'],
- ['topsView','hrTopsDash','dash','Dashboard Tops'],
- ['topsView','hrTops','cart','ใบ PO Tops'],
+ ['งานและเอกสาร'],
+ ['jobs','jobs','job','งานและโปรเจกต์'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
+ ['docs','docs','list','ประวัติรายการ'],
  ['สินค้าและต้นทุน'],
+ ['productEdit','costEditor','box','จัดการสินค้า'],
  ['pcView','costHistory','list','ประวัติต้นทุน'],
- ['ผู้ดูแลระบบ'],
- ['value','stockValue','money','รายงานมูลค่าสต็อก'],
- ['productEdit','costEditor','layers','จัดการสินค้า'],
+ ['รายงาน'],
+ ['value','stockValue','money','รายงานมูลค่าคงเหลือ'],
  ['reports','reports','rep','รายงานเชิงลึก'],
+ ['เครื่องมือและตั้งค่าระบบ'],
  ['labels','labels','qr','พิมพ์ป้าย QR'],
- ['masters','accessControl','check','สิทธิ์ผู้ใช้งาน']
+ ['masters','accessControl','check','สิทธิ์ผู้ใช้งาน'],
+ // still reachable from inside pages, not shown in the sidebar
+ ['reorder','reorder','alert','สินค้าใกล้หมด','hidden'],
+ ['products','products','box','สินค้าและยอดคงเหลือ','hidden'],
+ ['productEdit','productNew','plus','เพิ่มสินค้าใหม่','hidden']
 ];
 /* ---------- Admin: user access control ---------- */
 const EXTRA_OPERATIONS=[
@@ -3412,7 +3423,7 @@ function resetUserAccess(id){
 }
 function navSecClass(name){return name==='เมนูหลัก'?'core':name==='ปฏิบัติการคลังสินค้า'?'daily':name==='จัดซื้อและจัดการสินค้า'||name==='ติดตามและบริหารงาน'?'manage':'admin'}
 // pages that live under another sidebar item (forms, new-item pages)
-const NAV_ACTIVE={products:'warehouses',product:'warehouses',productEdit:'warehouses',productNew:'warehouses',chinaStock:'warehouses',outOfStock:'reorder',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',requests:'issueCenter',productNew:'products'};
+const NAV_ACTIVE={products:'warehouses',product:'warehouses',productEdit:'warehouses',productNew:'warehouses',chinaStock:'warehouses',outOfStock:'warehouses',reorder:'warehouses',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',requests:'issueCenter',productNew:'products'};
 function toggleSideMini(){S.sideMini=!S.sideMini;document.body.classList.toggle('side-mini',S.sideMini);const b=document.querySelector('.side-mini-btn');if(b){const t=S.sideMini?'ขยายเมนู':'ย่อเมนู';b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',S.sideMini)}}
 function layout(route,title,body,extra){
  const tot=totals(balances());
@@ -3422,11 +3433,11 @@ function layout(route,title,body,extra){
  // the highlighted tab never jumps: a page reached from inside a tab keeps that tab highlighted
  const hr=(location.hash.slice(1)||'dashboard').split('/')[0],vis=new Set(NAV.filter(n=>n.length>1&&n[4]!=='hidden'&&routeAllowed(n[1])).map(n=>n[1]));
  if(vis.has(hr))S.navKeep=hr;
- const activeTab=vis.has(hr)?hr:(S.navKeep&&vis.has(S.navKeep)?S.navKeep:(NAV_ACTIVE[route]||route));
+ const activeTab=vis.has(hr)?hr:(NAV_ACTIVE[hr]&&vis.has(NAV_ACTIVE[hr])?NAV_ACTIVE[hr]:S.navKeep&&vis.has(S.navKeep)?S.navKeep:(NAV_ACTIVE[route]||route));
  for(const n of navList(S.user.role)){
   if(n.length===1){secBuf=`<div class="sec ${navSecClass(n[0])}">${esc(n[0])}</div>`;continue}
   if(n[4]==='hidden'||!routeAllowed(n[1]))continue;
-  const badge=n[1]==='reorder'&&reN?`<span class="badge">${reN}</span>`:(()=>{const k=n[1]==='reqApprove'?(can('approve')?rqWhTodo().length:0):n[1]==='salesReq'?rqProdTodo().length:n[1]==='issueCenter'&&!can('out')&&!can('reqAck')?rqMineUnseen().length:0;return k?`<span class="badge alert" title="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ" aria-label="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ">${k>99?'99+':k}</span>`:''})();
+  const badge=n[1]==='warehouses'&&reN&&routeAllowed('reorder')?`<span class="badge nav-lowb" role="link" tabindex="0" title="สินค้าใกล้หมด ${reN} รายการ — กดเพื่อดู" aria-label="สินค้าใกล้หมด ${reN} รายการ" onclick="event.preventDefault();event.stopPropagation();closeSide();go('reorder')">${reN>99?'99+':reN}</span>`:(()=>{const k=n[1]==='reqApprove'?(can('approve')?rqWhTodo().length:0):n[1]==='salesReq'?rqProdTodo().length:n[1]==='issueCenter'&&!can('out')&&!can('reqAck')?rqMineUnseen().length:0;return k?`<span class="badge alert" title="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ" aria-label="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ">${k>99?'99+':k}</span>`:''})();
   if(DEV_ROUTES.has(n[1])){nav+=secBuf+`<span class="nav-dis" aria-disabled="true" title="${esc(n[3])} — กำลังพัฒนา">${ic(n[2])}<span class="nav-t">${n[3]}</span><span class="dev-tag">กำลังพัฒนา</span></span>`;secBuf='';continue}
   nav+=secBuf+`<a href="#${n[1]}" class="${activeTab===n[1]?'on':''}" ${activeTab===n[1]?'aria-current="page"':''} title="${esc(n[3])}" onclick="closeSide()">${ic(n[2])}<span class="nav-t">${n[3]}</span>${DEV_ROUTES.has(n[1])?'<span class="dev-tag">กำลังพัฒนา</span>':''}${badge}</a>`;secBuf='';
  }
@@ -5566,7 +5577,7 @@ function viewReports(a){
  const f=S.rf||(S.rf={from:addDays(ld(),-30),to:ld(),cat:'',loc:'',src:'',p:''});
  const needDate=['in','out','card','move','dept','job'].includes(rt);
  $('#app').innerHTML=layout('reports','รายงาน',`<div class="panel no-print"><div class="chips" style="margin-top:0">${REPORTS.filter(r=>r[0]!=='value'||can('value')).map(r=>`<button class="chip ${rt===r[0]?'on':''}" onclick="S.rt='${r[0]}';viewReports()">${r[1]}</button>`).join('')}</div>
- <div class="grid4" style="margin-top:14px"><div class="field"><label>แหล่ง</label></div>${needDate?`<div class="field"><label>ตั้งแต่</label><input type="date" value="${f.from}" onchange="S.rf.from=this.value;drawReport()"></div><div class="field"><label>ถึง</label><input type="date" value="${f.to}" onchange="S.rf.to=this.value;drawReport()"></div>`:''}
+ <div class="grid4" style="margin-top:14px">${needDate?`<div class="field"><label>ตั้งแต่</label><input type="date" value="${f.from}" onchange="S.rf.from=this.value;drawReport()"></div><div class="field"><label>ถึง</label><input type="date" value="${f.to}" onchange="S.rf.to=this.value;drawReport()"></div>`:''}
  ${rt==='card'?`<div class="field" style="grid-column:span ${needDate?1:3}"><label>สินค้า</label><input list="plist" value="${f.p&&P(f.p)?esc(pLabel(P(f.p))):''}" onchange="const p=findProd(this.value);S.rf.p=p?p.id:'';drawReport()" placeholder="พิมพ์รหัสหรือชื่อสินค้า"></div>`:`<div class="field"><label>หมวดหมู่</label><select onchange="S.rf.cat=this.value;drawReport()">${opt(act('categories'),f.cat,null,'ทุกหมวด')}</select></div>${needDate?'':`<div class="field"><label>Location</label><select onchange="S.rf.loc=this.value;drawReport()">${opt(act('locations'),f.loc,null,'ทุก Location')}</select></div>`}`}</div>
  <div class="btns"><button class="btn" onclick="exportReport()">${ic('dl')} Export Excel</button><button class="btn sec" onclick="window.print()">${ic('print')} PDF / พิมพ์</button></div></div><div class="panel" id="rv"></div>`);
  drawReport();
@@ -5641,7 +5652,7 @@ function exportTable(id,name){const t=document.getElementById(id);if(!t)return;c
 
 /* ---------- scan ---------- */
 /* features shown as "in development" (pages kept, entry shows a notice) */
-const DEV_ROUTES=new Set(['scan','labels','transfer']);
+const DEV_ROUTES=new Set(['scan','labels','transfer','expense']);
 function viewDevNotice(route,title,desc){closeModal();$('#app').innerHTML=layout(route,title,`<section class="dev-box"><div class="dev-ic">${ic(route==='scan'?'scan':route==='transfer'?'tf':'qr',30)}</div><span class="dev-tag lg">กำลังพัฒนา</span><h2>${esc(title)}</h2><p>${esc(desc)}</p><p class="dt-muted">ฟังก์ชันนี้ยังไม่เปิดให้ใช้งาน ระหว่างนี้ข้อมูลสินค้าและ SKU ใช้งานได้ตามปกติ</p><button class="btn sec" onclick="go('warehouses')">${ic('box',16)} ไปหน้าคลังสินค้า</button></section>`)}
 function viewScan(){if(DEV_ROUTES.has('scan'))return viewDevNotice('scan','สแกนสินค้า','สแกน QR / Barcode เพื่อเปิดข้อมูลสินค้าและทำรายการ');
  $('#app').innerHTML=layout('scan','สแกน QR / Barcode',`<div class="panel"><div id="scanbox"></div>
