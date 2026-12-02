@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-02-ly14">
+<html lang="th" data-build="2026-12-02-ly15">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1976,6 +1976,18 @@ tr.ac-on td{background:#EEF2E8}
  .tpd-tw tfoot td{border:0!important;padding:0!important;text-align:right!important}
  .tpd-tw tfoot td.num b{font-size:18px}
 }
+/* bill filters (search · branch · month) */
+.tp-flt{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin:2px 0 8px}
+.tp-flt-q{position:relative}
+.tp-flt-q svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ui-muted);pointer-events:none}
+.tp-flt-q input{width:100%;padding-left:42px}
+.tp-flt select{width:100%!important;min-width:0}
+.tp-flt input,.tp-flt select{min-height:44px;border-radius:12px;background:#fff}
+.tp-flt-sum{font-size:13px;color:var(--ui-muted);margin:0 2px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tp-flt-sum b{color:var(--ui-ink)}
+.tp-flt-clear{border:0;background:none;color:var(--ui-primary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 6px;border-radius:8px}
+.tp-flt-clear:hover{background:var(--ui-mint)}
+@media (max-width:700px){.tp-flt{grid-template-columns:1fr 1fr}.tp-flt-q{grid-column:1/-1}}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  --ci-forest:#0B3D2E;--ci-deep:#145A43;--ci-emerald:#267653;--ci-sage:#A8C5A8;--ci-sage-soft:#DCE8D8;
@@ -6730,7 +6742,6 @@ function tpBahtText(amount){
 /* ---------- ใบ PO Tops: KPI summary + bill list (charts live on "Dashboard Tops") ---------- */
 let tpChartP=null,tpCharts={};
 function tpChartLib(){if(window.Chart)return Promise.resolve(window.Chart);if(!tpChartP)tpChartP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js';s.onload=()=>window.Chart?ok(window.Chart):no(new Error('chart'));s.onerror=()=>{tpChartP=null;no(new Error('โหลดกราฟไม่สำเร็จ'))};document.head.appendChild(s)});return tpChartP}
-const tpFiltered=()=>S.tpBr&&S.tpBr!=='ทั้งหมด'?tpSorted().filter(b=>b.branch===S.tpBr):tpSorted();
 const tpBrOpts=(v)=>['ทั้งหมด',...tpBranches()].map(x=>`<option value="${esc(x)}" ${v===x?'selected':''}>${x==='ทั้งหมด'?'ทุกสาขา':esc(x)}</option>`).join('');
 /* one calculation used by both pages: bills -> KPI numbers */
 function tpKpi(bills,prod){
@@ -6749,16 +6760,31 @@ function tpKpiCards(k){
 function viewHrTops(){
  hrPage('hrTops','ใบ PO Tops',['topspo','topsbranch'],()=>{
   if(!hrCan.tops())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
-  const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse();
-  const cards=list.map(b=>`<div class="tp-bill tp-click" style="--bc:${tpColor(b.branch)}" role="button" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
+  const canEdit=hrCan.topsEdit();
+  const months=[...new Set(tpSorted().map(b=>(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  if(S.tpMon&&!months.includes(S.tpMon))S.tpMon='';
+  return {after:tpBillsPaint,body:`<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
+  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl"><button class="btn sec" onclick="hrLoad(['topspo','topsbranch'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button>${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
+  <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
+   <select onchange="S.tpBr=this.value;tpBillsPaint()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select>
+   <select onchange="S.tpMon=this.value;tpBillsPaint()" aria-label="เดือน"><option value="">ทุกเดือน</option>${months.map(m=>`<option value="${m}" ${S.tpMon===m?'selected':''}>${TH_MONTHS[+m.slice(5,7)-1]} ${+m.slice(0,4)+543}</option>`).join('')}</select></div>
+  <div class="tp-flt-sum" id="tpFltSum"></div>
+  <div class="tp-bills" id="tpBills"></div></div></div>`};
+ });
+}
+/* filters: branch + month + search (PO no., customer, product) — repaints only the list so typing keeps focus */
+function tpFiltered(){const br=S.tpBr&&S.tpBr!=='ทั้งหมด'?S.tpBr:'',mon=S.tpMon||'',q=String(S.tpQ||'').trim().toLowerCase();
+ return tpSorted().filter(b=>(!br||b.branch===br)&&(!mon||(b.date||'').startsWith(mon))&&(!q||[b.orderNo,b.customer,b.branch,...(b.items||[]).map(i=>i.name)].join(' ').toLowerCase().includes(q)))}
+function tpBillsPaint(){
+ const el=document.getElementById('tpBills');if(!el)return;const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse(),all=hrRows('topspo').length;
+ el.innerHTML=list.map(b=>`<div class="tp-bill tp-click" style="--bc:${tpColor(b.branch)}" role="button" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
     <div class="tp-bill-d">${tpDate(b.date)}</div><span class="tp-tag" style="background-color:${tpColor(b.branch)}">${esc(b.branch||'ไม่ระบุ')}</span>
     <div class="tp-bill-i"><b>${esc(b.customer||'ไม่ระบุชื่อ')}</b><small>${(b.items||[]).length} รายการสินค้า${b.orderNo?' · PO '+esc(b.orderNo):''}</small></div>
     <div class="tp-bill-t">${hrM(tpTotal(b))} ฿</div>
-    <div class="tp-bill-b"><button class="btn sm sec" onclick="tpView('${b.id}')">👁️ ดูตัวอย่าง</button><button class="btn sm sec" onclick="tpDocx('${b.id}',this)">Word</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</div></div>`).join('');
-  return `<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
-  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl"><select onchange="S.tpBr=this.value;hrRedraw()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select><button class="btn sec" onclick="hrLoad(['topspo','topsbranch'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button>${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
-  <div class="tp-bills">${cards||'<div class="tp-empty-card">ไม่มีบิลตามตัวกรองนี้ — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น</div>'}</div></div></div>`;
- });
+    <div class="tp-bill-b"><button class="btn sm sec" onclick="tpView('${b.id}')">👁️ ดูตัวอย่าง</button><button class="btn sm sec" onclick="tpDocx('${b.id}',this)">Word</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</div></div>`).join('')
+  ||`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`;
+ const sum=document.getElementById('tpFltSum'),on=(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpMon||String(S.tpQ||'').trim();
+ if(sum)sum.innerHTML=on?`แสดง <b>${list.length}</b> จาก ${all} บิล · รวม <b>${hrM(list.reduce((s,b)=>s+tpTotal(b),0))}</b> บาท <button class="tp-flt-clear" onclick="S.tpBr='';S.tpMon='';S.tpQ='';hrRedraw()">ล้างตัวกรอง</button>`:`ทั้งหมด ${all} บิล`;
 }
 
 /* ---------- Dashboard Tops (executive view) ---------- */
