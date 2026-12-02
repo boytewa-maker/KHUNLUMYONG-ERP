@@ -2119,7 +2119,7 @@ tr.ch-me td{background:#FFF9E8}
 .pcd-empty{margin:4px 0 8px}
 
 .pmg-table select.pmg-in{width:124px}
-.pmg-table select.pmg-in{width:118px!important}
+.pmg-table select.pmg-in{width:146px!important}
 .pmg-table input.pmg-sku{width:108px}
 .pmg-table .pmg-n:not(.pmg-cin .pmg-n){width:54px}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
@@ -5054,7 +5054,7 @@ function viewCostEditor(){
   <td class="nw">${srcPill(p.src)}</td>
   ${(()=>{const cid=g('cat'),gid=catGroup(CAT(cid)),inG=cats.filter(c=>catGroup(c)===gid),extra=cid&&!inG.some(c=>c.id===cid)?`<option value="${esc(cid)}" selected>${esc(nm(CAT(cid))||'—')}</option>`:'';
    return `<td><select class="pmg-in pmg-grp ${chg('cat')}" ${ro} aria-label="หมวด" onchange="pmgGrp('${p.id}',this.value)">${gid?'':'<option value="" selected>— ยังไม่จัดหมวด —</option>'}${WH_GROUPS.map(x=>`<option value="${x.id}" ${x.id===gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
-  <td><select class="pmg-in pmg-cat ${chg('cat')}" ${ro} aria-label="ประเภท" onchange="pmgSet('${p.id}','cat',this.value)">${cid?'':'<option value="" selected>— เลือก —</option>'}${inG.map(c=>`<option value="${c.id}" ${cid===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}${extra}</select></td>`})()}
+`})()}
   <td class="num"><input class="pmg-in pmg-n ${chg('min')}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g('min')||0)}" ${ro} aria-label="Min" oninput="pmgSet('${p.id}','min',this.value)"></td>
   <td class="num"><input class="pmg-in pmg-n ${chg('max')}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g('max')||0)}" ${ro} aria-label="Max" oninput="pmgSet('${p.id}','max',this.value)"></td>
   <td class="num nw">${fq(tot[p.id]||0)} <span class="dt-muted">${esc(p.unit)}</span></td>
@@ -5069,7 +5069,7 @@ function viewCostEditor(){
  <div class="rq-filters"><div class="pv-search">${ic('search',17)}<input id="pmg_q" type="search" placeholder="ค้นหาชื่อสินค้า / SKU / หมวด" value="${esc(f.q)}" oninput="clearTimeout(S._pmgT);S._pmgT=setTimeout(()=>{S.pmg.q=this.value;S.pmg.page=1;viewCostEditor();const i=$('#pmg_q');if(!i)return;i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div>
  <select onchange="S.pmg.gid=this.value||'*';S.pmg.cat='*';S.pmg.page=1;viewCostEditor()"><option value="">ทุกหมวด</option>${WH_GROUPS.map(x=>`<option value="${x.id}" ${f.gid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
  <select onchange="S.pmg.src=this.value;S.pmg.page=1;viewCostEditor()">${srcOpt(f.src,'จีนและไทย')}</select>${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
- <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>แหล่ง</th><th>หมวด</th><th>ประเภท</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
+ <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>แหล่ง</th><th>หมวด</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
  ${pages>1?`<div class="tf-pager"><button class="btn sec sm" ${f.page<=1?'disabled':''} onclick="S.pmg.page--;viewCostEditor()">‹ ก่อนหน้า</button><span>หน้า ${f.page} / ${pages}</span><button class="btn sec sm" ${f.page>=pages?'disabled':''} onclick="S.pmg.page++;viewCostEditor()">ถัดไป ›</button></div>`:''}
  ${canEd||pcCan.cost()?`<div class="cost-savebar"><div><small>รายการที่แก้ไข</small><b id="pmg_n">${n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข'}</b></div><div class="btns"><button class="btn sec" id="pmg_undo" onclick="S.pmg.edits={};viewCostEditor()" ${n?'':'disabled'}>ยกเลิกการแก้ไข</button><button id="pmg_save" class="btn" onclick="savePmg()" ${n?'':'disabled'}>${ic('check',16)} บันทึกการแก้ไข</button></div></div>`:''}</div>`;
  $('#app').innerHTML=layout('costEditor','จัดการสินค้า',body);
@@ -5086,7 +5086,7 @@ function pmgFitNames(){const tb=document.querySelector('.pmg-table'),ts=[...docu
 function pmgGrp(id,gid){const tr=document.querySelector(`.pmg-table tr[data-id="${id}"]`);if(!tr)return;const sel=tr.querySelector('.pmg-cat');
  const cs=act('categories').filter(c=>catGroup(c)===gid).sort((a,b)=>a.name.localeCompare(b.name,'th'));
  if(!cs.length){toast('หมวดนี้ยังไม่มีประเภท — เพิ่มประเภทจากปุ่ม "เพิ่มสินค้า" ก่อน','err');const p=P(id),e=(pmgState().edits[id]||{});tr.querySelector('.pmg-grp').value=catGroup(CAT('cat' in e?e.cat:p.cat))||'';return}
- sel.innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=cs[0].id;pmgSet(id,'cat',cs[0].id);sel.focus()}
+ if(sel){sel.innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=cs[0].id}pmgSet(id,'cat',cs[0].id)}
 function pmgSet(id,k,v){const f=pmgState(),p=P(id);if(!p)return;const e=f.edits[id]||(f.edits[id]={});
  const same=(k==='actual'||k==='top')?pcR2(String(v).replace(/,/g,''))===pcBase(p,k):(k==='min'||k==='max')?(+v||0)===(+p[k]||0):String(v).trim()===String(p[k]??'');
  if(same)delete e[k];else e[k]=v;if(!Object.keys(e).length)delete f.edits[id];
