@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-02-ly15">
+<html lang="th" data-build="2026-12-02-ly16">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1988,6 +1988,38 @@ tr.ac-on td{background:#EEF2E8}
 .tp-flt-clear{border:0;background:none;color:var(--ui-primary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 6px;border-radius:8px}
 .tp-flt-clear:hover{background:var(--ui-mint)}
 @media (max-width:700px){.tp-flt{grid-template-columns:1fr 1fr}.tp-flt-q{grid-column:1/-1}}
+/* bill table (PR-list style) */
+.tp-tw{border:1px solid var(--ui-line);border-radius:16px;overflow:auto;background:#fff}
+.tp-tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tp-tbl thead th{background:linear-gradient(180deg,#F3F9F5,#EAF5EF);color:var(--ui-ink2);font-weight:600;text-align:left;padding:12px 16px;white-space:nowrap;border-bottom:1px solid var(--ui-line);position:sticky;top:0;z-index:1}
+.tp-tbl td{padding:12px 16px;border-bottom:1px solid var(--ui-line);vertical-align:middle}
+.tp-tbl tbody tr:last-child td{border-bottom:0}
+.tp-tbl tbody tr{transition:background .12s}
+.tp-tbl tbody tr:hover{background:#F6FBF8}
+.tp-tbl .c{text-align:center}.tp-tbl .r{text-align:right}
+.tp-c-no{white-space:nowrap;width:1%}
+.tp-c-no b{display:block;font-size:15px;color:var(--ui-ink);letter-spacing:.01em}
+.tp-c-no small{color:var(--ui-muted);font-size:13px}
+.tp-c-cu{min-width:220px}
+.tp-cu{display:block;color:var(--ui-ink);margin-bottom:4px}
+.tp-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--bc) 85%,#000);background:color-mix(in srgb,var(--bc) 12%,#fff);white-space:nowrap}
+.tp-pill i{width:8px;height:8px;border-radius:50%;background:var(--bc)}
+.tp-c-n{color:var(--ui-ink2);width:1%;white-space:nowrap}
+.tp-c-t{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ui-ink);width:1%}
+.tp-c-a{white-space:nowrap;width:1%}.tp-c-a .btn{margin-left:4px}
+.tp-listpanel{padding:16px}
+.tp-sechead{margin-bottom:12px}
+@media (max-width:760px){
+ .tp-tw{border:0;background:none;overflow:visible}
+ .tp-tbl,.tp-tbl tbody{display:block}
+ .tp-tbl thead{display:none}
+ .tp-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;background:#fff;border:1px solid var(--ui-line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+ .tp-tbl td{padding:0;border:0;width:auto!important}
+ .tp-c-no{grid-column:1}.tp-c-t{grid-column:2;grid-row:1;align-self:start;font-size:16px}
+ .tp-c-cu{grid-column:1/-1;min-width:0}
+ .tp-c-n{display:none}
+ .tp-c-a{grid-column:1/-1;text-align:right!important;margin-top:4px}
+}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  --ci-forest:#0B3D2E;--ci-deep:#145A43;--ci-emerald:#267653;--ci-sage:#A8C5A8;--ci-sage-soft:#DCE8D8;
@@ -2111,6 +2143,8 @@ body{background:var(--gr-page) no-repeat!important;min-height:100vh}
 .toast{background:linear-gradient(135deg,#1A8A5B,#0E5C3D)!important}
 .login.lg2{background:radial-gradient(circle at 15% 10%,#DDF2E6,transparent 45%),radial-gradient(circle at 90% 90%,#E3EEFB,transparent 45%),var(--gr-page)!important}
 .lg2-go{background:var(--gr-primary)!important}
+/* sidebar: visible gradient */
+body .side{background:radial-gradient(420px 260px at 0% 0%,rgba(46,160,108,.35),transparent 70%),linear-gradient(180deg,#167A50 0%,#0F5C3E 42%,#0B4430 75%,#08301F 100%)!important}
 </style>
 </head>
 <body>
@@ -6777,12 +6811,16 @@ function tpFiltered(){const br=S.tpBr&&S.tpBr!=='ทั้งหมด'?S.tpBr:'
  return tpSorted().filter(b=>(!br||b.branch===br)&&(!mon||(b.date||'').startsWith(mon))&&(!q||[b.orderNo,b.customer,b.branch,...(b.items||[]).map(i=>i.name)].join(' ').toLowerCase().includes(q)))}
 function tpBillsPaint(){
  const el=document.getElementById('tpBills');if(!el)return;const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse(),all=hrRows('topspo').length;
- el.innerHTML=list.map(b=>`<div class="tp-bill tp-click" style="--bc:${tpColor(b.branch)}" role="button" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
-    <div class="tp-bill-d">${tpDate(b.date)}</div><span class="tp-tag" style="background-color:${tpColor(b.branch)}">${esc(b.branch||'ไม่ระบุ')}</span>
-    <div class="tp-bill-i"><b>${esc(b.customer||'ไม่ระบุชื่อ')}</b><small>${(b.items||[]).length} รายการสินค้า${b.orderNo?' · PO '+esc(b.orderNo):''}</small></div>
-    <div class="tp-bill-t">${hrM(tpTotal(b))} ฿</div>
-    <div class="tp-bill-b"><button class="btn sm sec" onclick="tpView('${b.id}')">👁️ ดูตัวอย่าง</button><button class="btn sm sec" onclick="tpDocx('${b.id}',this)">Word</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</div></div>`).join('')
-  ||`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`;
+ const sd=d=>{if(!d)return '-';const [y,m,dd]=String(d).split('-');return dd+'/'+m+'/'+String(+y+543).slice(2)};
+ el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl"><thead><tr><th>เลขที่ใบสั่งซื้อ / วันที่</th><th>ลูกค้า / สาขา</th><th class="c">รายการ</th><th class="r">ยอดรวม (บาท)</th><th class="r"></th></tr></thead><tbody>
+ ${list.map(b=>{const col=tpColor(b.branch);return `<tr class="tp-click" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
+  <td class="tp-c-no"><b>${b.orderNo?'PO-'+esc(b.orderNo):'—'}</b><small>${sd(b.date)}</small></td>
+  <td class="tp-c-cu"><span class="tp-cu">${esc(b.customer||'ไม่ระบุชื่อ')}</span><span class="tp-pill" style="--bc:${col}"><i></i>${esc(b.branch||'ไม่ระบุ')}</span></td>
+  <td class="c tp-c-n">${(b.items||[]).length}</td>
+  <td class="r tp-c-t">${hrM(tpTotal(b))}</td>
+  <td class="r tp-c-a"><button class="btn sm sec" onclick="tpView('${b.id}')">ดูตัวอย่าง</button><button class="btn sm sec" onclick="tpDocx('${b.id}',this)">Word</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</td></tr>`}).join('')}
+ </tbody></table></div>`
+  :`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`;
  const sum=document.getElementById('tpFltSum'),on=(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpMon||String(S.tpQ||'').trim();
  if(sum)sum.innerHTML=on?`แสดง <b>${list.length}</b> จาก ${all} บิล · รวม <b>${hrM(list.reduce((s,b)=>s+tpTotal(b),0))}</b> บาท <button class="tp-flt-clear" onclick="S.tpBr='';S.tpMon='';S.tpQ='';hrRedraw()">ล้างตัวกรอง</button>`:`ทั้งหมด ${all} บิล`;
 }
