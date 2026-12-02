@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-02-ly18">
+<html lang="th" data-build="2026-12-02-ly19">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2366,7 +2366,7 @@ function flagIc(code,h){h=h||14;const w=Math.round(h*1.5);const one=(c,st)=>`<sp
  if(code==='ALL'){const dx=Math.round(w*.45),dy=Math.round(h*.4);return `<span class="flag-both" role="img" aria-label="${FLAG_TXT.ALL}" title="${FLAG_TXT.ALL}" style="width:${w+dx}px;height:${h+dy}px">${one('CN',';left:0;top:0')}${one('TH',`;left:${dx}px;top:${dy}px`)}</span>`}
  return FLAG_SVG[code]?`<span class="flag-one" role="img" aria-label="${FLAG_TXT[code]}" title="${FLAG_TXT[code]}">${one(code)}</span>`:''}
 const srcPill=s=>SRC[s]?`<span class="pill ${SRC[s].cls}">${flagIc(s)}${SRC[s].name}</span>`:'';
-const UNITS=['ม้วน','แผ่น','กิโลกรัม','เมตร','ตร.ม.','ลิตร','ชิ้น','ชุด','กล่อง','รีม','แกลลอน','ถุง','ขวด'];
+const UNITS=['แพ็ค','กก.','ม้วน','แผ่น','กิโลกรัม','เมตร','ตร.ม.','ลิตร','ชิ้น','ชุด','กล่อง','รีม','แกลลอน','ถุง','ขวด'];
 const TYPE={IN:'รับเข้า',OUT:'เบิกออก',TRANSFER:'โอน',ADJUST:'ปรับยอด',REQ:'ขอเบิก'};
 const KIND={IN:'รับเข้า',OUT:'เบิกออก',XFER_OUT:'โอนออก',XFER_IN:'โอนเข้า',ADJ:'ปรับยอด',CANCEL:'ยกเลิก'};
 const REASONS=['นับ Stock จริง','Stock หาย','Stock เกิน','ของเสีย','สินค้าชำรุด','ยอดยกมา (เริ่มใช้ระบบ)'];
@@ -6001,6 +6001,7 @@ function whList(){return S.db.locations.slice().sort((a,b)=>(a.active===false)-(
    Products keep their category, SKU and stock — nothing here writes stock data. */
 /* colourful duotone glyphs: 'f' = soft fill shapes, 'l' = coloured strokes */
 const WH_ICONS={
+ scale:{f:'<rect x="4" y="9" width="16" height="11" rx="2"/>',l:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9a4 4 0 0 1 8 0"/><path d="M12 15l2.5-2.5"/><circle cx="12" cy="15" r="1"/><path d="M12 3v2"/>'},
  booth:{f:'<path d="M3 10l9-6 9 6v10H3z"/>',l:'<path d="M3 10l9-6 9 6"/><path d="M3 10h18v10H3z"/><path d="M8 20v-6h8v6"/><path d="M3 10c1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0"/>'},
  print:{f:'<rect x="3" y="9" width="18" height="8" rx="2"/>',l:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><circle cx="17.5" cy="12" r=".6"/>'},
  consum:{f:'<rect x="5" y="4" width="14" height="17" rx="3"/>',l:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 2v4M15 2v4M9 11h6M9 15h4"/>'},
@@ -6033,11 +6034,8 @@ function whTypeSel(tfId,base,R){const cnt={};base.forEach(r=>{const k=r.p.cat||'
 function whTypePick(tfId,id){const st=tfState(tfId);if(id===null)delete st.f.cat;else st.f.cat=[id];st.page=1}
 function typeGlyph(c,sz){const n=(c&&c.name)||'';for(const r of TYPE_ICON_RULES)if(r[0].test(n))return whGlyph(r[1],r[2],sz);const g=WHG(catGroup(c));return whGlyph('box',g?g.tone:'blue',sz)}
 const WH_GROUPS=[
- {id:'booth',name:'อุปกรณ์ออกบูธ',icon:'booth',tone:'orange'},
- {id:'print',name:'วัสดุงานพิมพ์',icon:'print',tone:'purple'},
- {id:'consum',name:'วัสดุสิ้นเปลือง',icon:'consum',tone:'green'},
- {id:'sheet',name:'วัสดุแผ่น',icon:'sheet',tone:'teal'},
- {id:'ink',name:'หมึก',icon:'ink',tone:'pink'}];
+ {id:'pack',name:'สินค้าแพ็ค',icon:'box',tone:'green'},
+ {id:'kg',name:'สินค้ากิโลกรัม',icon:'scale',tone:'teal'}];
 const WH_BASE_N=WH_GROUPS.length,WHG_TONES=['blue','orange','purple','green','teal','pink'];
 /* custom main groups live in settings.whGroups (append-only for product editors; server-checked) */
 function whgSync(){WH_GROUPS.splice(WH_BASE_N);for(const g of (S.db&&Array.isArray(S.db.whGroups)?S.db.whGroups:[]))if(g&&g.id&&g.name&&!WH_GROUPS.some(x=>x.id===g.id))WH_GROUPS.push({id:g.id,name:g.name,icon:g.icon||'box',tone:g.tone||'blue'})}
