@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-01-ly7">
+<html lang="th" data-build="2026-12-02-ly8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1882,6 +1882,9 @@ tr.ac-on td{background:#fff7ed}
 .tp-ph select,.tp-secctl select{width:auto!important;max-width:100%;min-width:150px}
 .tp-ph select#tpBillSel{max-width:min(100%,340px)}
 .tp-secctl .btn{white-space:nowrap}
+
+.tp-pdfbox{position:fixed;left:-10000px;top:0;width:8.5in;z-index:-1}
+.tp-pdfbox .tp-doc{width:8.5in;max-width:none;height:11in;margin:0;box-shadow:none;padding:.5in;overflow:hidden}
 </style>
 </head>
 <body>
@@ -6648,9 +6651,32 @@ function tpFontCls(){if(tpAng===null){try{const c=document.createElement('canvas
 function tpView(id,justSaved){
  const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;
  S.tpViewId=id;
- modal('ตัวอย่างบิล · '+tpDate(b.date)+' — '+esc(b.branch||''),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tpPrint(S.tpViewId)">${ic('print')} พิมพ์ (ต้นฉบับ + สำเนา)</button><button class="btn sec" onclick="tpDocx(S.tpViewId,this)">${ic('dl')} ดาวน์โหลด Word</button>${hrCan.topsEdit()?`<button class="btn sec" onclick="tpEdit(S.tpViewId)">${ic('edit')} แก้ไข</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div><div class="hr-prev">${tpPaper(b)}</div>`,{wide:true});
+ modal('ตัวอย่างบิล · '+tpDate(b.date)+' — '+esc(b.branch||''),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tpPrint(S.tpViewId,this)">${ic('print')} พิมพ์ (ต้นฉบับ + สำเนา)</button><button class="btn sec" onclick="tpDocx(S.tpViewId,this)">${ic('dl')} ดาวน์โหลด Word</button>${hrCan.topsEdit()?`<button class="btn sec" onclick="tpEdit(S.tpViewId)">${ic('edit')} แก้ไข</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div><div class="hr-prev">${tpPaper(b)}</div>`,{wide:true});
 }
-function tpPrint(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;hrPrint(tpPaper(b)+tpPaper(b,true),{size:'letter portrait',margin:0,title:tpFileName(b).replace(/\.docx$/,'')})}
+/* Print = a real PDF (original + copy) built from the Word-style page, opened in its own tab.
+   Printing a PDF avoids the date / title / URL / page number that Chrome adds when printing a web page. */
+const tpLibP={};
+function tpLib(key,src,ok){if(ok())return Promise.resolve();if(!tpLibP[key])tpLibP[key]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok()?res():rej(new Error('โหลดตัวสร้าง PDF ไม่สำเร็จ'));s.onerror=()=>{tpLibP[key]=null;rej(new Error('โหลดตัวสร้าง PDF ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วลองใหม่'))};document.head.appendChild(s)});return tpLibP[key]}
+async function tpPdfBlob(b){
+ await Promise.all([tpLib('h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas),tpLib('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF)]);
+ const box=document.createElement('div');box.className='tp-pdfbox';box.innerHTML=tpPaper(b)+tpPaper(b,true);document.body.appendChild(box);
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const pdf=new window.jspdf.jsPDF({unit:'in',format:'letter',orientation:'portrait',compress:true});const pages=[...box.querySelectorAll('.tp-doc')];
+  for(let i=0;i<pages.length;i++){const c=await window.html2canvas(pages[i],{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});if(i)pdf.addPage('letter','portrait');pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,8.5,11,undefined,'FAST')}
+  pdf.setProperties({title:tpFileName(b).replace(/\.docx$/,'')});return pdf.output('blob');
+ }finally{box.remove()}
+}
+async function tpPrint(id,btn){
+ const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;
+ const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
+ await hrBusy(btn,async()=>{
+  try{const blob=await tpPdfBlob(b),url=URL.createObjectURL(blob);
+   if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์ที่มุมขวาบนเพื่อพิมพ์')}
+   else{const a=document.createElement('a');a.href=url;a.download=tpFileName(b).replace(/\.docx$/,'.pdf');document.body.appendChild(a);a.click();a.remove();toast('ดาวน์โหลด PDF แล้ว — เปิดไฟล์แล้วสั่งพิมพ์')}
+   setTimeout(()=>URL.revokeObjectURL(url),600000);
+  }catch(e){if(w&&!w.closed)w.close();throw e}
+ });
+}
 function tpFileName(b){const [y,m,d]=String(b.date||'').split('-');return 'บิลเงินสด_สาขา'+(b.branch||'ไม่ระบุ')+'_'+(d||'')+(m||'')+(y?+y+543:'')+'.docx'}
 
 /* ---------- Word (.docx) — same layout as the original template ---------- */
