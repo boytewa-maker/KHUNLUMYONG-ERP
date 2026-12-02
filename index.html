@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-02-ly16">
+<html lang="th" data-build="2026-12-02-ly17">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2071,25 +2071,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ui-primary)}
 .modal{border-radius:22px}
 .t{border-radius:14px}
 /* sidebar */
-body .side{background:linear-gradient(180deg,var(--ci-forest) 0%,#082F23 100%)!important;border-right:0!important;color:#fff}
-body .side .brand{border-bottom-color:rgba(255,255,255,.08)!important}
-body .side .brand b,body .side .brand-t b{color:#fff!important}
-body .side .brand small,body .side .brand-t small{color:rgba(255,255,255,.62)!important}
-body .side .brand-logo{filter:brightness(0) invert(1)}
-body .side .logo{background:var(--ci-emerald)}
-body .side .nav .sec{color:rgba(220,232,216,.55)!important;letter-spacing:.02em}
-body .side .nav a{color:rgba(240,243,236,.82)!important;transition:background .15s,color .15s}
-body .side .nav a svg{color:inherit;opacity:.9}
-body .side .nav a:hover{background:rgba(168,197,168,.16)!important;color:#fff!important}
-body .side .nav a.on{background:var(--ci-sage-soft)!important;color:var(--ci-forest)!important;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-body .side .nav a.on svg{opacity:1}
-body .side .nav a .badge{background:var(--ci-sage);color:var(--ci-forest)}
-body .side .nav a .dev,body .side .nav a small{color:rgba(255,255,255,.55)!important;border-color:rgba(255,255,255,.25)!important;background:transparent!important}
-body .side .who{background:rgba(168,197,168,.14)!important;color:#fff}
-body .side .who small{color:rgba(255,255,255,.7)!important}
-body .side .who .av{background:var(--ci-sage);color:var(--ci-forest)}
-body .side .who button{background:var(--ci-sage-soft);color:var(--ci-forest)}
-body .side ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22)}
 .bnav{border-top-color:var(--ci-border)}
 .bnav a.on{color:var(--ci-forest)}
 .bnav a.scan span.c{background:var(--ci-forest)!important;box-shadow:0 6px 16px rgba(11,61,46,.35)!important}
@@ -2143,8 +2124,21 @@ body{background:var(--gr-page) no-repeat!important;min-height:100vh}
 .toast{background:linear-gradient(135deg,#1A8A5B,#0E5C3D)!important}
 .login.lg2{background:radial-gradient(circle at 15% 10%,#DDF2E6,transparent 45%),radial-gradient(circle at 90% 90%,#E3EEFB,transparent 45%),var(--gr-page)!important}
 .lg2-go{background:var(--gr-primary)!important}
-/* sidebar: visible gradient */
-body .side{background:radial-gradient(420px 260px at 0% 0%,rgba(46,160,108,.35),transparent 70%),linear-gradient(180deg,#167A50 0%,#0F5C3E 42%,#0B4430 75%,#08301F 100%)!important}
+
+/* sidebar: light (original layout) in the green CI */
+body .side{background:#fff!important;border-right:1px solid var(--ui-line)!important;color:var(--ui-ink)}
+body .side .brand-t b,body .side .brand b{color:var(--ui-ink)!important}
+body .side .brand-t small,body .side .brand small{color:var(--ui-muted)!important}
+body .side .logo{background:var(--gr-primary)}
+body .side .nav .sec{color:var(--ui-ink)!important;font-weight:700}
+body .side .nav a{color:var(--ui-ink)!important}
+body .side .nav a:hover{background:#F2F8F5!important;color:var(--ui-deep)!important}
+body .side .nav a.on{background:linear-gradient(90deg,#E3F4EB 0%,#EFF8F3 100%)!important;color:var(--ui-primary)!important;font-weight:700;box-shadow:none}
+body .side .nav a .badge{background:var(--ui-primary);color:#fff}
+body .side .who{background:linear-gradient(135deg,#E8F6EF 0%,#F2F9F5 100%)!important;color:var(--ui-ink)}
+body .side .who small{color:var(--ui-ink2)!important}
+body .side .who .av{background:var(--gr-primary);color:#fff}
+body .side .who button{background:#fff;color:var(--ui-primary)}
 </style>
 </head>
 <body>
