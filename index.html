@@ -2122,6 +2122,7 @@ tr.ch-me td{background:#FFF9E8}
 .pmg-table select.pmg-in{width:146px!important}
 .pmg-table input.pmg-sku{width:108px}
 .pmg-table .pmg-n:not(.pmg-cin .pmg-n){width:54px}
+.seg:empty,.cat-source:empty{display:none!important}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  --ci-forest:#0B3D2E;--ci-deep:#145A43;--ci-emerald:#267653;--ci-sage:#A8C5A8;--ci-sage-soft:#DCE8D8;
@@ -2393,7 +2394,7 @@ function routeAllowed(route){
 }
 
 const SRC={CN:{name:'จีน',full:'นำเข้าจากจีน',cls:'cn'},TH:{name:'ไทย',full:'ซื้อในไทย',cls:'th'}};
-const SRCS=['CN','TH'];
+const SRCS=['TH'];
 function starPts(cx,cy,r,rot){const a=[];for(let i=0;i<10;i++){const rr=i%2?r*.382:r,t=(rot||0)+Math.PI*i/5-Math.PI/2;a.push((cx+rr*Math.cos(t)).toFixed(2)+','+(cy+rr*Math.sin(t)).toFixed(2))}return a.join(' ')}
 const FLAG_SVG={TH:'<rect width="30" height="20" fill="#A51931"/><rect y="3.33" width="30" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="30" height="6.66" fill="#2D2A4A"/>',
  CN:'<rect width="30" height="20" fill="#DE2910"/><g fill="#FFDE00"><polygon points="'+starPts(5,5,3)+'"/><polygon points="'+starPts(10,2,1,.9)+'"/><polygon points="'+starPts(12,4,1,.4)+'"/><polygon points="'+starPts(12,7,1,0)+'"/><polygon points="'+starPts(10,9,1,.9)+'"/></g>'};
@@ -2401,7 +2402,7 @@ const FLAG_TXT={TH:'ไทย',CN:'จีน',ALL:'จีนและไทย'}
 function flagIc(code,h){h=h||14;const w=Math.round(h*1.5);const one=(c,st)=>`<span class="flag" style="width:${w}px;height:${h}px${st||''}"><svg viewBox="0 0 30 20" width="${w}" height="${h}" aria-hidden="true">${FLAG_SVG[c]}</svg></span>`;
  if(code==='ALL'){const dx=Math.round(w*.45),dy=Math.round(h*.4);return `<span class="flag-both" role="img" aria-label="${FLAG_TXT.ALL}" title="${FLAG_TXT.ALL}" style="width:${w+dx}px;height:${h+dy}px">${one('CN',';left:0;top:0')}${one('TH',`;left:${dx}px;top:${dy}px`)}</span>`}
  return FLAG_SVG[code]?`<span class="flag-one" role="img" aria-label="${FLAG_TXT[code]}" title="${FLAG_TXT[code]}">${one(code)}</span>`:''}
-const srcPill=s=>SRC[s]?`<span class="pill ${SRC[s].cls}">${flagIc(s)}${SRC[s].name}</span>`:'';
+const srcPill=s=>'';
 const UNITS=['แพ็ค','กก.','ม้วน','แผ่น','กิโลกรัม','เมตร','ตร.ม.','ลิตร','ชิ้น','ชุด','กล่อง','รีม','แกลลอน','ถุง','ขวด'];
 const TYPE={IN:'รับเข้า',OUT:'เบิกออก',TRANSFER:'โอน',ADJUST:'ปรับยอด',REQ:'ขอเบิก'};
 const KIND={IN:'รับเข้า',OUT:'เบิกออก',XFER_OUT:'โอนออก',XFER_IN:'โอนเข้า',ADJ:'ปรับยอด',CANCEL:'ยกเลิก'};
@@ -3600,7 +3601,7 @@ function viewReceiveCenter(){
  const cards=`<div class="workflow-grid">
  ${poView()?`<button class="workflow-choice" onclick="openPRPick()"><span class="wf-icon">${ic('cart')}</span><strong>รับสินค้าตามใบ PR</strong><small>เลือกใบขอซื้อค้างรับ ${pending.length} ใบ แล้วรับสินค้าจริง ระบบจะเชื่อม PR → ใบรับเข้า → ยอดสต็อก</small></button>`:''}
  <button class="workflow-choice" onclick="openInModal('TH')"><span class="wf-icon">${ic('truck')}</span><strong>รับสินค้าไทย (ไม่มี PR)</strong><small>รับสินค้าที่ไม่ได้เปิด PR เท่านั้น พร้อมบันทึก Supplier และเลขใบส่งของ</small></button>
- <button class="workflow-choice" onclick="openInModal('CN')"><span class="wf-icon">${ic('ship')}</span><strong>รับสินค้าจีน (ไม่มี PR)</strong><small>รับตรงพร้อมต้นทุนเงินหยวน อัตราแลกเปลี่ยน และค่าขนส่ง</small></button>
+
  </div>`;
  const poRows=pending.slice(0,10).map(po=>`<tr><td><b>${esc(po.no)}</b></td><td>${esc(nm(SUP(po.supplier)))}</td><td>${srcPill(po.src)}</td><td><span class="pill y">${esc(poStatusLabel(poState(po)))}</span></td><td><button class="btn sm sec" onclick="openPOReceipt('${po.id}')">เปิดรับสินค้า</button></td></tr>`).join('');
  $('#app').innerHTML=layout('receiveCenter','รับสินค้าเข้าคลัง',`<div class="panel"><h2>${ic('in')} เลือกวิธีรับสินค้า</h2><p class="sub">หากมี PR อยู่แล้ว ควรรับผ่าน PR เพื่อป้องกันรับยอดซ้ำ และเก็บยอดค้างรับให้ตรงกัน</p>${cards}</div>${can('po')?`<div class="panel"><h2>ใบ PR ที่ค้างรับ <span class="pill y">${pending.length} ใบ</span></h2>${pending.length?`<div class="tw"><table class="t"><thead><tr><th>เลขที่ PR</th><th>Supplier</th><th>แหล่ง</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody>${poRows}</tbody></table></div>`:'<div class="empty">ไม่มี PR ค้างรับ สามารถรับสินค้าที่ไม่ได้สั่งผ่าน PR โดยตรงได้</div>'}</div>`:''}`);
@@ -3913,7 +3914,7 @@ function outAlertCard(){
 function viewOutOfStock(){
  const src=S.dsrc||'',q=(S.oq||'').trim().toLowerCase();
  const all=outOfStockList(src);const rows=all.filter(x=>!q||[x.p.name,x.p.sku,nm(CAT(x.p.cat)),x.p.barcode].join(' ').toLowerCase().includes(q)).sort((a,b)=>nm(CAT(a.p.cat)).localeCompare(nm(CAT(b.p.cat)),'th')||a.p.name.localeCompare(b.p.name,'th'));
- const seg=[['','ทั้งหมด'],['CN','จีน'],['TH','ไทย']].map(x=>`<button class="${src===x[0]?'on':''}" onclick="S.dsrc='${x[0]}';viewOutOfStock()">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('');
+ const seg=[].map(x=>`<button class="${src===x[0]?'on':''}" onclick="S.dsrc='${x[0]}';viewOutOfStock()">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('');
  const body=rows.map(({p,q})=>{const r=refillQty(p,q);return `<tr onclick="openProductDetail('${p.id}')"><td class="c-img">${thumbHtml(p,40)}</td><td><div class="dt-name">${esc(p.name)}</div><div class="dt-sub">${esc(p.sku)}</div></td><td class="dt-muted">${esc(nm(CAT(p.cat))||'—')}</td><td class="dt-muted">${esc(nm(L(p.loc))||'—')}</td><td class="num"><b class="qty-num" style="color:var(--bad)">${fq(q)}</b> <span class="dt-unit">${esc(p.unit)}</span></td><td class="num">${r!=null?`<b>${fq(r)}</b> <span class="dt-unit">${esc(p.unit)}</span>`:'<span class="dt-muted" title="ยังไม่ได้ตั้งขั้นต่ำ / จุดสั่งซื้อ / สูงสุด">—</span>'}</td></tr>`}).join('');
  $('#app').innerHTML=layout('outOfStock','สินค้าหมด',`<section class="pv-card"><div class="pv-toolbar no-print"><div class="pv-search">${ic('search',17)}<input id="oq" type="search" placeholder="ค้นหาชื่อสินค้า SKU หรือหมวด" value="${esc(S.oq||'')}" oninput="S.oq=this.value;viewOutOfStock();const i=$('#oq');i.focus();i.setSelectionRange(i.value.length,i.value.length)" aria-label="ค้นหาสินค้าหมด"></div><div class="seg pv-seg" data-seg="oosSrc" role="group" aria-label="แหล่งสินค้า">${seg}</div><span class="dt-muted">${fq(rows.length)} จาก ${fq(all.length)} รายการ</span></div>
  ${rows.length?`<div class="dt-wrap"><table class="dt"><thead><tr><th class="c-img">รูป</th><th>สินค้า / SKU</th><th>หมวดหมู่</th><th>คลังสินค้า</th><th class="num">คงเหลือ</th><th class="num">ควรเติม</th></tr></thead><tbody>${body}</tbody></table></div>`:`<div class="empty-state">${ic('check',30)}<b>${all.length?'ไม่พบรายการที่ค้นหา':'ไม่มีสินค้าหมด'}</b></div>`}
@@ -4031,7 +4032,7 @@ function dashboardV2(){
  const latePO=openPO.filter(po=>po.eta&&po.eta<today);
  const pendReq=rqMyTodo();
  const pendCount=can('adjust')?(S.db.counts||[]).filter(c=>c.status==='pending'):[];
- const seg=[['','ทั้งหมด'],['CN','จีน'],['TH','ไทย']].map(x=>`<button class="${src===x[0]?'on':''}" onclick="setDsrc('${x[0]}')">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('');
+ const seg=[].map(x=>`<button class="${src===x[0]?'on':''}" onclick="setDsrc('${x[0]}')">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('');
  const acts=[];
  // stats cards — every badge and bar is derived from live data
  const kcard=(tone,label,big,badge,sub,bar,click)=>`<button class="kc ${tone}" onclick="${click}"><span class="kc-h">${label}</span><span class="kc-v"><b>${big}</b>${badge?`<em class="kc-b ${badge[1]}">${badge[0]}</em>`:''}</span><span class="kc-s">${sub}</span><i class="kc-bar">${bar.map(x=>`<i style="width:${Math.max(0,Math.min(100,x[0])).toFixed(1)}%;background:${x[1]}"></i>`).join('')}</i></button>`;
@@ -4042,7 +4043,7 @@ function dashboardV2(){
  const mv=in30+out30;
  const stats=[
   kcard('k-or','มีของในคลัง',`${pct}%`,[`${fq(inStock)}/${fq(ps.length)}`,pct>=80?'up':'warn'],`${fq(groups.out.length)} รายการหมด · ${fq(groups.r.length+groups.y.length)} ใกล้หมด`,[[pct,'#267653'],[100-pct,'#fde0cc']],"S.pstat='all';S.psrc=S.dsrc;go('products')"),
-  sv?kcard('k-bl','มูลค่าสต็อก',fm(value),missingCost?[`ไม่มีต้นทุน ${fq(missingCost)}`,'warn']:[src?SRC[src].name:`จีน ${Math.round(cnShare)}%`,'up'],src?'ต้นทุนเฉลี่ย × คงเหลือ':`สัดส่วน${(cnV+thV)?'มูลค่า':'รายการ'} จีน / ไทย`,src?[[100,src==='CN'?'#2d8ff4':'#267653']]:[[cnShare,'#2d8ff4'],[100-cnShare,'#cfe3fb']],"go('stockValue')")
+  sv?kcard('k-bl','มูลค่าสต็อก',fm(value),missingCost?[`ไม่มีต้นทุน ${fq(missingCost)}`,'warn']:['ทั้งหมด','up'],'ต้นทุนเฉลี่ย × คงเหลือ',[[100,'#267653']],"go('stockValue')")
     :kcard('k-bl','ต้องสั่งเพิ่ม',fq(groups.r.length+groups.y.length),groups.r.length?[`ต่ำ ${fq(groups.r.length)}`,'warn']:null,'ต่ำกว่าขั้นต่ำหรือถึงจุดสั่งซื้อ',[[ps.length?(groups.r.length+groups.y.length)/ps.length*100:0,'#2d8ff4'],[100,'#cfe3fb']],"go('reorder')"),
   kcard('k-gr','รับเข้า / เบิกออก',`${fq(in30)} / ${fq(out30)}`,['30 วัน','neu'],'จำนวนเอกสารรับเข้า / เบิกออก',mv?[[in30/mv*100,'#16a34a'],[out30/mv*100,'#bbf7d0']]:[[100,'#e5f6ea']],"go('docs')"),
   poView()?kcard('k-pu','PR ค้างรับ',fq(openPO.length),latePO.length?[`เลยกำหนด ${fq(latePO.length)}`,'down']:openPO.length?['ตรงเวลา','up']:null,poQty?`รับแล้ว ${Math.round(poGot/poQty*100)}% ของจำนวนที่สั่ง`:'ไม่มีใบขอซื้อค้าง',poQty?[[poGot/poQty*100,'#8b5cf6'],[100-poGot/poQty*100,'#e4dcfd']]:[[100,'#efeafe']],"go('purchaseOrders')")
@@ -4250,7 +4251,7 @@ function viewProductsLegacy(){
  const title='สินค้าและยอดคงเหลือ';
  $('#app').innerHTML=layout('products',title,`<div class="panel no-print">
  <div class="cat-intro"><div><h2>ค้นหาสินค้าตามหมวดหมู่</h2><p>เลือกแหล่งสินค้า จากนั้นเลือกหมวด เพื่อดูรายการและจำนวนคงเหลือ</p></div>
- <div class="cat-source">${[['','ทั้งหมด'],['CN','สินค้าจากจีน'],['TH','สินค้าจากไทย']].map(x=>`<button class="${S.psrc===x[0]?'on':''}" onclick="selectCatalogSource('${x[0]}')">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('')}</div></div>
+ <div class="cat-source">${[].map(x=>`<button class="${S.psrc===x[0]?'on':''}" onclick="selectCatalogSource('${x[0]}')">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('')}</div></div>
  <div class="catalog-search">${ic('search')}<input id="pq" placeholder="ค้นหาชื่อสินค้า รหัส SKU หรือหมวดหมู่..." value="${esc(S.pq)}" oninput="S.pq=this.value;refreshProducts()"></div>
  <div class="catalog-filterbar"><select onchange="S.psup=this.value;refreshProducts()">${opt(act('suppliers'),S.psup,null,'Supplier ทั้งหมด')}</select>
  <select onchange="S.ploc=this.value;refreshProducts()">${opt(act('locations'),S.ploc,null,'ทุกคลัง / Location')}</select>
@@ -4303,7 +4304,7 @@ function viewProduct(id){
  const scale=Math.max(p.max||0,q,p.rop||0,p.min||0,1)*1.1;
  const mk=(v,t,up)=>v>0?`<div class="mk" style="left:${v/scale*100}%"><span style="${up?'top:-22px':''}">${t} ${fq(v)}</span></div>`:'';
  const acts=[];
- if(can('in'))acts.push(`<button class="btn sec" onclick="newForm('IN','${p.id}',null,'CN')">${ic('ship')} นำเข้าจีน</button><button class="btn sec" onclick="newForm('IN','${p.id}',null,'TH')">${ic('truck')} รับเข้าไทย</button>`);
+ if(can('in'))acts.push(`<button class="btn sec" onclick="newForm('IN','${p.id}',null,'TH')">${ic('truck')} รับเข้าไทย</button>`);
  if(can('po')&&can('in'))acts.push(`<button class="btn sec" onclick="newPOForProduct('${p.id}')">${ic('cart')} สั่งซื้อสินค้านี้</button>`);
  
  if(!can('out')&&can('request'))acts.push(`<button class="btn" onclick="newForm('REQ','${p.id}')">${ic('req')} ขอเบิก</button>`);
@@ -4326,7 +4327,7 @@ if(can('productEdit'))acts.push(`<button class="btn sec" onclick="quickChangeCat
   ${can('labels')&&!DEV_ROUTES.has('labels')?`<button class="btn sec sm no-print" onclick="S.lsel={'${p.id}':1};go('labels')">${ic('print',15)} พิมพ์ป้าย QR</button>`:''}</div></div>`;
  else if(tab==='stock')body=`<div class="dt-wrap"><table class="dt"><thead><tr><th>คลังสินค้า</th><th class="num">จีน</th><th class="num">ไทย</th><th class="num">คงเหลือ</th><th class="num">ขั้นต่ำ (ทั้งสินค้า)</th><th>สถานะในคลังนี้</th>${can('adjust')?'<th class="no-print">จัดการ</th>':''}</tr></thead><tbody>${allLocs.map(x=>{const n=x.cn+x.th;return `<tr><td><b>${esc(x.l.name)}</b><div class="dt-sub">${esc(x.l.code||'')}${x.l.active===false?' · ปิดใช้งาน':''}</div></td><td class="num">${x.cn?fq(x.cn):'—'}</td><td class="num">${x.th?fq(x.th):'—'}</td><td class="num"><b>${fq(n)}</b> ${esc(p.unit)}</td><td class="num dt-muted">${p.min?fq(p.min):'—'}</td><td>${n>0?'<span class="st st-ok">มีของ</span>':'<span class="st st-out">ไม่มีของ</span>'}</td>${can('adjust')?`<td class="no-print"><button class="btn sm sec" onclick="openStockQuantityEditor('${p.id}','${x.l.id}')">${ic('edit',14)} ปรับยอด</button></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td><b>รวมทุกคลัง</b></td><td class="num">${fq(bq(bal,p.id,null,'CN'))}</td><td class="num">${fq(bq(bal,p.id,null,'TH'))}</td><td class="num"><b>${fq(q)}</b> ${esc(p.unit)}</td><td class="num">${p.min?fq(p.min):'—'}</td><td>${stockBadge(p,q)}</td>${can('adjust')?'<td></td>':''}</tr></tfoot></table></div>
   <p class="dt-muted pd-note">ขั้นต่ำและสถานะ "ใกล้หมด / ต่ำกว่ากำหนด" ตั้งไว้ระดับสินค้า (รวมทุกคลัง) ระบบยังไม่มีขั้นต่ำแยกต่อคลัง</p>`;
- else if(tab==='history')body=`<div class="pd-hist-tools no-print"><div class="grid4"><div class="field"><label>ตั้งแต่วันที่</label><input type="date" value="${from}" onchange="S.scFrom=this.value;pdRefresh('${p.id}')"></div><div class="field"><label>ถึงวันที่</label><input type="date" value="${to}" onchange="S.scTo=this.value;pdRefresh('${p.id}')"></div>${new Set(S.db.ledger.filter(t=>t.p===p.id).map(t=>t.s)).size>1?`<div class="field"><label>แหล่ง</label><select onchange="S.scSrc=this.value;pdRefresh('${p.id}')">${srcOpt(S.scSrc,'ทุกแหล่ง')}</select></div>`:''}${act('locations').length>1?`<div class="field"><label>คลังสินค้า</label><select onchange="S.scLoc=this.value;pdRefresh('${p.id}')">${opt(S.db.locations,S.scLoc,null,'ทุกคลัง')}</select></div>`:''}</div>
+ else if(tab==='history')body=`<div class="pd-hist-tools no-print"><div class="grid4"><div class="field"><label>ตั้งแต่วันที่</label><input type="date" value="${from}" onchange="S.scFrom=this.value;pdRefresh('${p.id}')"></div><div class="field"><label>ถึงวันที่</label><input type="date" value="${to}" onchange="S.scTo=this.value;pdRefresh('${p.id}')"></div>${new Set(S.db.ledger.filter(t=>t.p===p.id).map(t=>t.s)).size>1?``:''}${act('locations').length>1?`<div class="field"><label>คลังสินค้า</label><select onchange="S.scLoc=this.value;pdRefresh('${p.id}')">${opt(S.db.locations,S.scLoc,null,'ทุกคลัง')}</select></div>`:''}</div>
   <div class="btns"><button class="btn sm sec" onclick="exportTable('sctable','ประวัติรับเข้า_${esc(p.sku)}')">${ic('dl')} Excel</button><button class="btn sm sec" onclick="window.print()">${ic('print')} PDF / พิมพ์</button></div></div>
   <div class="print-only"><b>ประวัติรับเข้าคลัง — ${esc(p.sku)} ${esc(p.name)}</b> (${dTH(from)} – ${dTH(to)})</div>
     ${stockCard(p,from,to,act('locations').length>1?S.scLoc:null,new Set(S.db.ledger.filter(t=>t.p===p.id).map(t=>t.s)).size>1?S.scSrc:null,{inOnly:true})}`;
@@ -4431,7 +4432,7 @@ function viewProductEdit(id){
  <div class="grid3"><div class="field"><label for="f_sku">รหัสสินค้า <span class="req">*</span></label><div class="sku-entry-row"><input id="f_sku" type="text" value="${esc(p.sku)}" style="text-transform:uppercase" placeholder="เช่น CN-00001" autocomplete="off">${isNew?`<button type="button" class="sku-generate-btn" onclick="generateProductSKU()" title="สร้างรหัสใหม่ตามแหล่งสินค้าและตรวจ SKU ซ้ำ">${ic('plus',15)} สร้าง SKU</button>`:''}</div>${isNew?'<div class="sku-hint" id="sku_hint">เลือกแหล่งที่มาหลักเป็นจีนหรือไทย แล้วกดสร้าง SKU อัตโนมัติ · ยังพิมพ์เองได้</div>':''}</div><div class="field" style="grid-column:span 2"><label>ชื่อสินค้า <span class="req">*</span></label><input id="f_name" value="${esc(p.name)}"></div></div>
 ${isNew?` <div class="grid4"><div class="field"><label>หมวดหมู่ <span class="req">*</span></label><select id="f_cat">${opt(act('categories'),p.cat,null,'— เลือก —')}</select></div>
  <div class="field"><label>หน่วยนับหลัก <span class="req">*</span></label><select id="f_unit">${[...UNITS,...(p.unit&&!UNITS.includes(p.unit)?[p.unit]:[])].map(u=>`<option ${u===p.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></div>
- <div class="field"><label>แหล่งที่มาหลัก</label><select id="f_src">${srcOpt(p.src)}</select></div>
+ 
  <div class="field"><label>สถานะ</label><select id="f_active"><option value="1" ${p.active!==false?'selected':''}>Active ใช้งาน</option><option value="0" ${p.active===false?'selected':''}>Inactive ปิดใช้งาน</option></select></div></div>`:`<div class="field"><label>หมวดหมู่ <span class="req">*</span></label><select id="f_cat">${opt(act('categories'),p.cat,null,'— เลือก —')}</select></div>`}
  <div class="grid4"><div class="field"><label>Supplier หลัก</label><div class="linked-field"><select id="f_sup">${opt(act('suppliers'),p.sup,x=>`[${x.country||'TH'}] ${x.name}`,'— ไม่ระบุ —')}</select><button class="btn sec sm" type="button" onclick="quickAddSupplier('f_sup')" title="เพิ่ม Supplier ใหม่">${ic('plus',15)} เพิ่ม</button></div></div><div class="field"><label>Supplier สำรอง</label><div class="linked-field"><select id="f_sup2">${opt(act('suppliers'),p.sup2,x=>`[${x.country||'TH'}] ${x.name}`,'— ไม่มี —')}</select><button class="btn sec sm" type="button" onclick="quickAddSupplier('f_sup2')" title="เพิ่ม Supplier สำรอง">${ic('plus',15)} เพิ่ม</button></div></div><div class="field"><label>ตำแหน่งจัดเก็บหลัก</label><select id="f_loc">${opt(act('locations'),p.loc)}</select></div>${f('barcode','Barcode (ถ้ามี)')}</div>
  <div class="grid3"><div class="field"><label>รูปสินค้า</label><input type="file" accept="image/*" capture="environment" onchange="pickImg(this)" style="padding-top:10px"><div id="imgprev" style="margin-top:8px">${p.img?`<img src="${esc(p.thumb||p.img)}" style="width:90px;height:90px;object-fit:contain;background:#f1f3f5;border-radius:12px">`:''}</div></div>
@@ -4550,11 +4551,11 @@ function openProductModal(id){
 /* new product from จัดการสินค้า (centered modal). Stock starts at 0 — quantities come in through receiving. */
 function openProductNewModal(){
  if(!can('productEdit'))return toast('ไม่มีสิทธิ์เพิ่มสินค้า','err');S.editImgFile=null;
- const locs=act('locations'),f=pmgState(),cat0=f.cat&&f.cat!=='*'?f.cat:'',src0=f.src||'CN',grp0=cat0?catGroup(CAT(cat0)):(f.gid&&f.gid!=='*'&&WHG(f.gid)?f.gid:'');
+ const locs=act('locations'),f=pmgState(),cat0=f.cat&&f.cat!=='*'?f.cat:'',src0='TH',grp0=cat0?catGroup(CAT(cat0)):(f.gid&&f.gid!=='*'&&WHG(f.gid)?f.gid:'');
  modal('เพิ่มสินค้าใหม่',`<div class="pm">
  <section class="pm-sec"><h4>ข้อมูลสินค้า</h4>
   <div class="grid2"><div class="field"><label for="f_sku">รหัสสินค้า (SKU) <span class="req">*</span></label><input id="f_sku" style="text-transform:uppercase" autocomplete="off" placeholder="เช่น CN-XLS-120" oninput="pnSkuCheck()"><small class="hint" id="pn_skuhint"></small></div><div class="field"><label for="f_name">ชื่อสินค้า <span class="req">*</span></label><input id="f_name" maxlength="250"></div></div>
-  <div class="grid3"><div class="field"><label for="f_grp">หมวดหลัก <span class="req">*</span></label><div class="linked-field" id="pn_grpbox">${pnSel('grp',grp0)}</div></div><div class="field"><label for="f_cat">ประเภท <span class="req">*</span></label><div class="linked-field" id="pn_catbox">${pnSel('cat',cat0,grp0)}</div></div><div class="field"><label for="f_src">แหล่งที่มา <span class="req">*</span></label><select id="f_src">${SRCS.map(x=>`<option value="${x}" ${x===src0?'selected':''}>${SRC[x].full}</option>`).join('')}</select></div></div>
+  <div class="grid3"><div class="field"><label for="f_grp">หมวดหลัก <span class="req">*</span></label><div class="linked-field" id="pn_grpbox">${pnSel('grp',grp0)}</div></div><div class="field"><label for="f_cat">ประเภท <span class="req">*</span></label><div class="linked-field" id="pn_catbox">${pnSel('cat',cat0,grp0)}</div></div><input type="hidden" id="f_src" value="TH"></div>
   <div class="grid3"><div class="field"><label for="f_unit">หน่วย <span class="req">*</span></label><select id="f_unit">${UNITS.map(u=>`<option ${u==='ชิ้น'?'selected':''}>${esc(u)}</option>`).join('')}</select></div><div class="field"><label for="f_min">Min (แจ้งเตือนเมื่อถึง)</label><input id="f_min" type="number" min="0" step="any" inputmode="decimal" value="0"></div><div class="field"><label for="f_max">Max</label><input id="f_max" type="number" min="0" step="any" inputmode="decimal" value="0"></div></div>
   <div class="grid3"><div class="field"><label for="f_brand">แบรนด์</label><input id="f_brand" maxlength="80" list="pcBrandDL" autocomplete="off">${pcBrandDL()}</div>${pcCan.cost()?`<div class="field"><label for="f_ca">ต้นทุนจริง (บาท / หน่วย)</label><input id="f_ca" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div><div class="field"><label for="f_ct">ต้นทุน TOP (บาท / หน่วย)</label><input id="f_ct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>`:''}</div>
  </section>
@@ -4851,7 +4852,7 @@ function viewDocs(opt){
  $('#app').innerHTML=layout(opt?opt.route:'docs',opt?opt.title:'ประวัติเอกสาร',`${opt?roNotice()+(opt.type==='OUT'&&reqViewAll()?`<div class="panel"><h2>${ic('req')} ใบขอเบิก</h2><p class="sub">ดูคำขอเบิกจากทุกแผนกและสถานะได้ที่หน้าใบขอเบิก</p><button class="btn sec" onclick="go('requests')">${ic('req',16)} เปิดรายการใบขอเบิก</button></div>`:''):''}${counts.length&&can('adjust')?`<div class="panel" style="border:2px solid var(--o-soft2)"><h2>${ic('adj')} ผลนับ Stock รอยืนยัน (${counts.length})</h2>${counts.map(c=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span>${dtTH(c.at)} · ${esc(nm(U(c.by)))} · ${esc(nm(L(c.loc)))} · ${c.lines.length} รายการ</span><button class="btn sm" onclick="reviewCount('${c.id}')">ตรวจและยืนยัน</button></div>`).join('')}</div>`:''}
  <div class="panel no-print"><div class="filters"><input placeholder="ค้นหา เลขที่เอกสาร / Job / สินค้า / เลขตู้ / Supplier" value="${esc(f.q)}" oninput="S.df.q=this.value;drawDocs()">
  <select onchange="S.df.type=this.value;drawDocs()"><option value="">ทุกประเภท</option>${[['IN','รับเข้า'],['OUT','เบิกออก'],['TRANSFER','โอน'],['ADJUST','ปรับยอด']].map(t=>`<option value="${t[0]}" ${f.type===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>
- <select onchange="S.df.src=this.value;drawDocs()">${srcOpt(f.src,'ทุกแหล่ง')}</select>
+ 
  <input type="date" value="${f.from}" onchange="S.df.from=this.value;drawDocs()"><input type="date" value="${f.to}" onchange="S.df.to=this.value;drawDocs()"></div></div><div id="docsv"></div>`);
  drawDocs();
 }
@@ -4951,7 +4952,7 @@ function viewPONew(){
  const sup=act('suppliers').filter(x=>(x.country||'TH')===f.src);
  const srcProducts=act('products').filter(p=>p.src===f.src||f.lines.some(l=>l.p===p.id));
  const html=`<div class="panel"><div class="note-box"><b>ใบขอซื้อไม่เพิ่มยอด Stock</b> — เมื่อของมาถึง ให้เปิด PR แล้วกด “รับสินค้าเข้าคลัง” ระบบจึงจะเพิ่มยอดและสร้างเอกสารรับเข้าใน Stock Card</div>
- <div class="grid3"><div class="field"><label>แหล่งสินค้า *</label><select onchange="poSet('src',this.value)">${srcOpt(f.src)}</select></div>
+ <div class="grid3">
  <div class="field"><label>Supplier *</label><div class="linked-field"><select id="po_supplier" onchange="poSet('supplier',this.value)">${opt(sup,f.supplier,null,'— เลือก Supplier —')}</select><button class="btn sec sm" type="button" onclick="quickAddSupplier('po_supplier')">${ic('plus',15)} เพิ่ม</button></div></div>
  <div class="field"><label>วันที่ออก PR</label><input type="date" value="${esc(f.date)}" onchange="poSet('date',this.value)"></div></div>
  <div class="grid3"><div class="field"><label>กำหนดส่งโดยประมาณ</label><input type="date" value="${esc(f.eta)}" onchange="poSet('eta',this.value)"></div><div class="field"><label>อ้างอิงใบเสนอราคา</label><input value="${esc(f.ref)}" onchange="poSet('ref',this.value)"></div><div class="field"><label>หมายเหตุ</label><input value="${esc(f.note)}" onchange="poSet('note',this.value)"></div></div></div>
@@ -5051,7 +5052,7 @@ function viewCostEditor(){
   return `<tr data-id="${p.id}" class="${Object.keys(e).length?'pmg-row-chg':''}"><td class="c-no dt-muted">${(f.page-1)*PER+i+1}</td>
   <td class="pmg-namecell"><textarea class="pmg-in pmg-name ${chg('name')}" rows="1" maxlength="200" ${ro} aria-label="ชื่อสินค้า" oninput="pmgSet('${p.id}','name',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(g('name'))}</textarea></td>
   <td><input class="pmg-in pmg-sku ${chg('sku')}" value="${esc(g('sku'))}" maxlength="60" ${ro} aria-label="SKU" oninput="pmgSet('${p.id}','sku',this.value.toUpperCase());this.value=this.value.toUpperCase()">${p.brand?`<small class="pmg-brand">${esc(p.brand)}</small>`:''}</td>
-  <td class="nw">${srcPill(p.src)}</td>
+  
   ${(()=>{const cid=g('cat'),gid=catGroup(CAT(cid)),inG=cats.filter(c=>catGroup(c)===gid),extra=cid&&!inG.some(c=>c.id===cid)?`<option value="${esc(cid)}" selected>${esc(nm(CAT(cid))||'—')}</option>`:'';
    return `<td><select class="pmg-in pmg-grp ${chg('cat')}" ${ro} aria-label="หมวด" onchange="pmgGrp('${p.id}',this.value)">${gid?'':'<option value="" selected>— ยังไม่จัดหมวด —</option>'}${WH_GROUPS.map(x=>`<option value="${x.id}" ${x.id===gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
 `})()}
@@ -5065,11 +5066,11 @@ function viewCostEditor(){
  const crumbs=[['จัดการสินค้า',"pmgGo({gid:'',cat:'',q:''})"]];if(f.q)crumbs.push(['ค้นหา: '+f.q,'']);else{crumbs.push([gN,f.gid&&f.gid!=='*'?"pmgGo({cat:''})":''] );if(cN)crumbs.push([cN,''])}
  const crumb=`<nav class="wn-crumb" aria-label="ตำแหน่งหน้า">${crumbs.map((x,i)=>i<crumbs.length-1&&x[1]?`<a href="javascript:void 0" onclick="${x[1]}">${esc(x[0])}</a><span aria-hidden="true">›</span>`:`<b ${i===crumbs.length-1?'aria-current="page"':''}>${esc(x[0])}</b>${i<crumbs.length-1?'<span aria-hidden="true">›</span>':''}`).join('')}</nav>`;
  const body=`<div class="panel"><div class="pmg-top"><div><div class="sub">แก้ไขชื่อสินค้า SKU หมวด Min / Max${pcCan.view()?' ต้นทุนจริง และต้นทุน TOP':''} ในตารางได้ทันที แล้วกด "บันทึกการแก้ไข" · ต้นทุนเปลี่ยนเมื่อไร ระบบบันทึกประวัติให้อัตโนมัติ (ไม่เกี่ยวกับจำนวนสต็อก)</div></div>
- <div class="btns">${canEd?`<button class="btn sm" onclick="openProductNewModal()">${ic('plus',15)} เพิ่มสินค้า</button>`:''}${dataIOAllowed('products')?`<button class="btn sec sm" onclick="openProductIO()">${ic('dl',15)} นำเข้า / ส่งออก</button>`:''}${pcCan.view()?`<button class="btn sec sm" onclick="pcIO()">${ic('dl',15)} นำเข้า / ส่งออก ต้นทุน</button><button class="btn sec sm" onclick="go('costHistory')">${ic('docs',15)} ประวัติต้นทุน</button>`:''}${pcCan.cost()?`<button class="btn sec sm" id="pcSyncBtn" onclick="pcSyncTops()" title="ใช้ราคาต่อหน่วยล่าสุดจากใบ PO Tops เป็นต้นทุน TOP">${ic('dl',15)} ดึงต้นทุน TOP จาก PO Tops</button>`:''}</div></div>
+ <div class="btns">${canEd?`<button class="btn sm" onclick="openProductNewModal()">${ic('plus',15)} เพิ่มสินค้า</button>`:''}${pcCan.view()||dataIOAllowed('products')?`<button class="btn sec sm" onclick="${pcCan.view()?'pcIO()':'openProductIO()'}">${ic('dl',15)} นำเข้า / ส่งออก</button>`:''}${pcCan.view()?`<button class="btn sec sm" onclick="go('costHistory')">${ic('docs',15)} ประวัติต้นทุน</button>`:''}</div></div>
  <div class="rq-filters"><div class="pv-search">${ic('search',17)}<input id="pmg_q" type="search" placeholder="ค้นหาชื่อสินค้า / SKU / หมวด" value="${esc(f.q)}" oninput="clearTimeout(S._pmgT);S._pmgT=setTimeout(()=>{S.pmg.q=this.value;S.pmg.page=1;viewCostEditor();const i=$('#pmg_q');if(!i)return;i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div>
  <select onchange="S.pmg.gid=this.value||'*';S.pmg.cat='*';S.pmg.page=1;viewCostEditor()"><option value="">ทุกหมวด</option>${WH_GROUPS.map(x=>`<option value="${x.id}" ${f.gid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
- <select onchange="S.pmg.src=this.value;S.pmg.page=1;viewCostEditor()">${srcOpt(f.src,'จีนและไทย')}</select>${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
- <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>แหล่ง</th><th>หมวด</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
+ ${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
+ <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>หมวด</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
  ${pages>1?`<div class="tf-pager"><button class="btn sec sm" ${f.page<=1?'disabled':''} onclick="S.pmg.page--;viewCostEditor()">‹ ก่อนหน้า</button><span>หน้า ${f.page} / ${pages}</span><button class="btn sec sm" ${f.page>=pages?'disabled':''} onclick="S.pmg.page++;viewCostEditor()">ถัดไป ›</button></div>`:''}
  ${canEd||pcCan.cost()?`<div class="cost-savebar"><div><small>รายการที่แก้ไข</small><b id="pmg_n">${n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข'}</b></div><div class="btns"><button class="btn sec" id="pmg_undo" onclick="S.pmg.edits={};viewCostEditor()" ${n?'':'disabled'}>ยกเลิกการแก้ไข</button><button id="pmg_save" class="btn" onclick="savePmg()" ${n?'':'disabled'}>${ic('check',16)} บันทึกการแก้ไข</button></div></div>`:''}</div>`;
  $('#app').innerHTML=layout('costEditor','จัดการสินค้า',body);
@@ -5135,7 +5136,7 @@ function openCostEditor(pid,src){
  if(!canEditCost())return toast('เฉพาะผู้ดูแลระบบ มีสิทธิ์ปรับต้นทุน','err');
  const p=P(pid);if(!p)return toast('ไม่พบสินค้า','err');src=SRC[src]?src:(SRC[S.psrc]?S.psrc:p.src||'CN');
  const form=`<div class="note-box">${esc(p.sku)} · ${esc(p.name)}<br>แก้ไขต้นทุนแยกตามแหล่งสินค้าเพื่อให้มูลค่าคงเหลือใน Dashboard และรายงานอัปเดตทันที</div>
- <div class="field"><label>แหล่งสินค้า</label><select id="ce_src" onchange="refreshCostModal('${p.id}')">${srcOpt(src)}</select></div>
+ 
  <div class="cost-figures"><div><small>คงเหลือ</small><b id="ce_qty">—</b></div><div><small>ต้นทุนปัจจุบัน/หน่วย</small><b id="ce_old">—</b></div><div><small>มูลค่าเดิม</small><b id="ce_value">—</b></div></div>
  <div class="grid3"><div class="field"><label>สกุลเงินที่กรอก</label><select id="ce_cur" onchange="ceSwitchCur()"><option value="THB">บาท (฿)</option><option value="CNY">หยวน (¥)</option></select></div>
  <div class="field"><label>อัตราแลกเปลี่ยน (บาท / 1 หยวน)</label><input id="ce_rate" type="number" min="0.0001" step="0.01" inputmode="decimal" value="${rateNow()}" oninput="previewCostModal()"></div>
@@ -5317,7 +5318,7 @@ function valChartsV2(f,ctx){
  const dn=['อา','จ','อ','พ','พฤ','ศ','ส'];
  const c5=`<section class="vc vc-week"><div class="vc-h"><div><h3>รับเข้า / เบิกออก 7 วัน</h3><span class="dt-muted">จำนวนเอกสาร</span></div><div class="vc-legend inline"><span><i style="background:#267653"></i>รับเข้า <b>${fq(wIn)}</b></span><span><i style="background:#fbc8a6"></i>เบิกออก <b>${fq(wOut)}</b></span></div></div>
   <div class="wbars">${wk.map(x=>`<div class="wb" title="${dTH(x.d)} · รับเข้า ${x.i} · เบิกออก ${x.o}"><div class="wb-cols"><i class="in" style="height:${(x.i/wmax*100).toFixed(1)}%"></i><i class="out" style="height:${(x.o/wmax*100).toFixed(1)}%"></i></div><span>${dn[new Date(x.d+'T00:00:00').getDay()]}</span></div>`).join('')}</div></section>`;
- return `<div class="vc-grid">${c1}${c2}${c3}${c5}</div>`}
+ return `<div class="vc-grid">${c1}${c3}${c5}</div>`}
 function setValCategory(categoryId){S.valFilter=S.valFilter||{src:'',cat:'',loc:''};S.valFilter.cat=categoryId||'';viewStockValuation()}
 function resetValuationFilters(){S.valFilter={src:'',cat:'',loc:''};viewStockValuation()}
 /* Stock valuation combines quantities per source and category, never sums incomparable units. */
@@ -5338,8 +5339,8 @@ function viewStockValuation(){
  const scopedValue=scopedRecords.reduce((s,r)=>s+r.v,0),scopedSku=new Set(scopedRecords.map(r=>r.p.id)).size;
  const activeType=f.cat?(nm(CAT(f.cat))||'ไม่ระบุหมวด'):'ทุกประเภท';
  let h=`<div class="val-wrap"><div class="mk-actions">${can('productEdit')?`<button class="btn sec" onclick="go('costEditor')">${ic('edit',16)} แก้ราคาต้นทุน</button>`:''}<button class="btn sec" onclick="exportValuationCSV()">${ic('dl',16)} ส่งออก CSV</button></div>
- <div class="val-filters"><div class="field"><label>แหล่งสินค้า</label><select onchange="S.valFilter.src=this.value;viewStockValuation()">${srcOpt(f.src,'ทุกแหล่ง (จีนและไทย)')}</select></div><div class="field"><label>ประเภทสินค้า</label><select onchange="setValCategory(this.value)">${opt(act('categories'),f.cat,null,'ทุกประเภท')}</select></div><div class="field"><label>คลัง / Location</label><select onchange="S.valFilter.loc=this.value;viewStockValuation()">${opt(act('locations'),f.loc,null,'ทุกคลัง')}</select></div></div>
- <div class="val-active-filter"><div><b>กำลังแสดง:</b> ${esc(activeType)} · ${f.src?esc(SRC[f.src].full):'จีนและไทย'} · ${f.loc?esc(nm(L(f.loc))):'ทุกคลัง'} · <b>${units} SKU</b></div><button class="val-clear" onclick="resetValuationFilters()">${ic('back',13)} ล้างตัวกรองทั้งหมด</button></div>
+ <div class="val-filters"><div class="field"><label>แหล่งสินค้า</label></div><div class="field"><label>ประเภทสินค้า</label><select onchange="setValCategory(this.value)">${opt(act('categories'),f.cat,null,'ทุกประเภท')}</select></div><div class="field"><label>คลัง / Location</label><select onchange="S.valFilter.loc=this.value;viewStockValuation()">${opt(act('locations'),f.loc,null,'ทุกคลัง')}</select></div></div>
+ <div class="val-active-filter"><div><b>กำลังแสดง:</b> ${esc(activeType)} · ${f.loc?esc(nm(L(f.loc))):'ทุกคลัง'} · <b>${units} SKU</b></div><button class="val-clear" onclick="resetValuationFilters()">${ic('back',13)} ล้างตัวกรองทั้งหมด</button></div>
 ${valChartsV2(f,{total,cn,th,cats,records,missing,units})}`;
  if(missing.length)h+=`<div class="val-warn">${ic('alert',16)} มี ${missing.length} รายการ (SKU/แหล่ง) ที่มีของคงเหลือแต่ยังไม่มีต้นทุน มูลค่ารวมอาจต่ำกว่าความจริง กรุณาบันทึกต้นทุนก่อนใช้รายงานทางการเงิน</div>`;
  // per-category table and per-item cost list were removed here: the same data lives on the cost page
@@ -5538,7 +5539,7 @@ function viewReorder(){
  let all=0;
  const html=keys.map(k=>{let sum=0;const sp=SUP(k);const t=g[k].sort((a,b)=>(a.s==='r'?0:1)-(b.s==='r'?0:1)).map(r=>{const price=r.p.lastPrice||r.p.price;sum+=r.sug*price;return `<tr class="click" onclick="openProductDetail('${r.p.id}')"><td><span class="pill ${r.s}">${r.s==='r'?'สั่งด่วน':'ถึงจุดสั่ง'}</span></td><td class="c-img">${thumbHtml(r.p,40)}</td><td>${esc(r.p.sku)}</td><td>${esc(r.p.name)}<br><span class="sub">${esc(splitTxt(r.bal,r.p))}</span></td><td class="num"><b>${fq(r.q)}</b></td><td class="num">${fq(r.p.min)}</td><td class="num">${fq(r.p.max)}</td><td class="num" style="font-size:17px;color:var(--o-ink)"><b>${fq(r.sug)}</b></td><td>${esc(r.p.unit)}</td>${sv?`<td class="num">${fm2(r.sug*price)}</td>`:''}</tr>`}).join('');all+=sum;
   return `<div class="panel"><h2>${ic(sp&&sp.country==='CN'?'ship':'truck')} ${esc(sp?sp.name:'ไม่ระบุ Supplier')} ${sp?srcPill(sp.country):''}<span class="r sub">${sp?esc((sp.phone||'')+(sp.leadDays?' · ใช้เวลาส่ง '+sp.leadDays+' วัน':'')):''}</span></h2><div class="tw"><table class="t"><thead><tr><th>สถานะ</th><th>รูป</th><th>รหัส</th><th>สินค้า</th><th class="num">คงเหลือ</th><th class="num">Min</th><th class="num">Max</th><th class="num">แนะนำสั่ง</th><th>หน่วย</th>${sv?'<th class="num">ประมาณการ (บาท)</th>':''}</tr></thead><tbody>${t}</tbody>${sv?`<tfoot><tr><td colspan="9" class="num">รวม</td><td class="num">${fm2(sum)}</td></tr></tfoot>`:''}</table></div></div>`}).join('');
- $('#app').innerHTML=layout('reorder','รายการที่ต้องสั่งซื้อ',`<div class="print-only"><b>รายการที่ต้องสั่งซื้อ — ${dTH(ld())}</b></div>${rows.length?`<div class="panel no-print" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1">ต้องสั่ง <b>${rows.length}</b> รายการ จาก <b>${keys.length}</b> Supplier${sv?` · ประมาณ <b>${fm(all)}</b>`:''}<br><span class="sub">จำนวนแนะนำ = เติมให้ถึง Maximum · ของจากจีนใช้เวลาส่งนาน ควรสั่งก่อน</span></span>${can('po')&&can('in')?`<button class="btn" onclick="newPOFromReorder()">${ic('cart')} เปิด PR จากรายการแนะนำ</button>`:''}<button class="btn sec" onclick="exportReorder()">${ic('dl')} Excel</button><button class="btn sec" onclick="window.print()">${ic('print')} PDF</button></div>${html}`:`<div class="panel empty">${ic('check',28)}<br>ไม่มีรายการที่ต้องสั่งซื้อ</div>`}`);
+ $('#app').innerHTML=layout('reorder','รายการที่ต้องสั่งซื้อ',`<div class="print-only"><b>รายการที่ต้องสั่งซื้อ — ${dTH(ld())}</b></div>${rows.length?`<div class="panel no-print" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1">ต้องสั่ง <b>${rows.length}</b> รายการ จาก <b>${keys.length}</b> Supplier${sv?` · ประมาณ <b>${fm(all)}</b>`:''}<br><span class="sub">จำนวนแนะนำ = เติมให้ถึง Maximum</span></span>${can('po')&&can('in')?`<button class="btn" onclick="newPOFromReorder()">${ic('cart')} เปิด PR จากรายการแนะนำ</button>`:''}<button class="btn sec" onclick="exportReorder()">${ic('dl')} Excel</button><button class="btn sec" onclick="window.print()">${ic('print')} PDF</button></div>${html}`:`<div class="panel empty">${ic('check',28)}<br>ไม่มีรายการที่ต้องสั่งซื้อ</div>`}`);
 }
 function exportReorder(){const sv=can('value');const rows=reorderRows().map(r=>{const sp=SUP(r.p.sup);const o={'Supplier':nm(sp),'ประเทศ':sp?SRC[sp.country].name:'','รหัส':r.p.sku,'สินค้า':r.p.name,'สถานะ':ST_TXT[r.s],'คงเหลือ':r.q,'Min':r.p.min,'จุดสั่งซื้อ':r.p.rop,'Max':r.p.max,'แนะนำสั่ง':r.sug,'หน่วย':r.p.unit};if(sv)o['ประมาณการ (บาท)']=r2(r.sug*(r.p.lastPrice||r.p.price));return o});exportRows(rows,'ต้องสั่งซื้อ_'+ld())}
 
@@ -5565,7 +5566,7 @@ function viewReports(a){
  const f=S.rf||(S.rf={from:addDays(ld(),-30),to:ld(),cat:'',loc:'',src:'',p:''});
  const needDate=['in','out','card','move','dept','job'].includes(rt);
  $('#app').innerHTML=layout('reports','รายงาน',`<div class="panel no-print"><div class="chips" style="margin-top:0">${REPORTS.filter(r=>r[0]!=='value'||can('value')).map(r=>`<button class="chip ${rt===r[0]?'on':''}" onclick="S.rt='${r[0]}';viewReports()">${r[1]}</button>`).join('')}</div>
- <div class="grid4" style="margin-top:14px"><div class="field"><label>แหล่ง</label><select onchange="S.rf.src=this.value;drawReport()">${srcOpt(f.src,'ทุกแหล่ง (จีนและไทย)')}</select></div>${needDate?`<div class="field"><label>ตั้งแต่</label><input type="date" value="${f.from}" onchange="S.rf.from=this.value;drawReport()"></div><div class="field"><label>ถึง</label><input type="date" value="${f.to}" onchange="S.rf.to=this.value;drawReport()"></div>`:''}
+ <div class="grid4" style="margin-top:14px"><div class="field"><label>แหล่ง</label></div>${needDate?`<div class="field"><label>ตั้งแต่</label><input type="date" value="${f.from}" onchange="S.rf.from=this.value;drawReport()"></div><div class="field"><label>ถึง</label><input type="date" value="${f.to}" onchange="S.rf.to=this.value;drawReport()"></div>`:''}
  ${rt==='card'?`<div class="field" style="grid-column:span ${needDate?1:3}"><label>สินค้า</label><input list="plist" value="${f.p&&P(f.p)?esc(pLabel(P(f.p))):''}" onchange="const p=findProd(this.value);S.rf.p=p?p.id:'';drawReport()" placeholder="พิมพ์รหัสหรือชื่อสินค้า"></div>`:`<div class="field"><label>หมวดหมู่</label><select onchange="S.rf.cat=this.value;drawReport()">${opt(act('categories'),f.cat,null,'ทุกหมวด')}</select></div>${needDate?'':`<div class="field"><label>Location</label><select onchange="S.rf.loc=this.value;drawReport()">${opt(act('locations'),f.loc,null,'ทุก Location')}</select></div>`}`}</div>
  <div class="btns"><button class="btn" onclick="exportReport()">${ic('dl')} Export Excel</button><button class="btn sec" onclick="window.print()">${ic('print')} PDF / พิมพ์</button></div></div><div class="panel" id="rv"></div>`);
  drawReport();
@@ -5580,7 +5581,7 @@ function buildReport(){
   if(rt==='low')ps=ps.filter(p=>needAlert(p,totAll[p.id]||0));
   R.title={balance:'รายงาน Stock คงเหลือ',low:'รายงาน Stock ต่ำกว่ากำหนด',value:'รายงานมูลค่า Stock'}[rt]+sTxt+(f.loc?' — '+nm(L(f.loc)):'')+` ณ ${dTH(ld())}`;
   R.cols=[C('ชื่อสินค้า','name'),C('SKU','sku'),C('หมวด','grp'),C('ประเภท','cat')];
-  if(!src)R.cols.push(C('จีน','cn',{num:1}),C('ไทย','th',{num:1}));
+
   const ed=false; // reports are view-only (Min/Max are edited in จัดการสินค้า)
   R.cols.push(C(src?'คงเหลือ':'รวม','q',{num:1}),C('หน่วย','unit'),C('Min','min',{num:1,edit:ed}),C('Max','max',{num:1,edit:ed}),C('สถานะ','st'));
   if(sv)R.cols.push(C('มูลค่า (บาท)','val',{money:1,sum:1}));
@@ -5711,7 +5712,7 @@ function viewSuppliers(){
  const nCN=rows.filter(x=>x.country==='CN').length,nTH=rows.filter(x=>x.country==='TH').length;
  const count=x=>S.db.products.filter(p=>p.sup===x.id||p.sup2===x.id).length;
  const tb=rows.map((x,i)=>`<tr><td class="catalog-no">${i+1}</td><td><b>${esc(x.name||'—')}</b><div class="sub">${esc(x.code||'')}</div></td><td>${srcPill(x.country)}</td><td>${esc(x.contact||'—')}<div class="sub">${esc([x.phone,x.line?'LINE/WeChat: '+x.line:''].filter(Boolean).join(' · '))}</div></td><td>${esc(x.email||'—')}</td><td class="num">${count(x)}</td><td>${x.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td class="nw"><div class="btns">${canSup()?`<button class="btn sm sec" onclick="editMaster('suppliers','${x.id}')">${ic('edit',15)} แก้ไข</button>`:''}<button class="btn sm sec" onclick="supProducts('${x.id}')">ดูสินค้า</button></div></td></tr>`).join('');
- const toolbar=`<div class="panel"><div class="supplier-head"><div><h2 style="margin:0">${ic('truck')} รายชื่อ Supplier</h2><div class="sub">จัดการข้อมูลผู้ขายและดูสินค้าแต่ละรายได้ในหน้าเดียว</div></div><div class="btns">${ioExportAllowed('suppliers')?`<button class="btn sec" onclick="openDataIO('suppliers')">${ic('dl',16)} ${dataIOAllowed('suppliers')?'นำเข้า / ส่งออก':'ส่งออก'}</button>`:''}${canSup()?`<button class="btn" onclick="editMaster('suppliers')">${ic('plus')} เพิ่ม Supplier</button>`:''}</div></div><div class="supplier-filters"><div class="field"><label>ค้นหาชื่อ / รหัส / ผู้ติดต่อ / โทรศัพท์</label><input id="sf_q" value="${esc(f.q)}" placeholder="ค้นหา Supplier..." oninput="S.supplierFilter.q=this.value;updateSupplierTable()"></div><div class="field"><label>แหล่งที่มา</label><select id="sf_src" onchange="supplierFilter('src',this.value)"><option value="" ${!f.src?'selected':''}>จีนและไทย</option><option value="CN" ${f.src==='CN'?'selected':''}>จีน</option><option value="TH" ${f.src==='TH'?'selected':''}>ไทย</option></select></div><div class="field"><label>สถานะ</label><select id="sf_status" onchange="supplierFilter('status',this.value)"><option value="all" ${f.status==='all'?'selected':''}>ทั้งหมด</option><option value="active" ${f.status==='active'?'selected':''}>ใช้งาน</option><option value="inactive" ${f.status==='inactive'?'selected':''}>ปิดใช้งาน</option></select></div></div><div class="btns"><button class="btn sec sm" onclick="S.supplierFilter={q:'',src:'',status:'active'};viewSuppliers()">ล้างตัวกรอง</button><span class="sub" id="supplier_count" style="align-self:center">พบ ${rows.length} ราย · จีน ${nCN} · ไทย ${nTH}</span></div></div>`;
+ const toolbar=`<div class="panel"><div class="supplier-head"><div><h2 style="margin:0">${ic('truck')} รายชื่อ Supplier</h2><div class="sub">จัดการข้อมูลผู้ขายและดูสินค้าแต่ละรายได้ในหน้าเดียว</div></div><div class="btns">${ioExportAllowed('suppliers')?`<button class="btn sec" onclick="openDataIO('suppliers')">${ic('dl',16)} ${dataIOAllowed('suppliers')?'นำเข้า / ส่งออก':'ส่งออก'}</button>`:''}${canSup()?`<button class="btn" onclick="editMaster('suppliers')">${ic('plus')} เพิ่ม Supplier</button>`:''}</div></div><div class="supplier-filters"><div class="field"><label>ค้นหาชื่อ / รหัส / ผู้ติดต่อ / โทรศัพท์</label><input id="sf_q" value="${esc(f.q)}" placeholder="ค้นหา Supplier..." oninput="S.supplierFilter.q=this.value;updateSupplierTable()"></div><div class="field"><label>แหล่งที่มา</label></div><div class="field"><label>สถานะ</label><select id="sf_status" onchange="supplierFilter('status',this.value)"><option value="all" ${f.status==='all'?'selected':''}>ทั้งหมด</option><option value="active" ${f.status==='active'?'selected':''}>ใช้งาน</option><option value="inactive" ${f.status==='inactive'?'selected':''}>ปิดใช้งาน</option></select></div></div><div class="btns"><button class="btn sec sm" onclick="S.supplierFilter={q:'',src:'',status:'active'};viewSuppliers()">ล้างตัวกรอง</button><span class="sub" id="supplier_count" style="align-self:center">พบ ${rows.length} ราย</span></div></div>`;
  $('#app').innerHTML=layout('suppliers','ข้อมูล Supplier',toolbar+`<div class="panel" id="supplier_results"><div class="tw"><table class="t"><thead><tr><th class="catalog-no">ลำดับ</th><th>ชื่อบริษัท / รหัส</th><th>ประเทศ</th><th>ผู้ติดต่อ</th><th>อีเมล</th><th class="num">สินค้า</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${tb||'<tr><td colspan="8" class="empty">ไม่พบ Supplier ที่ตรงกับเงื่อนไข</td></tr>'}</tbody></table></div></div>`);
 }
 /* products of one supplier, shown in place (the page stays on Supplier) */
@@ -5763,7 +5764,7 @@ function categoryMasterContent(){
  );
  const filters=`<div class="master-cat-filters no-print">
   <div class="field"><label>ค้นหาชื่อหมวดหมู่</label><input id="masterCatSearch" value="${esc(f.q)}" placeholder="พิมพ์ชื่อหรือรหัสหมวด..." oninput="S.masterCatFilter.q=this.value;filterMasterCategoryRows()"></div>
-  <div class="field"><label>แหล่งสินค้า</label><select onchange="masterCategoryFilter('src',this.value)">${srcOpt(f.src,'จีนและไทย')}</select></div>
+  
   <div class="field"><label>สถานะหมวด</label><select onchange="masterCategoryFilter('status',this.value)"><option value="all" ${f.status==='all'?'selected':''}>ทุกสถานะ</option><option value="active" ${f.status==='active'?'selected':''}>ใช้งาน</option><option value="inactive" ${f.status==='inactive'?'selected':''}>ปิดใช้งาน</option></select></div>
   <div class="field"><label>จำนวนสินค้า</label><select onchange="masterCategoryFilter('filled',this.value)"><option value="all" ${f.filled==='all'?'selected':''}>ทุกหมวด</option><option value="used" ${f.filled==='used'?'selected':''}>หมวดที่มีสินค้า</option><option value="empty" ${f.filled==='empty'?'selected':''}>หมวดว่าง</option></select></div>
   <button class="btn sec sm" onclick="resetMasterCategoryFilter()">${ic('back',15)} ล้างตัวกรอง</button>
@@ -5954,7 +5955,7 @@ function pvList(){
 function viewProducts(){
  const v=pvState();const cats=act('categories').slice().sort((a,b)=>a.name.localeCompare(b.name,'th'));
  const extra=(can('productEdit')?`<button class="btn" onclick="go('productNew')">${ic('plus',16)} เพิ่มสินค้า</button>`:'')+(dataIOAllowed('products')?`<button class="btn sec" onclick="openProductIO()">${ic('dl',16)} นำเข้า / ส่งออก</button>`:'')+cnImportButton();
- const seg=[['','ทั้งหมด'],['CN','จีน'],['TH','ไทย']].map(x=>`<button class="${(S.psrc||'')===x[0]?'on':''}" onclick="S.psrc='${x[0]}';pvGo(1)">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('');
+ const seg=[].map(x=>`<button class="${(S.psrc||'')===x[0]?'on':''}" onclick="S.psrc='${x[0]}';pvGo(1)">${x[0]?flagIc(x[0]):flagIc('ALL',11)}${x[1]}</button>`).join('');
  $('#app').innerHTML=layout('products','สินค้าและยอดคงเหลือ',`
  <section class="pv-stats" id="pvStats"></section>
  <section class="pv-card">
@@ -6166,7 +6167,7 @@ function viewWhType(cid,embed){
  const qIn=all?`S.wnq`:`S.wn3q`;
  const panel=` <section class="pv-card"><div class="pv-toolbar"><h3 class="sec-title">${esc(title)} <span class="dt-muted" style="font-weight:500">${items.length===items0.length?fq(items.length)+' รายการ':'แสดง '+fq(items.length)+' จาก '+fq(items0.length)+' รายการ'}</span></h3>
   <div class="pv-search">${ic('search',17)}<input id="wn3q" type="search" placeholder="ค้นหา SKU หรือชื่อสินค้า" value="${esc(all?S.wnq||'':S.wn3q||'')}" oninput="clearTimeout(S._wn3T);S._wn3T=setTimeout(()=>{${qIn}=this.value;tfState('wn3').page=1;${R};const i=$('#wn3q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" aria-label="ค้นหา SKU หรือชื่อสินค้า"></div>
-  ${whTypeSel(tfId,base,R)}<select class="wh-pick" aria-label="แหล่งที่มา" onchange="S.wnSrc=this.value;tfState('wn3').page=1;${R}">${srcOpt(S.wnSrc||'','จีนและไทย')}</select>${whLocPick()}</div>
+  ${whTypeSel(tfId,base,R)}${whLocPick()}</div>
  ${tfChips(tfId,cols)}
  ${items0.length?`<div class="dt-wrap"><table class="dt wl-tbl"><colgroup><col style="width:5%"><col style="width:34%"><col style="width:15%"><col style="width:15%"><col style="width:17%"><col style="width:7%"><col style="width:7%"></colgroup><thead><tr>${cols.map(x=>tfTh(tfId,x,re)).join('')}</tr></thead><tbody>${page.length?page.map((r,ix)=>`<tr onclick="openProductDetail('${r.p.id}')"><td class="c-no dt-muted">${fq((st.page-1)*PER+ix+1)}</td><td><div class="wl-sku">${thumbHtml(r.p,40)}<span>${esc(r.p.name)}</span></div></td><td class="nw"><b class="wl-code">${esc(r.p.sku)}</b></td><td class="dt-muted">${esc((WHG(catGroup(r.c))||{}).name||'—')}</td><td class="dt-muted">${esc(nm(r.c)||'—')}</td><td class="num"><b class="qty-num ${r.st==='out'?'q-out':r.st!=='g'?'q-low':''}">${fq(r.q)}</b></td><td class="dt-muted">${esc(r.p.unit||'-')}</td></tr>`).join(''):`<tr><td colspan="7"><div class="empty-state">${ic('filter',26)}<b>ไม่มีสินค้าตามตัวกรอง</b><button class="btn sec sm" onclick="tfClear('${tfId}')">ล้างตัวกรองทั้งหมด</button></div></td></tr>`}</tbody></table></div>${tfPager(tfId,items.length,PER,re)}`:`<div class="empty-state">${ic('box',28)}<b>${q?'ไม่พบสินค้าที่ค้นหา':'ยังไม่มีสินค้าในประเภทนี้'}</b></div>`}</section>`;
  if(embed)return panel;
@@ -7324,8 +7325,8 @@ async function pcAddSave(){
  }catch(e){toast(e.message,'err');btn.disabled=false}
 }
 /* ---------- import / export (Excel or CSV) ---------- */
-const PC_COLS=['Product ID','SKU','ชื่อสินค้า','แบรนด์','หมวดหมู่','แหล่งสินค้า','หน่วย','ต้นทุนจริง','ต้นทุน TOP','หมายเหตุ','สถานะ'];
-function pcExportRows(){return pcList().map(p=>({'Product ID':p.id,'SKU':pcVal(p,'sku'),'ชื่อสินค้า':pcVal(p,'name'),'แบรนด์':pcVal(p,'brand'),'หมวดหมู่':pcCatName(pcVal(p,'cat')),'แหล่งสินค้า':pcVal(p,'src'),'หน่วย':pcVal(p,'unit'),'ต้นทุนจริง':pcVal(p,'actual'),'ต้นทุน TOP':pcVal(p,'top'),'หมายเหตุ':pcVal(p,'note'),'สถานะ':pcVal(p,'active')?'ใช้งาน':'ปิดใช้งาน'}))}
+const PC_COLS=['Product ID','SKU','ชื่อสินค้า','แบรนด์','หมวดหมู่','หน่วย','ต้นทุนจริง','ต้นทุน TOP','หมายเหตุ','สถานะ'];
+function pcExportRows(){return pcList().map(p=>({'Product ID':p.id,'SKU':pcVal(p,'sku'),'ชื่อสินค้า':pcVal(p,'name'),'แบรนด์':pcVal(p,'brand'),'หมวดหมู่':pcCatName(pcVal(p,'cat')),'หน่วย':pcVal(p,'unit'),'ต้นทุนจริง':pcVal(p,'actual'),'ต้นทุน TOP':pcVal(p,'top'),'หมายเหตุ':pcVal(p,'note'),'สถานะ':pcVal(p,'active')?'ใช้งาน':'ปิดใช้งาน'}))}
 function pcDownload(kind){
  const rows=pcExportRows();if(!rows.length&&kind!=='tpl')return toast('ไม่มีข้อมูลให้ส่งออก','err');
  const data=kind==='tpl'?[]:rows,name='สินค้าและต้นทุน_'+ld();
@@ -7336,10 +7337,11 @@ function pcDownload(kind){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
 function pcIO(){
- modal('นำเข้า / ส่งออก ต้นทุนสินค้า',`<div class="pc-io">
+ modal('นำเข้า / ส่งออก สินค้าและต้นทุน',`<div class="pc-io">
   <div class="pc-io-c"><h3>ส่งออก</h3><p class="sub">ส่งออกรายการตามตัวกรองที่เลือกอยู่ (${pcList().length.toLocaleString('th-TH')} รายการ)</p><div class="btns"><button class="btn sec" onclick="pcDownload('xlsx')">${ic('dl',15)} Excel (.xlsx)</button><button class="btn sec" onclick="pcDownload('csv')">${ic('dl',15)} CSV</button></div></div>
   ${pcCan.prod()||pcCan.cost()?`<div class="pc-io-c"><h3>นำเข้า</h3><p class="sub">ใช้คอลัมน์เดียวกับไฟล์ที่ส่งออก ระบบจับคู่สินค้าเดิมด้วย Product ID หรือ SKU · SKU ใหม่จะถูกเพิ่มเป็นสินค้าใหม่ · ช่องต้นทุนที่ว่างจะไม่เปลี่ยนค่าเดิม</p>
    <div class="btns"><label class="btn">${ic('plus',15)} เลือกไฟล์ (.xlsx / .csv)<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="pcImportFile(this.files[0])"></label><button class="btn sec" onclick="pcDownload('tpl')">ดาวน์โหลดแม่แบบ</button></div></div>`:''}</div>
+  ${typeof dataIOAllowed==='function'&&dataIOAllowed('products')?`<div class="pc-io-c"><h3>ข้อมูลสต็อก (Min / Max)</h3><p class="sub">นำเข้า / ส่งออกรายการสินค้าแบบเดิมของระบบสต็อก</p><div class="btns"><button class="btn sec" onclick="closeModal();openProductIO()">${ic('dl',15)} เปิดนำเข้า / ส่งออกแบบเดิม</button></div></div>`:''}
   <div class="tp-factions"><button class="btn sec" onclick="closeModal()">ปิด</button></div>`);
 }
 async function pcReadFile(f){
@@ -7475,7 +7477,7 @@ async function pcDetail(pid){const p=(S.db.products||[]).find(x=>x.id===pid);if(
  const f=(l,v)=>`<div class="tpd-f"><span>${l}</span><div>${v}</div></div>`;
  modal('ต้นทุนสินค้า · '+esc(p.sku),`<div class="pcd-head"><div><small class="sub">${esc(p.sku)}</small><h3>${esc(p.name)}</h3></div>
   <div class="pcd-now"><div class="pcd-card pcd-a"><small>ต้นทุนจริงปัจจุบัน</small><b>฿${pcM(c.actual)}</b><small>ต่อ ${u}</small></div><div class="pcd-card pcd-t"><small>ต้นทุน TOP ปัจจุบัน</small><b>฿${pcM(c.top)}</b><small>ต่อ ${u}</small></div></div></div>
-  <div class="tpd-grid">${f('SKU',esc(p.sku))}${f('แบรนด์',esc(p.brand||'—'))}${f('หมวด',esc((WHG(catGroup(CAT(p.cat)))||{}).name||'—'))}${f('ประเภท',esc(pcCatName(p.cat)||'—'))}${f('หน่วยสินค้า',u)}${f('แหล่งสินค้า',esc((SRC[p.src]||{}).name||p.src||'—'))}${f('สถานะ',p.active===false?'ปิดใช้งาน':'ใช้งานอยู่')}${c.note?f('หมายเหตุ',esc(c.note)):''}</div>
+  <div class="tpd-grid">${f('SKU',esc(p.sku))}${f('แบรนด์',esc(p.brand||'—'))}${f('หมวด',esc((WHG(catGroup(CAT(p.cat)))||{}).name||'—'))}${f('ประเภท',esc(pcCatName(p.cat)||'—'))}${f('หน่วยสินค้า',u)}${f('สถานะ',p.active===false?'ปิดใช้งาน':'ใช้งานอยู่')}${c.note?f('หมายเหตุ',esc(c.note)):''}</div>
   <h3 class="hr-h3">ประวัติต้นทุนย้อนหลัง</h3><div class="pcd-tls">${tl('actual')}${tl('top')}</div>
   <p class="sub pc-lock">🔒 ประวัติต้นทุนเป็นบันทึกถาวร แก้ไขหรือลบไม่ได้</p>
   <div class="tp-factions"><button class="btn sec" onclick="closeModal()">ปิด</button>${pcCan.view()?`<button class="btn sec" onclick="closeModal();CH.f=Object.assign(chDefault(),{q:'${esc(p.sku).replace(/'/g,"\\'")}',from:''});go('costHistory')">ดูในหน้าประวัติต้นทุน</button>`:''}</div>`,{wide:true,center:true,cls:'tpd-modal'});
