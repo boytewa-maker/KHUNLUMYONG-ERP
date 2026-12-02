@@ -5037,7 +5037,7 @@ function viewCostEditor(){
  const canEd=can('productEdit');
  if(!canEd&&!canEditCost()&&!pcCan.cost()){if(viewOnly('costEditor'))return viewCostReadOnly();go('dashboard');return}
  if(pcCan.view()&&!PC.loaded){$('#app').innerHTML=layout('costEditor','จัดการสินค้า','<div class="panel pc-loading"><span class="pc-spin"></span> กำลังโหลดข้อมูลสินค้าและต้นทุน…</div>');
-  pcLoad().catch(e=>{PC.loaded=true;toast(e.message,'err')}).then(()=>{if((location.hash.slice(1)||'').split('/')[0]==='costEditor')viewCostEditor()});return}
+  pcLoad().catch(e=>{PC.loaded=true;toast(e.message,'err')}).then(()=>{if((location.hash.slice(1)||'').split('/')[0]==='costEditor')viewCostEditor();if(pcCan.cost()&&!S._pcAutoTops){S._pcAutoTops=1;pcSyncTops(true)}});return}
  const f=pmgState(),tot=totals(balances());const cats=act('categories').slice().sort((a,b)=>a.name.localeCompare(b.name,'th'));
  if(false){const nE=Object.keys(f.edits).length;$('#app').innerHTML=layout('costEditor','จัดการสินค้า',`<div class="panel">${pmgCards(f,canEd)}${nE?`<div class="workflow-note" style="margin-top:12px">มีการแก้ไขที่ยังไม่บันทึก ${fq(nE)} สินค้า — เปิดตารางเพื่อบันทึก</div>`:''}</div>`);return}
  const inGrp=c=>f.gid==='none'?!catGroup(c):catGroup(c)===f.gid;
@@ -5065,7 +5065,7 @@ function viewCostEditor(){
  const crumbs=[['จัดการสินค้า',"pmgGo({gid:'',cat:'',q:''})"]];if(f.q)crumbs.push(['ค้นหา: '+f.q,'']);else{crumbs.push([gN,f.gid&&f.gid!=='*'?"pmgGo({cat:''})":''] );if(cN)crumbs.push([cN,''])}
  const crumb=`<nav class="wn-crumb" aria-label="ตำแหน่งหน้า">${crumbs.map((x,i)=>i<crumbs.length-1&&x[1]?`<a href="javascript:void 0" onclick="${x[1]}">${esc(x[0])}</a><span aria-hidden="true">›</span>`:`<b ${i===crumbs.length-1?'aria-current="page"':''}>${esc(x[0])}</b>${i<crumbs.length-1?'<span aria-hidden="true">›</span>':''}`).join('')}</nav>`;
  const body=`<div class="panel"><div class="pmg-top"><div><div class="sub">แก้ไขชื่อสินค้า SKU หมวด Min / Max${pcCan.view()?' ต้นทุนจริง และต้นทุน TOP':''} ในตารางได้ทันที แล้วกด "บันทึกการแก้ไข" · ต้นทุนเปลี่ยนเมื่อไร ระบบบันทึกประวัติให้อัตโนมัติ (ไม่เกี่ยวกับจำนวนสต็อก)</div></div>
- <div class="btns">${canEd?`<button class="btn sm" onclick="openProductNewModal()">${ic('plus',15)} เพิ่มสินค้า</button>`:''}${dataIOAllowed('products')?`<button class="btn sec sm" onclick="openProductIO()">${ic('dl',15)} นำเข้า / ส่งออก</button>`:''}${pcCan.view()?`<button class="btn sec sm" onclick="pcIO()">${ic('dl',15)} นำเข้า / ส่งออก ต้นทุน</button><button class="btn sec sm" onclick="go('costHistory')">${ic('docs',15)} ประวัติต้นทุน</button>`:''}</div></div>
+ <div class="btns">${canEd?`<button class="btn sm" onclick="openProductNewModal()">${ic('plus',15)} เพิ่มสินค้า</button>`:''}${dataIOAllowed('products')?`<button class="btn sec sm" onclick="openProductIO()">${ic('dl',15)} นำเข้า / ส่งออก</button>`:''}${pcCan.view()?`<button class="btn sec sm" onclick="pcIO()">${ic('dl',15)} นำเข้า / ส่งออก ต้นทุน</button><button class="btn sec sm" onclick="go('costHistory')">${ic('docs',15)} ประวัติต้นทุน</button>`:''}${pcCan.cost()?`<button class="btn sec sm" id="pcSyncBtn" onclick="pcSyncTops()" title="ใช้ราคาต่อหน่วยล่าสุดจากใบ PO Tops เป็นต้นทุน TOP">${ic('dl',15)} ดึงต้นทุน TOP จาก PO Tops</button>`:''}</div></div>
  <div class="rq-filters"><div class="pv-search">${ic('search',17)}<input id="pmg_q" type="search" placeholder="ค้นหาชื่อสินค้า / SKU / หมวด" value="${esc(f.q)}" oninput="clearTimeout(S._pmgT);S._pmgT=setTimeout(()=>{S.pmg.q=this.value;S.pmg.page=1;viewCostEditor();const i=$('#pmg_q');if(!i)return;i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div>
  <select onchange="S.pmg.gid=this.value||'*';S.pmg.cat='*';S.pmg.page=1;viewCostEditor()"><option value="">ทุกหมวด</option>${WH_GROUPS.map(x=>`<option value="${x.id}" ${f.gid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
  <select onchange="S.pmg.src=this.value;S.pmg.page=1;viewCostEditor()">${srcOpt(f.src,'จีนและไทย')}</select>${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
@@ -7031,7 +7031,7 @@ function tpReview(){
 }
 function tpSave(){
  const b=S.tpPending;if(!b)return;const btn=$('#tpSaveBtn');if(btn)btn.textContent='กำลังบันทึก…';
- hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
+ hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);if(typeof pcSyncTops==='function'&&pcCan.cost())pcSyncTops(true);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
 }
 function tpDel(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;if(!confirm('ลบบิลนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;
  hrBusy(null,async()=>{await hrDelete('topspo',id);S.tp=null;closeModal();toast('ลบบิลแล้ว');hrRedraw()})}
@@ -7480,6 +7480,21 @@ async function pcDetail(pid){const p=(S.db.products||[]).find(x=>x.id===pid);if(
   <p class="sub pc-lock">🔒 ประวัติต้นทุนเป็นบันทึกถาวร แก้ไขหรือลบไม่ได้</p>
   <div class="tp-factions"><button class="btn sec" onclick="closeModal()">ปิด</button>${pcCan.view()?`<button class="btn sec" onclick="closeModal();CH.f=Object.assign(chDefault(),{q:'${esc(p.sku).replace(/'/g,"\\'")}',from:''});go('costHistory')">ดูในหน้าประวัติต้นทุน</button>`:''}</div>`,{wide:true,center:true,cls:'tpd-modal'});
 }
+/* ---------- ต้นทุน TOP from ใบ PO Tops: latest unit price per product name (by bill date) ---------- */
+async function pcTopsPrices(){await hrLoad(['topspo'],true);const m={};
+ hrRows('topspo').slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.created_at||a.createdAt||'').localeCompare(String(b.created_at||b.createdAt||'')))
+  .forEach(b=>(b.items||[]).forEach(it=>{const n=String(it.name||'').trim(),v=+it.unitPrice;if(n&&v>0)m[n]={v:pcR2(v),no:b.orderNo||'',date:b.date||''}}));return m}
+async function pcSyncTops(silent){
+ if(!pcCan.cost()){if(!silent)toast('บัญชีนี้ไม่มีสิทธิ์แก้ไขต้นทุน','err');return 0}
+ const btn=document.getElementById('pcSyncBtn');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.textContent='กำลังดึงราคา…'}
+ try{const m=await pcTopsPrices();await pcLoad(true);const groups={};
+  (S.db.products||[]).forEach(p=>{const x=m[String(p.name||'').trim()];if(x&&x.v!==pcBase(p,'top')){const k=x.no+'|'+x.date;(groups[k]=groups[k]||{x,rows:[]}).rows.push({pid:p.id,top:x.v})}});
+  let n=0,h=0;for(const k in groups){const g=groups[k];const res=await rpc('ly_pc_save',{p_token:token(),p_rows:g.rows,p_note:'ดึงจากใบ PO Tops'+(g.x.no?' เลขที่ '+g.x.no:'')+(g.x.date?' ('+dTH(g.x.date)+')':'')});n+=g.rows.length;h+=(res&&res.history)||0}
+  if(n){await pcLoad(true);const S2=S.pmg;if(S2&&S2.edits)Object.keys(S2.edits).forEach(id=>{const e=S2.edits[id];if(e&&'top' in e&&Object.values(groups).some(g=>g.rows.some(r=>r.pid===id))){delete e.top;if(!Object.keys(e).length)delete S2.edits[id]}})}
+  if(!silent||n)toast(n?`ดึงต้นทุน TOP จากใบ PO Tops แล้ว ${n} สินค้า`+(h?` · บันทึกประวัติ ${h} รายการ`:''):'ต้นทุน TOP ตรงกับราคาในใบ PO Tops ล่าสุดแล้ว','ok');
+  if(n&&['costEditor','costHistory','prodCost'].includes((location.hash.slice(1)||'').split('/')[0]))pcRefresh();return n}
+ catch(e){if(!silent)toast(e.message||'ดึงราคาจากใบ PO Tops ไม่สำเร็จ','err');return 0}
+ finally{const b=document.getElementById('pcSyncBtn');if(b&&b.dataset.t){b.disabled=false;b.innerHTML=b.dataset.t}}}
 HR_VIEWS.prodCost=viewProdCost;HR_VIEWS.costHistory=viewCostHistory;
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
