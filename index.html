@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-02-ly12">
+<html lang="th" data-build="2026-12-02-ly13">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1935,6 +1935,47 @@ tr.ac-on td{background:#EEF2E8}
 .tp-rk-t small{color:var(--ui-muted);font-size:12px}
 .tp-rk-bar{height:6px;border-radius:6px;background:#EDF2EF;margin-top:5px;overflow:hidden}.tp-rk-bar i{display:block;height:100%;border-radius:6px}
 .tp-rk-v{text-align:right;white-space:nowrap}.tp-rk-v b{display:block;font-variant-numeric:tabular-nums;color:var(--ui-ink)}.tp-rk-v small{color:var(--ui-muted);font-size:12px}
+
+/* clickable bill + details modal */
+.tp-click{cursor:pointer}
+.tp-click:focus-visible{outline:2px solid var(--ui-primary);outline-offset:2px}
+.mb-center>.modal{margin:auto}
+.tpd-modal{max-width:860px!important}
+.tpd-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--ui-mint),#F5FBF8);border:1px solid var(--ui-line);border-left:5px solid var(--bc);margin-bottom:14px}
+.tpd-no{font-size:18px;font-weight:700;margin-top:6px;color:var(--ui-ink)}
+.tpd-hero small{color:var(--ui-muted)}
+.tpd-sum{text-align:right}.tpd-sum small{display:block}.tpd-sum b{display:block;font-size:26px;color:var(--ui-deep);font-variant-numeric:tabular-nums;line-height:1.2}
+.tpd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tpd-f{background:#fff;border:1px solid var(--ui-line);border-radius:12px;padding:9px 12px;min-width:0}
+.tpd-f span{display:block;font-size:12px;color:var(--ui-muted);margin-bottom:2px}
+.tpd-f div{font-weight:600;color:var(--ui-ink);overflow-wrap:anywhere}
+.tpd-f.span2{grid-column:span 2}
+.tpd-tw{max-height:42vh;overflow:auto;border:1px solid var(--ui-line);border-radius:14px}
+.tpd-tw .t{margin:0}.tpd-tw thead th{position:sticky;top:0;z-index:1}
+.tpd-tw .c{text-align:center;width:44px}
+.tpd-tw tfoot td{background:var(--ui-mint);font-size:15px;border-top:1px solid var(--ui-line2)}
+.tpd-baht{text-align:right;color:var(--ui-ink2)}
+.tpd-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.tpd-sp{flex:1}
+@media (max-width:700px){.tpd-grid{grid-template-columns:1fr 1fr}.tpd-f.span2{grid-column:1/-1}.tpd-sum{text-align:left}.tpd-sp{display:none}.tpd-actions .btn{flex:1 1 45%}}
+.tpd-tw{max-height:min(38vh,360px)}
+@media (max-height:760px){.tpd-tw{max-height:30vh}}
+@media (max-width:700px){
+ .tpd-tw{max-height:none;overflow:visible}
+ .tpd-tw table,.tpd-tw tbody,.tpd-tw tfoot{display:block;width:100%}
+ .tpd-tw thead{display:none}
+ .tpd-tw tbody tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"n name amt" "n qty price";gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--ui-line)}
+ .tpd-tw tbody td{border:0!important;padding:0!important;background:none!important}
+ .tpd-tw tbody td:nth-child(1){grid-area:n;width:auto;text-align:left}
+ .tpd-tw tbody td:nth-child(2){grid-area:name;font-weight:600}
+ .tpd-tw tbody td:nth-child(3){grid-area:qty;text-align:left;color:var(--ui-ink2);font-size:13px}
+ .tpd-tw tbody td:nth-child(4){grid-area:price;color:var(--ui-muted);font-size:13px}
+ .tpd-tw tbody td:nth-child(4)::before{content:'× '}
+ .tpd-tw tbody td:nth-child(5){grid-area:amt}
+ .tpd-tw tfoot tr{display:flex;flex-direction:column-reverse;gap:2px;padding:12px;background:var(--ui-mint)}
+ .tpd-tw tfoot td{border:0!important;padding:0!important;text-align:right!important}
+ .tpd-tw tfoot td.num b{font-size:18px}
+}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  --ci-forest:#0B3D2E;--ci-deep:#145A43;--ci-emerald:#267653;--ci-sage:#A8C5A8;--ci-sage-soft:#DCE8D8;
@@ -6676,7 +6717,7 @@ function viewHrTops(){
  hrPage('hrTops','ใบ PO Tops',['topspo','topsbranch'],()=>{
   if(!hrCan.tops())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
   const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse();
-  const cards=list.map(b=>`<div class="tp-bill" style="--bc:${tpColor(b.branch)}">
+  const cards=list.map(b=>`<div class="tp-bill tp-click" style="--bc:${tpColor(b.branch)}" role="button" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
     <div class="tp-bill-d">${tpDate(b.date)}</div><span class="tp-tag" style="background:${tpColor(b.branch)}">${esc(b.branch||'ไม่ระบุ')}</span>
     <div class="tp-bill-i"><b>${esc(b.customer||'ไม่ระบุชื่อ')}</b><small>${(b.items||[]).length} รายการสินค้า${b.orderNo?' · PO '+esc(b.orderNo):''}</small></div>
     <div class="tp-bill-t">${hrM(tpTotal(b))} ฿</div>
@@ -6934,6 +6975,21 @@ function tpRankList(k){
   return `<div class="tp-rk-row"><span class="tp-rk-ico" style="background:var(--ac-${c}-bg);color:var(--ac-${c})">${esc(first)}</span>
   <div class="tp-rk-t"><b>${esc(n)}</b><small>${hrM(o.q)} ${tpUnit(n)} · ${pc.toFixed(1)}%</small><div class="tp-rk-bar"><i style="width:${Math.max(3,pc/((top[0][1].v/tot*100)||1)*100)}%;background:var(--ac-${c})"></i></div></div>
   <div class="tp-rk-v"><b>${hrM(o.v)}</b><small>บาท</small></div></div>`}).join('')}</div>`;
+}
+
+/* ---------- bill details (centered modal) ---------- */
+function tpDetail(id){
+ const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;const tot=tpTotal(b),canEdit=hrCan.topsEdit(),col=tpColor(b.branch);
+ const f=(l,v,cls)=>`<div class="tpd-f ${cls||''}"><span>${l}</span><div>${v}</div></div>`;
+ modal('รายละเอียดบิล',`<div class="tpd">
+  <div class="tpd-hero" style="--bc:${col}"><div><span class="tp-tag" style="background:${col}">${esc(b.branch||'ไม่ระบุ')}</span><div class="tpd-no">PO ${esc(b.orderNo||'-')}</div><small>${dFull(b.date)}</small></div>
+   <div class="tpd-sum"><small>ยอดรวมทั้งสิ้น</small><b>${hrM(tot)} ฿</b><small>${(b.items||[]).length} รายการสินค้า</small></div></div>
+  <div class="tpd-grid">${f('สาขา',esc(b.branch||'-'))}${f('วันที่',tpDate(b.date))}${f('เลขที่ใบสั่งซื้อ',esc(b.orderNo||'-'))}${f('นาม',esc(b.customer||'-'))}${f('ที่อยู่',esc(b.address||'-'),'span2')}</div>
+  <div class="tw tpd-tw"><table class="t"><thead><tr><th class="c">#</th><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>
+  ${(b.items||[]).map((it,i)=>`<tr><td class="c sub">${i+1}</td><td>${esc(it.name)}</td><td class="num">${hrM(it.qty)} <small class="sub">${tpUnit(it.name)}</small></td><td class="num">${hrM(it.unitPrice)}</td><td class="num"><b>${hrM(it.amount)}</b></td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="4" class="tpd-baht">${esc(tpBahtText(tot))}</td><td class="num"><b>${hrM(tot)}</b></td></tr></tfoot></table></div>
+  <div class="tpd-actions">${canEdit?`<button class="btn sec tp-del" onclick="tpDel('${b.id}')">${ic('trash',15)} ลบบิล</button>`:''}<span class="tpd-sp"></span>
+   <button class="btn sec" onclick="tpDocx('${b.id}',this)">${ic('dl',15)} Word</button><button class="btn sec" onclick="tpView('${b.id}')">${ic('print',15)} ดูตัวอย่าง / พิมพ์</button>${canEdit?`<button class="btn" onclick="tpEdit('${b.id}')">${ic('edit',15)} แก้ไขบิล</button>`:''}</div></div>`,{wide:true,center:true,cls:'tpd-modal'});
 }
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
