@@ -2086,6 +2086,42 @@ tr.ch-me td{background:#FFF9E8}
 .pc-lock{margin:10px 2px 0;font-size:12.5px}
 @media (max-width:980px){.pc-flt{grid-template-columns:1fr 1fr}.pc-flt .tp-flt-q{grid-column:1/-1}.pc-hflt{grid-template-columns:1fr 1fr}.pc-hflt .tp-flt-q{grid-column:1/-1}}
 @media (max-width:700px){.pc-io,.pc-imp{grid-template-columns:1fr 1fr}.pc-tw{max-height:none}.pc-bar{margin:12px -18px 0}.pc-bar .btns{width:100%}.pc-bar .btns .btn{flex:1}}
+/* จัดการสินค้า: ต้นทุนจริง / ต้นทุน TOP */
+.pmg-table th.pmg-cth{white-space:nowrap;line-height:1.25}
+.pmg-table th.pmg-cth small{display:block;font-weight:500;font-size:11px;color:var(--ui-ink,#263A35);opacity:.55}
+.pmg-table td.pmg-cost{width:108px;min-width:108px}
+.pmg-cin{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;height:38px;border:1px solid var(--ui-line,#DFE8E3);border-radius:10px;background:#fff;padding:0 8px;border-left:3px solid #3B82C4;box-sizing:border-box}
+.pmg-cin.pmg-cin-t{border-left-color:#269B70}
+.pmg-cin span{color:#6b7c76;font-size:13px;flex:0 0 auto;line-height:1}
+.pmg-cin input.pmg-in{flex:1 1 0;width:64px!important;min-width:0;height:34px!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;text-align:right;padding:0!important}
+.pmg-cin:has(.pmg-chg){background:#FFF8E1;border-color:#F2C94C}
+.pmg-unit{display:block;font-size:11px;color:#7d8c87;margin-top:3px;text-align:right}
+.pmg-brand{display:block;font-size:11px;color:#117653;margin-top:3px;font-weight:600}
+.pcd-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.pcd-head h3{margin:2px 0 0;font-size:20px;color:var(--ui-ink,#263A35)}
+.pcd-now{display:flex;gap:10px;flex-wrap:wrap}
+.pcd-card{border-radius:14px;padding:10px 14px;min-width:150px;background:linear-gradient(135deg,#E4EEF9,#F4F8FD);border:1px solid #CFDDEE}
+.pcd-card.pcd-t{background:linear-gradient(135deg,#E3F4EB,#F3FAF6);border-color:#CFE8DA}
+.pcd-card small{display:block;color:#5d6e68;font-size:12px}
+.pcd-card b{display:block;font-size:22px;color:#1F5F99;line-height:1.3}
+.pcd-card.pcd-t b{color:#075B43}
+.pcd-tls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.pcd-tls{grid-template-columns:1fr}}
+.pcd-col{border:1px solid var(--ui-line,#DFE8E3);border-radius:14px;padding:12px 14px;background:#fff}
+.pcd-col h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.pcd-col h4 small{color:#7d8c87;font-weight:500}
+.pcd-tl{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+.pcd-tl li{display:flex;gap:10px;padding:0 0 12px;position:relative}
+.pcd-tl li i{flex:0 0 10px;height:10px;border-radius:50%;background:#269B70;margin-top:6px;position:relative}
+.pcd-tl li:not(:last-child) i::after{content:"";position:absolute;left:4px;top:12px;width:2px;height:calc(100% + 30px);background:#DFE8E3}
+.pcd-tl li small{display:block;color:#7d8c87;font-size:12px}
+.pcd-tl .pcd-note{color:#4b5b56;font-style:italic}
+.pcd-empty{margin:4px 0 8px}
+
+.pmg-table select.pmg-in{width:124px}
+.pmg-table select.pmg-in{width:118px!important}
+.pmg-table input.pmg-sku{width:108px}
+.pmg-table .pmg-n:not(.pmg-cin .pmg-n){width:54px}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  --ci-forest:#0B3D2E;--ci-deep:#145A43;--ci-emerald:#267653;--ci-sage:#A8C5A8;--ci-sage-soft:#DCE8D8;
@@ -2320,7 +2356,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -2775,7 +2811,6 @@ const NAV=[
  ['topsView','hrTops','cart','ใบ PO Tops'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
  ['สินค้าและต้นทุน'],
- ['pcView','prodCost','box','สินค้าและต้นทุน'],
  ['pcView','costHistory','list','ประวัติต้นทุน'],
  ['ผู้ดูแลระบบ'],
  ['value','stockValue','money','รายงานมูลค่าสต็อก'],
@@ -3341,12 +3376,11 @@ const ACC_MAP={
  docs:{base:['docs'],subs:[['auditView','ดูประวัติการแก้ไขข้อมูล']]},
  jobs:{base:['jobs']},
  stockValue:{base:['value']},
- costEditor:{base:['productEdit'],subs:[['cost','ปรับต้นทุนสินค้า']]},
+ costEditor:{base:['productEdit'],subs:[['pcView','ดูต้นทุนจริง / ต้นทุน TOP'],['pcEdit','แก้ไขต้นทุนจริง / ต้นทุน TOP'],['cost','ปรับต้นทุนสต็อก (ต้นทุนเฉลี่ย)']]},
  reports:{base:['reports']},
  hrEmployees:{base:['hr']},hrDispatch:{base:['hr']},hrPayroll:{base:['hrPay']},hrOrg:{base:['hr']},
  hrSales:{base:['salesView'],subs:[['salesEdit','บันทึกการขาย / ออกเอกสารขาย']]},
  hrTopsDash:{base:['topsView']},
- prodCost:{base:['pcView'],subs:[['pcEdit','แก้ไขต้นทุนจริง / ต้นทุนขาย Top'],['productEdit','เพิ่ม / แก้ไข / ปิดใช้งานสินค้า']]},
  costHistory:{base:['pcView']},
  hrTops:{base:['topsView'],subs:[['topsEdit','บันทึก / แก้ไข / ลบบิล']]},
  hrDocs:{base:['hr']}};
@@ -4500,7 +4534,7 @@ function openProductModal(id){
  modal('แก้ไขสินค้า · '+esc(p.sku),`<div class="pm">
  <section class="pm-sec"><h4>ข้อมูลสินค้า</h4>
   <div class="grid2"><div class="field"><label for="f_sku">รหัสสินค้า <span class="req">*</span></label><input id="f_sku" value="${esc(p.sku)}" style="text-transform:uppercase" autocomplete="off"></div><div class="field"><label for="f_name">ชื่อสินค้า <span class="req">*</span></label><input id="f_name" value="${esc(p.name)}" maxlength="250"></div></div>
-  <div class="field"><label>หมวดหมู่ <span class="req">*</span></label><select id="f_cat">${opt(act('categories'),p.cat,null,'— เลือก —')}</select></div>
+  <div class="grid2"><div class="field"><label>หมวดหมู่ <span class="req">*</span></label><select id="f_cat">${opt(act('categories'),p.cat,null,'— เลือก —')}</select></div><div class="field"><label for="f_brand">แบรนด์</label><input id="f_brand" value="${esc(p.brand||'')}" maxlength="80" list="pcBrandDL" autocomplete="off">${pcBrandDL()}</div></div>
  </section>
  <section class="pm-sec"><h4>จำนวนคงเหลือ</h4>
   <div class="grid3"><div class="field"><label>คลังสินค้า</label><select id="pm_loc" onchange="pmLoc('${p.id}',this.value)">${opt(locs,loc0)}</select></div><div id="pm_qty" class="pm-qty">${qrow(loc0)}</div></div>
@@ -4522,6 +4556,7 @@ function openProductNewModal(){
   <div class="grid2"><div class="field"><label for="f_sku">รหัสสินค้า (SKU) <span class="req">*</span></label><input id="f_sku" style="text-transform:uppercase" autocomplete="off" placeholder="เช่น CN-XLS-120" oninput="pnSkuCheck()"><small class="hint" id="pn_skuhint"></small></div><div class="field"><label for="f_name">ชื่อสินค้า <span class="req">*</span></label><input id="f_name" maxlength="250"></div></div>
   <div class="grid3"><div class="field"><label for="f_grp">หมวดหลัก <span class="req">*</span></label><div class="linked-field" id="pn_grpbox">${pnSel('grp',grp0)}</div></div><div class="field"><label for="f_cat">ประเภท <span class="req">*</span></label><div class="linked-field" id="pn_catbox">${pnSel('cat',cat0,grp0)}</div></div><div class="field"><label for="f_src">แหล่งที่มา <span class="req">*</span></label><select id="f_src">${SRCS.map(x=>`<option value="${x}" ${x===src0?'selected':''}>${SRC[x].full}</option>`).join('')}</select></div></div>
   <div class="grid3"><div class="field"><label for="f_unit">หน่วย <span class="req">*</span></label><select id="f_unit">${UNITS.map(u=>`<option ${u==='ชิ้น'?'selected':''}>${esc(u)}</option>`).join('')}</select></div><div class="field"><label for="f_min">Min (แจ้งเตือนเมื่อถึง)</label><input id="f_min" type="number" min="0" step="any" inputmode="decimal" value="0"></div><div class="field"><label for="f_max">Max</label><input id="f_max" type="number" min="0" step="any" inputmode="decimal" value="0"></div></div>
+  <div class="grid3"><div class="field"><label for="f_brand">แบรนด์</label><input id="f_brand" maxlength="80" list="pcBrandDL" autocomplete="off">${pcBrandDL()}</div>${pcCan.cost()?`<div class="field"><label for="f_ca">ต้นทุนจริง (บาท / หน่วย)</label><input id="f_ca" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div><div class="field"><label for="f_ct">ต้นทุน TOP (บาท / หน่วย)</label><input id="f_ct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>`:''}</div>
  </section>
  <section class="pm-sec"><h4>Supplier และการจัดเก็บ</h4>
   <div class="grid2"><div class="field"><label>Supplier หลัก</label><select id="f_sup">${opt(act('suppliers'),'',x=>`[${x.country||'TH'}] ${x.name}`,'— ไม่ระบุ —')}</select></div><div class="field"><label>ตำแหน่งจัดเก็บหลัก</label><select id="f_loc">${opt(locs,(locs[0]||{}).id)}</select></div></div>
@@ -4560,9 +4595,10 @@ async function saveProductNew(){
  if(S.db.products.some(x=>String(x.sku).toUpperCase()===sku))return toast('SKU '+sku+' มีอยู่แล้ว','err');
  const min=Math.max(0,+g('min')||0),max=Math.max(0,+g('max')||0);if(max&&min>max)return toast('Min ต้องไม่มากกว่า Max','err');
  btn.disabled=true;btn.textContent='กำลังบันทึก…';
- const p={id:uid(),avg:{},lastPrice:0,sku,name,cat,unit:g('unit')||'ชิ้น',src:g('src')||'CN',desc:'',altUnit:'',altPer:0,min,rop:0,max,price:0,sup:g('sup'),sup2:'',loc:g('loc'),barcode:g('barcode'),trackLot:false,active:true};
+ const p={id:uid(),avg:{},lastPrice:0,sku,name,cat,unit:g('unit')||'ชิ้น',src:g('src')||'CN',desc:'',altUnit:'',altPer:0,min,rop:0,max,price:0,brand:g('brand'),sup:g('sup'),sup2:'',loc:g('loc'),barcode:g('barcode'),trackLot:false,active:true};
  S.db.products.push(p);audit('products',p.id,null,p);
  try{await save();const file=S.editImgFile;S.editImgFile=null;if(file){try{await uploadProductImage(p.id,file);await reloadSnapshot()}catch(e){toast('เพิ่มสินค้าแล้ว แต่อัปโหลดรูปไม่สำเร็จ','err')}}
+  {const ca=pcR2(g('ca')),ct=pcR2(g('ct'));if(pcCan.cost()&&(ca>0||ct>0)){try{await rpc('ly_pc_save',{p_token:token(),p_rows:[{pid:p.id,actual:ca,top:ct}],p_note:'ต้นทุนตั้งต้นเมื่อเพิ่มสินค้า'});await pcLoad(true)}catch(e){toast('เพิ่มสินค้าแล้ว แต่บันทึกต้นทุนไม่สำเร็จ: '+(e.message||e),'err')}}}
   closeModal();Object.assign(pmgState(),{q:sku,page:1});toast('เพิ่มสินค้า '+sku+' แล้ว','ok');render()}
  catch(e){S.db.products=S.db.products.filter(x=>x.id!==p.id);btn.disabled=false;btn.innerHTML=ic('check')+' เพิ่มสินค้า';toast(e.message||String(e),'err')}}
 function pmLoc(pid,loc){const p=P(pid),bal=balances();$('#pm_qty').innerHTML=SRCS.map(sx=>{const q=bq(bal,pid,loc,sx);return `<div class="field"><label>${srcPill(sx)} คงเหลือที่คลังนี้</label>${can('adjust')?`<input id="pm_q_${sx}" type="number" min="0" step="any" inputmode="decimal" value="${q}" data-was="${q}">`:`<div class="pm-ro"><b>${fq(q)}</b> ${esc(p.unit)}</div>`}</div>`}).join('')}
@@ -4579,7 +4615,7 @@ async function saveProductModal(id){
  if(adj.length&&!confirm(`ปรับจำนวน ${adj.map(a=>SRC[a.s].name+' → '+fq(a.counted)).join(', ')} ที่ ${nm(L(loc))}?\nระบบจะสร้างเอกสารปรับยอดพร้อมเหตุผล`))return;
  btn.disabled=true;btn.textContent='กำลังบันทึก…';
  try{
-  const old=JSON.stringify(p);Object.assign(p,{sku,name:g('name'),cat:g('cat'),sup:g('sup'),sup2:g('sup2'),loc:g('loc'),barcode:g('barcode'),trackLot:g('trackLot')});
+  const old=JSON.stringify(p);Object.assign(p,{sku,name:g('name'),cat:g('cat'),brand:g('brand'),sup:g('sup'),sup2:g('sup2'),loc:g('loc'),barcode:g('barcode'),trackLot:g('trackLot')});
   if(old!==JSON.stringify(p)){audit('products',id,old,p);await save()}
   const file=S.editImgFile;S.editImgFile=null;if(file){await uploadProductImage(id,file);await reloadSnapshot()}
   if(adj.length){const reason=$('#pm_reason').value;await postDoc({type:'ADJUST',key:uid(),date:ld(),loc,reason,note:'แก้จำนวนจากหน้าจัดการสินค้า',lines:adj.map(a=>({...a,reason}))})}
@@ -4999,12 +5035,14 @@ function pmgCards(f,canEd){const rows=whRows(),cats=act('categories');
  ${cs.length?`<div class="wt-grid" role="list">${cs.map(card).join('')}</div>`:`<div class="empty-state">${ic('layers',28)}<b>ยังไม่มีประเภทสินค้าในหมวดนี้</b></div>`}`}
 function viewCostEditor(){
  const canEd=can('productEdit');
- if(!canEd&&!canEditCost()){if(viewOnly('costEditor'))return viewCostReadOnly();go('dashboard');return}
+ if(!canEd&&!canEditCost()&&!pcCan.cost()){if(viewOnly('costEditor'))return viewCostReadOnly();go('dashboard');return}
+ if(pcCan.view()&&!PC.loaded){$('#app').innerHTML=layout('costEditor','จัดการสินค้า','<div class="panel pc-loading"><span class="pc-spin"></span> กำลังโหลดข้อมูลสินค้าและต้นทุน…</div>');
+  pcLoad().catch(e=>{PC.loaded=true;toast(e.message,'err')}).then(()=>{if((location.hash.slice(1)||'').split('/')[0]==='costEditor')viewCostEditor()});return}
  const f=pmgState(),tot=totals(balances());const cats=act('categories').slice().sort((a,b)=>a.name.localeCompare(b.name,'th'));
  if(false){const nE=Object.keys(f.edits).length;$('#app').innerHTML=layout('costEditor','จัดการสินค้า',`<div class="panel">${pmgCards(f,canEd)}${nE?`<div class="workflow-note" style="margin-top:12px">มีการแก้ไขที่ยังไม่บันทึก ${fq(nE)} สินค้า — เปิดตารางเพื่อบันทึก</div>`:''}</div>`);return}
  const inGrp=c=>f.gid==='none'?!catGroup(c):catGroup(c)===f.gid;
- let ps=act('products');if(f.gid&&f.gid!=='*'&&!f.q)ps=ps.filter(p=>inGrp(CAT(p.cat)));if(f.cat&&f.cat!=='*')ps=ps.filter(p=>p.cat===f.cat);if(f.src)ps=ps.filter(p=>p.src===f.src);
- if(f.q){const q=f.q.toLowerCase().trim();ps=ps.filter(p=>(p.name+' '+p.sku+' '+nm(CAT(p.cat))).toLowerCase().includes(q))}
+ let ps=act('products');if(f.gid&&f.gid!=='*'&&!f.q)ps=ps.filter(p=>inGrp(CAT(p.cat)));if(f.cat&&f.cat!=='*')ps=ps.filter(p=>p.cat===f.cat);if(f.src)ps=ps.filter(p=>p.src===f.src);if(f.brand)ps=ps.filter(p=>String(p.brand||'').trim()===f.brand);
+ if(f.q){const q=f.q.toLowerCase().trim();ps=ps.filter(p=>(p.name+' '+p.sku+' '+nm(CAT(p.cat))+' '+(p.brand||'')).toLowerCase().includes(q))}
  ps.sort((a,b)=>String(a.sku).localeCompare(String(b.sku)));
  const PER=50,pages=Math.max(1,Math.ceil(ps.length/PER));if(f.page>pages)f.page=pages;const page=ps.slice((f.page-1)*PER,f.page*PER);
  const val=k=>(id,v)=>{const e=f.edits[id];return e&&k in e?e[k]:v};
@@ -5012,7 +5050,7 @@ function viewCostEditor(){
  const row=(p,i)=>{const e=f.edits[p.id]||{},chg=k=>k in e?'pmg-chg':'';const ro=canEd?'':'disabled';const g=(k)=>k in e?e[k]:(p[k]??'');
   return `<tr data-id="${p.id}" class="${Object.keys(e).length?'pmg-row-chg':''}"><td class="c-no dt-muted">${(f.page-1)*PER+i+1}</td>
   <td class="pmg-namecell"><textarea class="pmg-in pmg-name ${chg('name')}" rows="1" maxlength="200" ${ro} aria-label="ชื่อสินค้า" oninput="pmgSet('${p.id}','name',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(g('name'))}</textarea></td>
-  <td><input class="pmg-in pmg-sku ${chg('sku')}" value="${esc(g('sku'))}" maxlength="60" ${ro} aria-label="SKU" oninput="pmgSet('${p.id}','sku',this.value.toUpperCase());this.value=this.value.toUpperCase()"></td>
+  <td><input class="pmg-in pmg-sku ${chg('sku')}" value="${esc(g('sku'))}" maxlength="60" ${ro} aria-label="SKU" oninput="pmgSet('${p.id}','sku',this.value.toUpperCase());this.value=this.value.toUpperCase()">${p.brand?`<small class="pmg-brand">${esc(p.brand)}</small>`:''}</td>
   <td class="nw">${srcPill(p.src)}</td>
   ${(()=>{const cid=g('cat'),gid=catGroup(CAT(cid)),inG=cats.filter(c=>catGroup(c)===gid),extra=cid&&!inG.some(c=>c.id===cid)?`<option value="${esc(cid)}" selected>${esc(nm(CAT(cid))||'—')}</option>`:'';
    return `<td><select class="pmg-in pmg-grp ${chg('cat')}" ${ro} aria-label="หมวด" onchange="pmgGrp('${p.id}',this.value)">${gid?'':'<option value="" selected>— ยังไม่จัดหมวด —</option>'}${WH_GROUPS.map(x=>`<option value="${x.id}" ${x.id===gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
@@ -5020,20 +5058,20 @@ function viewCostEditor(){
   <td class="num"><input class="pmg-in pmg-n ${chg('min')}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g('min')||0)}" ${ro} aria-label="Min" oninput="pmgSet('${p.id}','min',this.value)"></td>
   <td class="num"><input class="pmg-in pmg-n ${chg('max')}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g('max')||0)}" ${ro} aria-label="Max" oninput="pmgSet('${p.id}','max',this.value)"></td>
   <td class="num nw">${fq(tot[p.id]||0)} <span class="dt-muted">${esc(p.unit)}</span></td>
-  ${showCost?(()=>{const x=avgOf(p,p.src)>0||!SRCS.some(k=>avgOf(p,k)>0)?p.src:SRCS.find(k=>avgOf(p,k)>0),v=avgOf(p,x);return `<td class="num nw" title="ต้นทุนเฉลี่ย (แหล่ง${esc(SRC[x].name)})">${cur==='CNY'?fy(v/rateNow()):costMoney(v)}<small class="pmg-cny">${cur==='CNY'?costMoney(v):fy(v/rateNow())}</small></td>`})():''}
-  <td class="nw">${canEd?`<button class="btn sm sec" onclick="openProductModal('${p.id}')" title="แก้ไขรายละเอียดทั้งหมด" aria-label="แก้ไขรายละเอียดทั้งหมด">${ic('edit',14)}</button>`:''}${canEditCost()?` <button class="btn sm sec" onclick="openCostEditor('${p.id}')" title="ปรับต้นทุน" aria-label="ปรับต้นทุน">฿</button>`:''}</td></tr>`};
+  ${pcCan.view()?pmgCostCells(p,e):''}
+  <td class="nw">${canEd?`<button class="btn sm sec" onclick="openProductModal('${p.id}')" title="แก้ไขรายละเอียดทั้งหมด" aria-label="แก้ไขรายละเอียดทั้งหมด">${ic('edit',14)}</button>`:''}${pcCan.view()?` <button class="btn sm sec" onclick="pcDetail('${p.id}')" title="ต้นทุนและประวัติต้นทุน" aria-label="ต้นทุนและประวัติต้นทุน">฿</button>`:''}</td></tr>`};
  const n=Object.keys(f.edits).length;
  const gN=f.gid==='*'||!f.gid?'สินค้าทั้งหมด':(WHG(f.gid)||{name:'ยังไม่จัดหมวดหลัก'}).name,cN=f.cat&&f.cat!=='*'?nm(CAT(f.cat)):'';
  const crumbs=[['จัดการสินค้า',"pmgGo({gid:'',cat:'',q:''})"]];if(f.q)crumbs.push(['ค้นหา: '+f.q,'']);else{crumbs.push([gN,f.gid&&f.gid!=='*'?"pmgGo({cat:''})":''] );if(cN)crumbs.push([cN,''])}
  const crumb=`<nav class="wn-crumb" aria-label="ตำแหน่งหน้า">${crumbs.map((x,i)=>i<crumbs.length-1&&x[1]?`<a href="javascript:void 0" onclick="${x[1]}">${esc(x[0])}</a><span aria-hidden="true">›</span>`:`<b ${i===crumbs.length-1?'aria-current="page"':''}>${esc(x[0])}</b>${i<crumbs.length-1?'<span aria-hidden="true">›</span>':''}`).join('')}</nav>`;
- const body=`<div class="panel"><div class="pmg-top"><div><div class="sub">แก้ไขชื่อสินค้า SKU หมวด และ Min / Max ในตารางได้ทันที แล้วกด "บันทึกการแก้ไข" · ประวัติการแก้ไขถูกบันทึกทุกครั้ง</div></div>
- <div class="btns">${canEd?`<button class="btn sm" onclick="openProductNewModal()">${ic('plus',15)} เพิ่มสินค้า</button>`:''}${dataIOAllowed('products')?`<button class="btn sec sm" onclick="openProductIO()">${ic('dl',15)} นำเข้า / ส่งออก</button>`:''}${canEditCost()?`<button class="btn sec sm" onclick="showCostHistory()">${ic('docs',15)} ประวัติต้นทุน</button>`:''}</div></div>
+ const body=`<div class="panel"><div class="pmg-top"><div><div class="sub">แก้ไขชื่อสินค้า SKU หมวด Min / Max${pcCan.view()?' ต้นทุนจริง และต้นทุน TOP':''} ในตารางได้ทันที แล้วกด "บันทึกการแก้ไข" · ต้นทุนเปลี่ยนเมื่อไร ระบบบันทึกประวัติให้อัตโนมัติ (ไม่เกี่ยวกับจำนวนสต็อก)</div></div>
+ <div class="btns">${canEd?`<button class="btn sm" onclick="openProductNewModal()">${ic('plus',15)} เพิ่มสินค้า</button>`:''}${dataIOAllowed('products')?`<button class="btn sec sm" onclick="openProductIO()">${ic('dl',15)} นำเข้า / ส่งออก</button>`:''}${pcCan.view()?`<button class="btn sec sm" onclick="pcIO()">${ic('dl',15)} นำเข้า / ส่งออก ต้นทุน</button><button class="btn sec sm" onclick="go('costHistory')">${ic('docs',15)} ประวัติต้นทุน</button>`:''}</div></div>
  <div class="rq-filters"><div class="pv-search">${ic('search',17)}<input id="pmg_q" type="search" placeholder="ค้นหาชื่อสินค้า / SKU / หมวด" value="${esc(f.q)}" oninput="clearTimeout(S._pmgT);S._pmgT=setTimeout(()=>{S.pmg.q=this.value;S.pmg.page=1;viewCostEditor();const i=$('#pmg_q');if(!i)return;i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div>
  <select onchange="S.pmg.gid=this.value||'*';S.pmg.cat='*';S.pmg.page=1;viewCostEditor()"><option value="">ทุกหมวด</option>${WH_GROUPS.map(x=>`<option value="${x.id}" ${f.gid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
- <select onchange="S.pmg.src=this.value;S.pmg.page=1;viewCostEditor()">${srcOpt(f.src,'จีนและไทย')}</select><span class="dt-muted">${fq(ps.length)} รายการ</span></div>
- <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>แหล่ง</th><th>หมวด</th><th>ประเภท</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${showCost?`<th class="num">ต้นทุน/หน่วย<div class="cur-tg" role="group" aria-label="สกุลเงิน"><button class="${cur==='THB'?'on':''}" onclick="S.pmg.cur='THB';viewCostEditor()">฿ บาท</button><button class="${cur==='CNY'?'on':''}" onclick="S.pmg.cur='CNY';viewCostEditor()">¥ หยวน</button></div><div class="dt-sub" style="font-weight:500">1 ¥ = ${fq(rateNow())} ฿</div></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="10" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
+ <select onchange="S.pmg.src=this.value;S.pmg.page=1;viewCostEditor()">${srcOpt(f.src,'จีนและไทย')}</select>${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
+ <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>แหล่ง</th><th>หมวด</th><th>ประเภท</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
  ${pages>1?`<div class="tf-pager"><button class="btn sec sm" ${f.page<=1?'disabled':''} onclick="S.pmg.page--;viewCostEditor()">‹ ก่อนหน้า</button><span>หน้า ${f.page} / ${pages}</span><button class="btn sec sm" ${f.page>=pages?'disabled':''} onclick="S.pmg.page++;viewCostEditor()">ถัดไป ›</button></div>`:''}
- ${canEd?`<div class="cost-savebar"><div><small>รายการที่แก้ไข</small><b id="pmg_n">${n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข'}</b></div><div class="btns"><button class="btn sec" id="pmg_undo" onclick="S.pmg.edits={};viewCostEditor()" ${n?'':'disabled'}>ยกเลิกการแก้ไข</button><button id="pmg_save" class="btn" onclick="savePmg()" ${n?'':'disabled'}>${ic('check',16)} บันทึกการแก้ไข</button></div></div>`:''}</div>`;
+ ${canEd||pcCan.cost()?`<div class="cost-savebar"><div><small>รายการที่แก้ไข</small><b id="pmg_n">${n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข'}</b></div><div class="btns"><button class="btn sec" id="pmg_undo" onclick="S.pmg.edits={};viewCostEditor()" ${n?'':'disabled'}>ยกเลิกการแก้ไข</button><button id="pmg_save" class="btn" onclick="savePmg()" ${n?'':'disabled'}>${ic('check',16)} บันทึกการแก้ไข</button></div></div>`:''}</div>`;
  $('#app').innerHTML=layout('costEditor','จัดการสินค้า',body);
  pmgFitNames();
 }
@@ -5050,11 +5088,11 @@ function pmgGrp(id,gid){const tr=document.querySelector(`.pmg-table tr[data-id="
  if(!cs.length){toast('หมวดนี้ยังไม่มีประเภท — เพิ่มประเภทจากปุ่ม "เพิ่มสินค้า" ก่อน','err');const p=P(id),e=(pmgState().edits[id]||{});tr.querySelector('.pmg-grp').value=catGroup(CAT('cat' in e?e.cat:p.cat))||'';return}
  sel.innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=cs[0].id;pmgSet(id,'cat',cs[0].id);sel.focus()}
 function pmgSet(id,k,v){const f=pmgState(),p=P(id);if(!p)return;const e=f.edits[id]||(f.edits[id]={});
- const same=(k==='min'||k==='max')?(+v||0)===(+p[k]||0):String(v).trim()===String(p[k]??'');
+ const same=(k==='actual'||k==='top')?pcR2(String(v).replace(/,/g,''))===pcBase(p,k):(k==='min'||k==='max')?(+v||0)===(+p[k]||0):String(v).trim()===String(p[k]??'');
  if(same)delete e[k];else e[k]=v;if(!Object.keys(e).length)delete f.edits[id];
- const tr=document.querySelector(`.pmg-table tr[data-id="${id}"]`);if(tr){tr.classList.toggle('pmg-row-chg',!!f.edits[id]);const el=tr.querySelector(`[aria-label="${{name:'ชื่อสินค้า',sku:'SKU',cat:'หมวด',min:'Min',max:'Max'}[k]}"]`);if(el)el.classList.toggle('pmg-chg',!same);if(k==='cat')tr.querySelectorAll('.pmg-grp,.pmg-cat').forEach(x=>x.classList.toggle('pmg-chg',!same))}
+ const tr=document.querySelector(`.pmg-table tr[data-id="${id}"]`);if(tr){tr.classList.toggle('pmg-row-chg',!!f.edits[id]);const el=tr.querySelector(`[aria-label="${{name:'ชื่อสินค้า',sku:'SKU',cat:'หมวด',min:'Min',max:'Max',actual:'ต้นทุนจริง',top:'ต้นทุน TOP'}[k]}"]`);if(el)el.classList.toggle('pmg-chg',!same);if(k==='cat')tr.querySelectorAll('.pmg-grp,.pmg-cat').forEach(x=>x.classList.toggle('pmg-chg',!same))}
  const n=Object.keys(f.edits).length;const nb=$('#pmg_n');if(nb)nb.textContent=n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข';['#pmg_save','#pmg_undo'].forEach(x=>{const b=$(x);if(b)b.disabled=!n})}
-async function savePmg(){if(!can('productEdit'))return toast('ไม่มีสิทธิ์แก้ไขสินค้า','err');const f=pmgState(),ids=Object.keys(f.edits);if(!ids.length)return;
+async function savePmgMaster(){if(!can('productEdit'))return toast('ไม่มีสิทธิ์แก้ไขสินค้า','err');const f=pmgState(),ids=Object.keys(f.edits);if(!ids.length)return;
  try{document.activeElement&&document.activeElement.blur()}catch(e){}
  const next={};
  for(const id of ids){const p=P(id);if(!p)continue;const e=f.edits[id],o={...p,...e};
@@ -7155,7 +7193,7 @@ function tpDetail(id){
 /* ===================== สินค้าและต้นทุน (product master + actual / Top cost) — no link to stock quantities ===================== */
 const PC={costs:{},loaded:false,edits:{},show:200};
 const pcCan={view:()=>can('pcView')||can('pcEdit'),cost:()=>can('pcEdit'),prod:()=>can('productEdit')};
-const PC_MASTER=['name','sku','src','cat','unit','active'],PC_COST=['actual','top','note'];
+const PC_MASTER=['name','sku','brand','src','cat','unit','active'],PC_COST=['actual','top','note'];
 const pcCatName=id=>{const c=(S.db.categories||[]).find(x=>x.id===id);return c?c.name:(id||'')};
 const pcM=v=>(+v||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pcR2=v=>Math.round((+v||0)*100)/100;
@@ -7164,7 +7202,7 @@ function pcBase(p,f){if(PC_MASTER.includes(f))return f==='active'?p.active!==fal
 function pcVal(p,f){const e=PC.edits[p.id];return e&&f in e?e[f]:pcBase(p,f)}
 function pcSet(pid,f,v){const p=(S.db.products||[]).find(x=>x.id===pid);if(!p)return;
  if(f==='actual'||f==='top'){v=String(v).trim();v=v===''?0:pcR2(String(v).replace(/,/g,''))}
- if(f==='active')v=!!v;if(f==='sku')v=String(v).trim().toUpperCase();if(f==='name'||f==='unit'||f==='note')v=String(v);
+ if(f==='active')v=!!v;if(f==='sku')v=String(v).trim().toUpperCase();if(f==='name'||f==='unit'||f==='note'||f==='brand')v=String(v).trim();
  const e=PC.edits[pid]=PC.edits[pid]||{};
  if(String(v)===String(pcBase(p,f)))delete e[f];else e[f]=v;
  if(!Object.keys(e).length)delete PC.edits[pid];
@@ -7174,7 +7212,7 @@ function pcSet(pid,f,v){const p=(S.db.products||[]).find(x=>x.id===pid);if(!p)re
 function pcList(){const q=String(PC.q||'').trim().toLowerCase(),cat=PC.cat||'',src=PC.src||'',st=PC.st||'active';
  return (S.db.products||[]).filter(p=>{const act=pcVal(p,'active');
   if(st==='active'&&!act)return false;if(st==='off'&&act)return false;if(cat&&p.cat!==cat)return false;if(src&&p.src!==src)return false;
-  if(q&&!(String(p.name||'')+' '+String(p.sku||'')+' '+pcCatName(p.cat)).toLowerCase().includes(q))return false;return true})
+  if(q&&!(String(p.name||'')+' '+String(p.sku||'')+' '+String(p.brand||'')+' '+pcCatName(p.cat)).toLowerCase().includes(q))return false;return true})
   .sort((a,b)=>String(a.sku||'').localeCompare(String(b.sku||''),'th',{numeric:true}))}
 function viewProdCost(){
  if(!pcCan.view()){$('#app').innerHTML=layout('prodCost','สินค้าและต้นทุน','<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูสินค้าและต้นทุน</p></div>');return}
@@ -7282,12 +7320,12 @@ async function pcAddSave(){
   if(!(S.db.products||[]).some(x=>x.id===p.id&&x._rev!=null))throw new Error('เพิ่มสินค้าไม่สำเร็จ กรุณาลองใหม่');
   const note=g('note');
   if(pcCan.cost()&&(a||t||note))await rpc('ly_pc_save',{p_token:token(),p_rows:[{pid:p.id,actual:a,top:t,note}],p_note:'ต้นทุนตั้งต้นเมื่อเพิ่มสินค้า'});
-  await pcLoad(true);closeModal();toast('เพิ่มสินค้า '+sku+' แล้ว','ok');PC.q=sku;viewProdCost();
+  await pcLoad(true);closeModal();toast('เพิ่มสินค้า '+sku+' แล้ว','ok');PC.q=sku;pcRefresh();
  }catch(e){toast(e.message,'err');btn.disabled=false}
 }
 /* ---------- import / export (Excel or CSV) ---------- */
-const PC_COLS=['Product ID','SKU','ชื่อสินค้า','หมวดหมู่','แหล่งสินค้า','หน่วย','ต้นทุนจริง','ต้นทุนขาย Top','หมายเหตุ','สถานะ'];
-function pcExportRows(){return pcList().map(p=>({'Product ID':p.id,'SKU':pcVal(p,'sku'),'ชื่อสินค้า':pcVal(p,'name'),'หมวดหมู่':pcCatName(pcVal(p,'cat')),'แหล่งสินค้า':pcVal(p,'src'),'หน่วย':pcVal(p,'unit'),'ต้นทุนจริง':pcVal(p,'actual'),'ต้นทุนขาย Top':pcVal(p,'top'),'หมายเหตุ':pcVal(p,'note'),'สถานะ':pcVal(p,'active')?'ใช้งาน':'ปิดใช้งาน'}))}
+const PC_COLS=['Product ID','SKU','ชื่อสินค้า','แบรนด์','หมวดหมู่','แหล่งสินค้า','หน่วย','ต้นทุนจริง','ต้นทุน TOP','หมายเหตุ','สถานะ'];
+function pcExportRows(){return pcList().map(p=>({'Product ID':p.id,'SKU':pcVal(p,'sku'),'ชื่อสินค้า':pcVal(p,'name'),'แบรนด์':pcVal(p,'brand'),'หมวดหมู่':pcCatName(pcVal(p,'cat')),'แหล่งสินค้า':pcVal(p,'src'),'หน่วย':pcVal(p,'unit'),'ต้นทุนจริง':pcVal(p,'actual'),'ต้นทุน TOP':pcVal(p,'top'),'หมายเหตุ':pcVal(p,'note'),'สถานะ':pcVal(p,'active')?'ใช้งาน':'ปิดใช้งาน'}))}
 function pcDownload(kind){
  const rows=pcExportRows();if(!rows.length&&kind!=='tpl')return toast('ไม่มีข้อมูลให้ส่งออก','err');
  const data=kind==='tpl'?[]:rows,name='สินค้าและต้นทุน_'+ld();
@@ -7298,7 +7336,7 @@ function pcDownload(kind){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
 function pcIO(){
- modal('นำเข้า / ส่งออก สินค้าและต้นทุน',`<div class="pc-io">
+ modal('นำเข้า / ส่งออก ต้นทุนสินค้า',`<div class="pc-io">
   <div class="pc-io-c"><h3>ส่งออก</h3><p class="sub">ส่งออกรายการตามตัวกรองที่เลือกอยู่ (${pcList().length.toLocaleString('th-TH')} รายการ)</p><div class="btns"><button class="btn sec" onclick="pcDownload('xlsx')">${ic('dl',15)} Excel (.xlsx)</button><button class="btn sec" onclick="pcDownload('csv')">${ic('dl',15)} CSV</button></div></div>
   ${pcCan.prod()||pcCan.cost()?`<div class="pc-io-c"><h3>นำเข้า</h3><p class="sub">ใช้คอลัมน์เดียวกับไฟล์ที่ส่งออก ระบบจับคู่สินค้าเดิมด้วย Product ID หรือ SKU · SKU ใหม่จะถูกเพิ่มเป็นสินค้าใหม่ · ช่องต้นทุนที่ว่างจะไม่เปลี่ยนค่าเดิม</p>
    <div class="btns"><label class="btn">${ic('plus',15)} เลือกไฟล์ (.xlsx / .csv)<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="pcImportFile(this.files[0])"></label><button class="btn sec" onclick="pcDownload('tpl')">ดาวน์โหลดแม่แบบ</button></div></div>`:''}</div>
@@ -7325,10 +7363,10 @@ async function pcImportFile(f){
   if(p&&prods.some(x=>x!==p&&String(x.sku).toUpperCase()===sku))return plan.err.push('แถว '+line+': SKU '+sku+' ซ้ำกับสินค้าอื่นในระบบ');
   const cn=String(r['หมวดหมู่']||'').trim(),cat=cn?cats.find(c=>c.name===cn||c.id===cn):null;if(cn&&!cat)return plan.err.push('แถว '+line+': ไม่พบหมวด "'+cn+'"');
   const srcRaw=String(r['แหล่งสินค้า']||'').trim().toUpperCase(),src=/^(TH|ไทย)/i.test(srcRaw)?'TH':/^(CN|จีน)/i.test(srcRaw)?'CN':srcRaw?null:'';if(src===null)return plan.err.push('แถว '+line+': แหล่งสินค้าต้องเป็น TH หรือ CN');
-  const a=num(r['ต้นทุนจริง']),t=num(r['ต้นทุนขาย Top']);if(Number.isNaN(a)||Number.isNaN(t)||(a!=null&&a<0)||(t!=null&&t<0))return plan.err.push('แถว '+line+': ต้นทุนต้องเป็นตัวเลข 0 ขึ้นไป');
-  const st=String(r['สถานะ']||'').trim(),active=st?!/ปิด|inactive|off|0|false/i.test(st):null,unit=String(r['หน่วย']||'').trim(),note='หมายเหตุ' in r?String(r['หมายเหตุ']||'').trim():null;
-  if(!p){if(!name||!cat)return plan.err.push('แถว '+line+': สินค้าใหม่ '+sku+' ต้องมีชื่อสินค้าและหมวดหมู่');plan.add.push({sku,name,cat:cat.id,src:src||'TH',unit:unit||'ชิ้น',active:active!==false,a,t,note})}
-  else plan.upd.push({p,sku,name,cat:cat?cat.id:null,src,unit,active,a,t,note});
+  const a=num(r['ต้นทุนจริง']),t=num(r['ต้นทุน TOP']!=null?r['ต้นทุน TOP']:r['ต้นทุนขาย Top']);if(Number.isNaN(a)||Number.isNaN(t)||(a!=null&&a<0)||(t!=null&&t<0))return plan.err.push('แถว '+line+': ต้นทุนต้องเป็นตัวเลข 0 ขึ้นไป');
+  const st=String(r['สถานะ']||'').trim(),active=st?!/ปิด|inactive|off|0|false/i.test(st):null,unit=String(r['หน่วย']||'').trim(),note='หมายเหตุ' in r?String(r['หมายเหตุ']||'').trim():null,brand='แบรนด์' in r?String(r['แบรนด์']||'').trim():null;
+  if(!p){if(!name||!cat)return plan.err.push('แถว '+line+': สินค้าใหม่ '+sku+' ต้องมีชื่อสินค้าและหมวดหมู่');plan.add.push({sku,name,brand:brand||'',cat:cat.id,src:src||'TH',unit:unit||'ชิ้น',active:active!==false,a,t,note})}
+  else plan.upd.push({p,sku,name,brand,cat:cat?cat.id:null,src,unit,active,a,t,note});
  });
  const nCost=plan.upd.filter(u=>(u.a!=null&&u.a!==pcR2((PC.costs[u.p.id]||{}).actual||0))||(u.t!=null&&u.t!==pcR2((PC.costs[u.p.id]||{}).top||0))).length+plan.add.filter(a=>a.a||a.t).length;
  PC.plan=plan;
@@ -7340,23 +7378,23 @@ async function pcImportFile(f){
 async function pcImportApply(){
  const plan=PC.plan;if(!plan)return;const btn=$('#pcImpOk');btn.disabled=true;btn.textContent='กำลังนำเข้า…';const note=($('#pcImpNote')||{}).value||'';
  try{
-  const masterNeeded=plan.add.length||plan.upd.some(u=>(u.name&&u.name!==u.p.name)||u.sku!==String(u.p.sku).toUpperCase()||(u.cat&&u.cat!==u.p.cat)||(u.src&&u.src!==u.p.src)||(u.unit&&u.unit!==u.p.unit)||(u.active!=null&&u.active!==(u.p.active!==false)));
+  const masterNeeded=plan.add.length||plan.upd.some(u=>(u.name&&u.name!==u.p.name)||u.sku!==String(u.p.sku).toUpperCase()||(u.cat&&u.cat!==u.p.cat)||(u.brand!=null&&u.brand!==String(u.p.brand||''))||(u.src&&u.src!==u.p.src)||(u.unit&&u.unit!==u.p.unit)||(u.active!=null&&u.active!==(u.p.active!==false)));
   if(masterNeeded&&!pcCan.prod())throw new Error('บัญชีนี้ไม่มีสิทธิ์เพิ่ม / แก้ไขข้อมูลสินค้า');
   const costRows=[];
   plan.upd.forEach(u=>{const p=u.p,old=JSON.stringify(p);let ch=false;const set=(f,v)=>{if(v!=null&&v!==''&&p[f]!==v){p[f]=v;ch=true}};
-   set('name',u.name);set('sku',u.sku);set('cat',u.cat);set('src',u.src);set('unit',u.unit);if(u.active!=null&&u.active!==(p.active!==false)){p.active=u.active;ch=true}
+   set('name',u.name);set('sku',u.sku);if(u.brand!=null&&u.brand!==String(p.brand||'')){p.brand=u.brand;ch=true}set('cat',u.cat);set('src',u.src);set('unit',u.unit);if(u.active!=null&&u.active!==(p.active!==false)){p.active=u.active;ch=true}
    if(ch)audit('products',p.id,old,p);const r={pid:p.id};if(u.a!=null)r.actual=u.a;if(u.t!=null)r.top=u.t;if(u.note!=null)r.note=u.note;if(Object.keys(r).length>1)costRows.push(r)});
-  const added=plan.add.map(a=>{const p={id:uid(),avg:{},lastPrice:0,sku:a.sku,name:a.name,cat:a.cat,unit:a.unit,src:a.src,desc:'',altUnit:'',altPer:0,min:0,rop:0,max:0,price:0,sup:'',sup2:'',loc:'',barcode:'',trackLot:false,active:a.active};S.db.products.push(p);audit('products',p.id,null,p);
+  const added=plan.add.map(a=>{const p={id:uid(),avg:{},lastPrice:0,sku:a.sku,name:a.name,brand:a.brand,cat:a.cat,unit:a.unit,src:a.src,desc:'',altUnit:'',altPer:0,min:0,rop:0,max:0,price:0,sup:'',sup2:'',loc:'',barcode:'',trackLot:false,active:a.active};S.db.products.push(p);audit('products',p.id,null,p);
    const r={pid:p.id};if(a.a!=null)r.actual=a.a;if(a.t!=null)r.top=a.t;if(a.note)r.note=a.note;if(Object.keys(r).length>1)costRows.push(r);return p});
   if(masterNeeded){await save();if(added.some(p=>!(S.db.products||[]).some(x=>x.id===p.id&&x._rev!=null)))throw new Error('บันทึกข้อมูลสินค้าไม่สำเร็จ กรุณาลองใหม่')}
   let res=null;if(costRows.length){if(!pcCan.cost())throw new Error('บัญชีนี้ไม่มีสิทธิ์แก้ไขต้นทุน — ข้อมูลสินค้าบันทึกแล้ว แต่ต้นทุนไม่ถูกนำเข้า');res=await rpc('ly_pc_save',{p_token:token(),p_rows:costRows,p_note:note})}
-  await pcLoad(true);PC.plan=null;closeModal();toast('นำเข้าแล้ว: อัปเดต '+plan.upd.length+' · เพิ่มใหม่ '+plan.add.length+(res&&res.history?' · ประวัติต้นทุน '+res.history:''),'ok');viewProdCost();
+  await pcLoad(true);PC.plan=null;closeModal();toast('นำเข้าแล้ว: อัปเดต '+plan.upd.length+' · เพิ่มใหม่ '+plan.add.length+(res&&res.history?' · ประวัติต้นทุน '+res.history:''),'ok');pcRefresh();
  }catch(e){toast(e.message,'err');btn.disabled=false;btn.textContent='นำเข้าอีกครั้ง'}
 }
 
 /* ===================== ประวัติต้นทุน (append-only audit log) ===================== */
 const CH={rows:null,f:null};
-const CH_TYPE={actual:'ต้นทุนจริง',top:'ต้นทุนขาย Top'};
+const CH_TYPE={actual:'ต้นทุนจริง',top:'ต้นทุน TOP'};
 function chDefault(){const t=new Date(),f=new Date();f.setDate(f.getDate()-30);return {q:'',type:'',user:'',from:ld(f),to:ld(t)}}
 function viewCostHistory(){
  if(!pcCan.view()){$('#app').innerHTML=layout('costHistory','ประวัติต้นทุน','<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูประวัติต้นทุน</p></div>');return}
@@ -7364,7 +7402,7 @@ function viewCostHistory(){
  const users=(S.db.users||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'th'));
  $('#app').innerHTML=layout('costHistory','ประวัติต้นทุน',`<div class="panel pc-hflt">
   <div class="tp-flt-q">${ic('search',18)}<input id="chQ" type="search" placeholder="ค้นหา SKU / ชื่อสินค้า / เลขที่รายการ / หมายเหตุ" value="${esc(f.q)}" oninput="CH.f.q=this.value;clearTimeout(CH.t);CH.t=setTimeout(chLoad,350)"></div>
-  <select onchange="CH.f.type=this.value;chLoad()" aria-label="ประเภทต้นทุน"><option value="">ทุกประเภทต้นทุน</option><option value="actual" ${f.type==='actual'?'selected':''}>ต้นทุนจริง</option><option value="top" ${f.type==='top'?'selected':''}>ต้นทุนขาย Top</option></select>
+  <select onchange="CH.f.type=this.value;chLoad()" aria-label="ประเภทต้นทุน"><option value="">ทุกประเภทต้นทุน</option><option value="actual" ${f.type==='actual'?'selected':''}>ต้นทุนจริง</option><option value="top" ${f.type==='top'?'selected':''}>ต้นทุน TOP</option></select>${pcBrandSel(f.brand,"CH.f.brand=this.value;chPaint()")}
   <select onchange="CH.f.user=this.value;chLoad()" aria-label="ผู้แก้ไข"><option value="">ผู้แก้ไขทุกคน</option>${users.map(u=>`<option value="${esc(u.id)}" ${f.user===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>
   <input type="date" value="${f.from}" onchange="CH.f.from=this.value;chLoad()" aria-label="ตั้งแต่วันที่"><input type="date" value="${f.to}" onchange="CH.f.to=this.value;chLoad()" aria-label="ถึงวันที่"></div>
   <div class="panel pc-hpanel"><div class="pc-hhead"><span id="chSum" class="sub"></span><div class="btns"><button class="btn sec sm" onclick="CH.f=chDefault();viewCostHistory()">ล้างตัวกรอง</button><button class="btn sec sm" onclick="chExport()">${ic('dl',15)} Export Excel</button></div></div>
@@ -7374,16 +7412,20 @@ function viewCostHistory(){
 }
 async function chLoad(){
  try{CH.rows=await rpc('ly_pc_history',{p_token:token(),p_filter:CH.f})||[]}catch(e){toast(e.message,'err');CH.rows=[]}
+ chPaint()}
+/* brand filter runs on the loaded rows (brand lives on the product, history keeps product_id) */
+function chView(){const b=(CH.f||{}).brand||'';if(!b)return CH.rows||[];const ids=new Set((S.db.products||[]).filter(p=>String(p.brand||'').trim()===b).map(p=>p.id));return (CH.rows||[]).filter(r=>ids.has(r.product_id))}
+function chPaint(){
  const body=document.getElementById('chBody');if(!body)return;const dt=s=>s?dTH(s.slice(0,10))+' '+s.slice(11,16):'-';
- body.innerHTML=CH.rows.map((r,i)=>{const d=+r.diff||0;return `<tr class="tp-click" tabindex="0" onclick="chDetail(${i})" onkeydown="if(event.key==='Enter')chDetail(${i})">
+ const V=chView();body.innerHTML=V.map(r=>{const i=CH.rows.indexOf(r),d=+r.diff||0;return `<tr class="tp-click" tabindex="0" onclick="chDetail(${i})" onkeydown="if(event.key==='Enter')chDetail(${i})">
   <td class="nw">${dt(r.changed_at)}</td><td class="nw"><b>${esc(r.ref_no)}</b></td><td class="nw">${esc(r.sku||'-')}</td><td>${esc(r.product_name||'-')}</td>
   <td><span class="ch-type ${r.cost_type}">${CH_TYPE[r.cost_type]||r.cost_type}</span></td>
   <td class="r nw sub">${r.old_value==null?'—':pcM(r.old_value)}</td><td class="r nw"><b>${pcM(r.new_value)}</b></td>
   <td class="r nw ${d>0?'ch-up':d<0?'ch-dn':''}">${d>0?'▲ +':d<0?'▼ ':''}${pcM(d)}</td><td class="nw">${esc(r.changed_by_name||'-')}</td><td class="sub">${esc(r.note||'')}</td></tr>`}).join('')
   ||'<tr><td colspan="10"><div class="tp-empty-card">ไม่พบประวัติการแก้ไขต้นทุนตามตัวกรองนี้</div></td></tr>';
- const s=document.getElementById('chSum');if(s)s.innerHTML=`พบ <b>${CH.rows.length.toLocaleString('th-TH')}</b> รายการ · เรียงล่าสุดก่อน`;
+ const s=document.getElementById('chSum');if(s)s.innerHTML=`พบ <b>${V.length.toLocaleString('th-TH')}</b> รายการ · เรียงล่าสุดก่อน`;
 }
-function chExport(){const rows=(CH.rows||[]).map(r=>({'วันและเวลา':String(r.changed_at||'').replace('T',' '),'เลขที่รายการ':r.ref_no,'SKU':r.sku,'ชื่อสินค้า':r.product_name,'ประเภทต้นทุน':CH_TYPE[r.cost_type]||r.cost_type,'ราคาเดิม':r.old_value==null?'':+r.old_value,'ราคาใหม่':+r.new_value,'ส่วนต่าง':+r.diff,'ผู้แก้ไข':r.changed_by_name,'หมายเหตุ':r.note||''}));exportRows(rows,'ประวัติต้นทุน_'+ld())}
+function chExport(){const rows=chView().map(r=>({'วันและเวลา':String(r.changed_at||'').replace('T',' '),'เลขที่รายการ':r.ref_no,'SKU':r.sku,'ชื่อสินค้า':r.product_name,'ประเภทต้นทุน':CH_TYPE[r.cost_type]||r.cost_type,'ราคาเดิม':r.old_value==null?'':+r.old_value,'ราคาใหม่':+r.new_value,'ส่วนต่าง':+r.diff,'ผู้แก้ไข':r.changed_by_name,'หมายเหตุ':r.note||''}));exportRows(rows,'ประวัติต้นทุน_'+ld())}
 async function chDetail(i){
  const r=(CH.rows||[])[i];if(!r)return;const d=+r.diff||0,dt=s=>s?dTH(s.slice(0,10))+' '+s.slice(11,19):'-';
  let hist=[];try{hist=await rpc('ly_pc_history',{p_token:token(),p_filter:{pid:r.product_id,limit:200}})||[]}catch(e){}
@@ -7398,6 +7440,46 @@ async function chDetail(i){
   <div class="tp-factions"><button class="btn sec" onclick="closeModal()">ปิด</button></div>`,{wide:true,center:true,cls:'tpd-modal'});
 }
 
+/* ---------- shared helpers for จัดการสินค้า ---------- */
+function pcRefresh(){const r=(location.hash.slice(1)||'').split('/')[0];if(r==='prodCost')viewProdCost();else if(r==='costEditor')viewCostEditor();else if(r==='costHistory')viewCostHistory();else render()}
+function pcBrands(){return [...new Set((S.db.products||[]).map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'))}
+function pcBrandSel(val,onch){const bs=pcBrands();if(val&&!bs.includes(val))bs.unshift(val);if(!bs.length)return '';
+ return `<select onchange="${onch}" aria-label="แบรนด์"><option value="">ทุกแบรนด์</option>${bs.map(b=>`<option value="${esc(b)}" ${b===val?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
+function pcBrandDL(){return `<datalist id="pcBrandDL">${pcBrands().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`}
+/* ต้นทุนจริง / ต้นทุน TOP cells on จัดการสินค้า — stored in product_costs, never in the stock average cost */
+function pmgCostCells(p,e){const ed=pcCan.cost(),u=esc(p.unit||'หน่วย');
+ const cell=(k,lab)=>{const v=k in e?e[k]:pcBase(p,k);return `<td class="num pmg-cost"><div class="pmg-cin pmg-cin-${k[0]}"><span>฿</span><input class="pmg-in pmg-n ${k in e?'pmg-chg':''}" type="number" min="0" step="0.01" inputmode="decimal" value="${(+v||0).toFixed(2)}" ${ed?'':'disabled'} aria-label="${lab}" oninput="pmgSet('${p.id}','${k}',this.value)" onchange="if(+this.value<0||this.value==='')this.value=0;this.value=(+this.value).toFixed(2);pmgSet('${p.id}','${k}',this.value)"></div><small class="pmg-unit">ต่อ ${u}</small></td>`};
+ return cell('actual','ต้นทุนจริง')+cell('top','ต้นทุน TOP')}
+/* save bar on จัดการสินค้า: product fields go through the stock-app save (unchanged); costs go to ly_pc_save (history) */
+async function savePmg(){const f=pmgState(),ids=Object.keys(f.edits);if(!ids.length)return;
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}
+ const cost={};
+ for(const id of ids){const e=f.edits[id],p=P(id);for(const k of ['actual','top'])if(k in e){const raw=String(e[k]).replace(/,/g,'').trim(),n=raw===''?0:Number(raw);
+   if(!isFinite(n)||n<0||n>1e10)return toast(`${CH_TYPE[k]}ของ ${p?p.sku:id} ต้องเป็นตัวเลข 0 ขึ้นไป`,'err');(cost[id]=cost[id]||{})[k]=pcR2(n)}}
+ const nCost=Object.keys(cost).length;if(nCost&&!pcCan.cost())return toast('บัญชีนี้ไม่มีสิทธิ์แก้ไขต้นทุน','err');
+ const restore=()=>{for(const id in cost){f.edits[id]=Object.assign(f.edits[id]||{},cost[id])}};
+ for(const id in cost){const e=f.edits[id];delete e.actual;delete e.top;if(!Object.keys(e).length)delete f.edits[id]}
+ if(Object.keys(f.edits).length){await savePmgMaster();if(Object.keys(f.edits).length){restore();return}}
+ if(!nCost)return;
+ const btn=$('#pmg_save');if(btn){btn.disabled=true;btn.textContent='กำลังบันทึก…'}
+ try{const res=await rpc('ly_pc_save',{p_token:token(),p_rows:Object.keys(cost).map(id=>({pid:id,...cost[id]})),p_note:'แก้ไขจากหน้าจัดการสินค้า'});
+  await pcLoad(true);toast(`บันทึกต้นทุน ${nCost} สินค้าแล้ว`+(res&&res.history?` · เพิ่มประวัติ ${res.history} รายการ`:''),'ok');viewCostEditor()}
+ catch(e){restore();toast(e.message||'บันทึกต้นทุนไม่สำเร็จ','err');viewCostEditor()}}
+window.addEventListener('beforeunload',e=>{if(S.pmg&&S.pmg.edits&&Object.keys(S.pmg.edits).length){e.preventDefault();e.returnValue=''}});
+/* product detail: current costs + timeline of both cost types */
+async function pcDetail(pid){const p=(S.db.products||[]).find(x=>x.id===pid);if(!p)return;
+ if(!PC.loaded)try{await pcLoad()}catch(e){}
+ let hist=[];try{hist=await rpc('ly_pc_history',{p_token:token(),p_filter:{pid,limit:500,from:'',to:''}})||[]}catch(e){toast(e.message,'err')}
+ const c=PC.costs[pid]||{},u=esc(p.unit||'หน่วย'),dt=s=>s?dTH(s.slice(0,10))+' '+s.slice(11,16)+' น.':'-';
+ const tl=k=>{const hs=hist.filter(h=>h.cost_type===k);return `<div class="pcd-col"><h4><span class="ch-type ${k}">${CH_TYPE[k]}</span><small>${hs.length} ครั้ง</small></h4>${hs.length?`<ol class="pcd-tl">${hs.map(h=>{const d=+h.diff||0;return `<li><i></i><div><div class="pcd-v">${h.old_value==null?'<span class="sub">เริ่มต้น</span>':'฿'+pcM(h.old_value)} → <b>฿${pcM(h.new_value)}</b> <span class="${d>0?'ch-up':d<0?'ch-dn':''}">${d>0?'▲ +':d<0?'▼ ':''}${pcM(d)}</span></div><small>${dt(h.changed_at)} · ${esc(h.changed_by_name||'-')} · ${esc(h.ref_no)}</small>${h.note?`<small class="pcd-note">${esc(h.note)}</small>`:''}</div></li>`}).join('')}</ol>`:'<p class="sub pcd-empty">ยังไม่มีการเปลี่ยนแปลง</p>'}</div>`};
+ const f=(l,v)=>`<div class="tpd-f"><span>${l}</span><div>${v}</div></div>`;
+ modal('ต้นทุนสินค้า · '+esc(p.sku),`<div class="pcd-head"><div><small class="sub">${esc(p.sku)}</small><h3>${esc(p.name)}</h3></div>
+  <div class="pcd-now"><div class="pcd-card pcd-a"><small>ต้นทุนจริงปัจจุบัน</small><b>฿${pcM(c.actual)}</b><small>ต่อ ${u}</small></div><div class="pcd-card pcd-t"><small>ต้นทุน TOP ปัจจุบัน</small><b>฿${pcM(c.top)}</b><small>ต่อ ${u}</small></div></div></div>
+  <div class="tpd-grid">${f('SKU',esc(p.sku))}${f('แบรนด์',esc(p.brand||'—'))}${f('หมวด',esc((WHG(catGroup(CAT(p.cat)))||{}).name||'—'))}${f('ประเภท',esc(pcCatName(p.cat)||'—'))}${f('หน่วยสินค้า',u)}${f('แหล่งสินค้า',esc((SRC[p.src]||{}).name||p.src||'—'))}${f('สถานะ',p.active===false?'ปิดใช้งาน':'ใช้งานอยู่')}${c.note?f('หมายเหตุ',esc(c.note)):''}</div>
+  <h3 class="hr-h3">ประวัติต้นทุนย้อนหลัง</h3><div class="pcd-tls">${tl('actual')}${tl('top')}</div>
+  <p class="sub pc-lock">🔒 ประวัติต้นทุนเป็นบันทึกถาวร แก้ไขหรือลบไม่ได้</p>
+  <div class="tp-factions"><button class="btn sec" onclick="closeModal()">ปิด</button>${pcCan.view()?`<button class="btn sec" onclick="closeModal();CH.f=Object.assign(chDefault(),{q:'${esc(p.sku).replace(/'/g,"\\'")}',from:''});go('costHistory')">ดูในหน้าประวัติต้นทุน</button>`:''}</div>`,{wide:true,center:true,cls:'tpd-modal'});
+}
 HR_VIEWS.prodCost=viewProdCost;HR_VIEWS.costHistory=viewCostHistory;
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
