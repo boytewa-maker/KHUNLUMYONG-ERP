@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-02-ly8">
+<html lang="th" data-build="2026-12-02-ly9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -6486,13 +6486,17 @@ const TOPS_FALLBACK_COLORS=['#D9A441','#8C6239','#C97B84','#345943','#1e5fa8','#
 const tpUnit=n=>TOPS_KG.has(n)?'กก.':'แพ็ค';
 const tpTotal=b=>(b.items||[]).reduce((s,it)=>s+hrN(it.amount),0);
 const tpDate=s=>{if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m+'/'+(+y+543)};
-const tpBranches=()=>{const set=new Set(Object.keys(TOPS_BRANCHES));hrRows('topspo').forEach(b=>{if(b.branch)set.add(b.branch)});return [...set]};
-function tpColor(br){if(TOPS_BRANCHES[br])return TOPS_BRANCHES[br].color;const extra=tpBranches().filter(b=>!TOPS_BRANCHES[b]);return TOPS_FALLBACK_COLORS[Math.max(0,extra.indexOf(br))%TOPS_FALLBACK_COLORS.length]}
+const TP_PALETTE=['#4C7A57','#E8873A','#6B3654','#1e5fa8','#0d9488','#C97B84','#8C6239','#D9A441','#345943','#7c3aed'];
+function tpBrDefs(){const r=hrRows('topsbranch');if(r.length)return r.slice().sort((a,b)=>hrN(a.order)-hrN(b.order)||String(a.name).localeCompare(String(b.name),'th'));
+ return Object.entries(TOPS_BRANCHES).map(([name,t],i)=>({name,customer:t.customer,address:t.address,color:t.color,order:i}))}
+const tpBrDef=n=>tpBrDefs().find(x=>x.name===n);
+const tpBranches=()=>{const set=new Set(tpBrDefs().map(x=>x.name));hrRows('topspo').forEach(b=>{if(b.branch)set.add(b.branch)});return [...set]};
+function tpColor(br){const d=tpBrDef(br);if(d&&d.color)return d.color;const extra=tpBranches().filter(b=>!tpBrDef(b));return TOPS_FALLBACK_COLORS[Math.max(0,extra.indexOf(br))%TOPS_FALLBACK_COLORS.length]}
 const tpSorted=()=>hrRows('topspo').slice().sort((a,b)=>String(a.date||'').localeCompare(b.date||'')||String(a.orderNo||'').localeCompare(b.orderNo||''));
 /* latest unit price actually used on a bill wins over the default list (prices drift over time) */
 function tpPrices(){const p=Object.assign({},TOPS_PRICES);tpSorted().forEach(b=>(b.items||[]).forEach(it=>{if(it.name&&hrN(it.unitPrice)>0)p[it.name]=hrN(it.unitPrice)}));return p}
 function tpKnownItems(){const set=new Set(Object.keys(TOPS_PRICES));Object.values(TOPS_BRANCHES).forEach(t=>t.items.forEach(n=>set.add(n)));hrRows('topspo').forEach(b=>(b.items||[]).forEach(it=>it.name&&set.add(it.name)));return [...set]}
-function tpBranchInfo(br){const t=TOPS_BRANCHES[br];if(t)return {customer:t.customer,address:t.address};const last=tpSorted().filter(b=>b.branch===br).pop();return {customer:last?last.customer||'':'',address:last?last.address||'':''}}
+function tpBranchInfo(br){const t=tpBrDef(br);if(t)return {customer:t.customer,address:t.address};const last=tpSorted().filter(b=>b.branch===br).pop();return {customer:last?last.customer||'':'',address:last?last.address||'':''}}
 function tpNextNo(){let best='';hrRows('topspo').forEach(b=>{const x=String(b.orderNo||'');if(/^\d+$/.test(x)&&(!best||+x>+best))best=x});return best?String(+best+1).padStart(best.length,'0'):''}
 
 /* Thai baht text — mirrors the original Word template's convention (e.g. 0.05 -> "ศูนย์ห้าสตางค์") */
@@ -6514,7 +6518,7 @@ const tpFiltered=()=>S.tpBr&&S.tpBr!=='ทั้งหมด'?tpSorted().filter(
 const tpMedal=i=>`<span class="tp-rank ${i<3?'t'+(i+1):''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span>`;
 const tpBrOpts=(v)=>['ทั้งหมด',...tpBranches()].map(x=>`<option value="${esc(x)}" ${v===x?'selected':''}>${x==='ทั้งหมด'?'ทุกสาขา':esc(x)}</option>`).join('');
 function viewHrTops(){
- hrPage('hrTops','ใบ PO Tops',['topspo'],()=>{
+ hrPage('hrTops','ใบ PO Tops',['topspo','topsbranch'],()=>{
   if(!hrCan.tops())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
   const all=tpSorted(),canEdit=hrCan.topsEdit(),total=all.reduce((s,b)=>s+tpTotal(b),0);
   const itAgg={};all.forEach(b=>(b.items||[]).forEach(it=>{itAgg[it.name]=(itAgg[it.name]||0)+hrN(it.amount)}));const topI=Object.entries(itAgg).sort((a,b)=>b[1]-a[1])[0];
@@ -6539,7 +6543,7 @@ function viewHrTops(){
    <div class="tw"><table class="t tp-mini"><thead><tr><th>อันดับ</th><th>สาขา</th><th class="num">บิล</th><th class="num">ยอดรวม</th><th class="num">เฉลี่ย/บิล</th></tr></thead><tbody>${rank.map(([n,o],i)=>`<tr><td>${tpMedal(i)}</td><td><i class="tp-dot" style="background:${tpColor(n)}"></i>${esc(n)}</td><td class="num">${o.n}</td><td class="num">${hrM(o.v)}</td><td class="num">${hrM(o.n?o.v/o.n:0)}</td></tr>`).join('')}</tbody></table></div></div></div>
   <div class="panel"><div class="tp-ph"><h3>Top 10 สินค้าขายดี</h3><select onchange="S.tpTiBr=this.value;hrRedraw()">${tpBrOpts(tiBr)}</select></div>
    <div class="tw"><table class="t tp-mini"><thead><tr><th>อันดับ</th><th>สินค้า</th><th class="num">จำนวนรวม</th><th class="num">มูลค่ารวม</th></tr></thead><tbody>${top10.map(([n,o],i)=>`<tr><td>${tpMedal(i)}</td><td>${esc(n)}</td><td class="num">${hrM(o.q)} ${tpUnit(n)}</td><td class="num">${hrM(o.v)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub" style="text-align:center">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>
-  <div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl"><select onchange="S.tpBr=this.value;hrRedraw()">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select><button class="btn sec" onclick="hrLoad(['topspo'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button>${canEdit?`<button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
+  <div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl"><select onchange="S.tpBr=this.value;hrRedraw()">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select><button class="btn sec" onclick="hrLoad(['topspo','topsbranch'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button>${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
   <div class="tp-bills">${cards||'<div class="panel sub" style="text-align:center">ไม่มีบิลตามตัวกรองนี้ — กด “บันทึกบิลใหม่” เพื่อเริ่มต้น</div>'}</div>`,after:tpDrawCharts};
  });
 }
@@ -6572,9 +6576,9 @@ function tpDrawCharts(){
 /* ---------- form (same layout as the original) ---------- */
 function tpEdit(id){
  if(!hrCan.topsEdit())return toast('บัญชีนี้ไม่มีสิทธิ์บันทึกใบ PO Tops','err');
- hrLoad(['topspo']).then(()=>{
+ hrLoad(['topspo','topsbranch']).then(()=>{
   if(id&&!(S.tp&&S.tp.id===id&&S.tpBack)){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;S.tp=JSON.parse(JSON.stringify(b))}
-  else if(!id&&!S.tpBack){const br=Object.keys(TOPS_BRANCHES)[0],inf=tpBranchInfo(br);S.tp={date:ld(),branch:br,customer:inf.customer,address:inf.address,orderNo:tpNextNo(),items:[]}}
+  else if(!id&&!S.tpBack){const br=(tpBrDefs()[0]||{}).name||'',inf=tpBranchInfo(br);S.tp={date:ld(),branch:br,customer:inf.customer,address:inf.address,orderNo:tpNextNo(),items:[]}}
   S.tpBack=false;const b=S.tp,known=tpBranches(),isCustom=!known.includes(b.branch);
   modal(b.id?'แก้ไขบิล '+esc(b.orderNo||''):'บันทึกบิลเงินสดใหม่',`<datalist id="tp_items">${tpKnownItems().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="tp-frow"><div class="field"><label for="tp_br">สาขา</label><select id="tp_br" onchange="tpBranchPick(this.value)">${known.map(x=>`<option ${!isCustom&&b.branch===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__custom__" ${isCustom?'selected':''}>อื่นๆ (ระบุเอง)</option></select></div>
@@ -6614,7 +6618,7 @@ function tpClean(){
  const items=b.items.map(it=>({qty:parseFloat(it.qty),name:String(it.name||'').trim(),unitPrice:parseFloat(it.unitPrice)})).filter(it=>it.name&&!isNaN(it.qty)&&!isNaN(it.unitPrice));
  if(!items.length)return toast('กรุณาระบุรายการสินค้าอย่างน้อย 1 รายการ (จำนวน, ชื่อ, ราคา)','err');
  items.forEach(it=>it.amount=Math.round(it.qty*it.unitPrice*100)/100);
- if(!b.address&&TOPS_BRANCHES[b.branch])b.address=TOPS_BRANCHES[b.branch].address;
+ if(!b.address&&tpBrDef(b.branch))b.address=tpBrDef(b.branch).address||'';
  return Object.assign({},b,{items,customer:String(b.customer||'').trim(),address:String(b.address||'').trim(),orderNo:String(b.orderNo||'').trim()});
 }
 function tpReview(){
@@ -6626,7 +6630,7 @@ function tpReview(){
 }
 function tpSave(){
  const b=S.tpPending;if(!b)return;const btn=$('#tpSaveBtn');if(btn)btn.textContent='กำลังบันทึก…';
- hrBusy(btn,async()=>{const r=await hrSave('topspo',b);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
+ hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
 }
 function tpDel(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;if(!confirm('ลบบิลนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;
  hrBusy(null,async()=>{await hrDelete('topspo',id);S.tp=null;closeModal();toast('ลบบิลแล้ว');hrRedraw()})}
@@ -6718,6 +6722,48 @@ async function tpDocx(id,btn){
  });
 }
 HR_VIEWS.hrTops=viewHrTops;
+
+/* ---------- จัดการสาขา (เพิ่ม / แก้ไข / ลบ) ---------- */
+function tpBrManage(){
+ if(!hrCan.topsEdit())return toast('บัญชีนี้ไม่มีสิทธิ์จัดการสาขา','err');
+ hrLoad(['topspo','topsbranch']).then(()=>{
+  const saved=hrRows('topsbranch').length>0,ds=tpBrDefs(),used=n=>hrRows('topspo').filter(b=>b.branch===n).length;
+  modal('จัดการสาขา',`${saved?'':'<div class="tp-warn" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">ยังไม่ได้บันทึกรายชื่อสาขาลงระบบ — กดบันทึกสาขาใดก็ได้ ระบบจะบันทึกทั้งรายการให้</div>'}
+  <div class="tw"><table class="t"><thead><tr><th></th><th>สาขา</th><th>นาม (ในบิล)</th><th>ที่อยู่</th><th class="num">บิล</th><th></th></tr></thead><tbody>
+  ${ds.map((d,i)=>`<tr><td><i class="tp-dot" style="background:${esc(d.color||tpColor(d.name))}"></i></td><td><b>${esc(d.name)}</b></td><td>${esc(d.customer||'-')}</td><td class="sub" style="max-width:320px">${esc(d.address||'-')}</td><td class="num">${used(d.name)}</td>
+   <td class="hr-act"><button class="btn sm sec" onclick="tpBrEdit(${i})">แก้ไข</button><button class="btn sm sec tp-del" onclick="tpBrDel(${i})">ลบ</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="tp-factions"><button class="btn sec" onclick="closeModal();hrRedraw()">ปิด</button><button class="btn" onclick="tpBrEdit(-1)">+ เพิ่มสาขา</button></div>`,{wide:true});
+ }).catch(e=>toast(e.message,'err'));
+}
+function tpBrEdit(i){
+ const ds=tpBrDefs(),d=i>=0?ds[i]:{name:'',customer:'เซ็นทรัลฟู้ดรีเทล บจ. สาขา',address:'',color:TP_PALETTE[ds.length%TP_PALETTE.length]};
+ modal(i>=0?'แก้ไขสาขา '+esc(d.name):'เพิ่มสาขา',`<div class="hr-form">
+  <div class="field"><label for="tb_name">ชื่อสาขา (ใช้ในระบบ) <span class="req">*</span></label><input id="tb_name" value="${esc(d.name)}" placeholder="เช่น พระราม9"></div>
+  <div class="field"><label for="tb_color">สีประจำสาขา</label><input id="tb_color" type="color" value="${esc(d.color||'#4C7A57')}" style="height:44px;padding:4px"></div>
+  <div class="field hr-span2"><label for="tb_cu">นาม (พิมพ์ในบิล) <span class="req">*</span></label><input id="tb_cu" value="${esc(d.customer||'')}"></div>
+  <div class="field hr-span2"><label for="tb_addr">ที่อยู่ (พิมพ์ในบิล) <span class="req">*</span></label><textarea id="tb_addr" rows="2">${esc(d.address||'')}</textarea></div></div>
+  ${i>=0&&hrRows('topspo').some(b=>b.branch===d.name)?'<p class="sub">ถ้าเปลี่ยนชื่อสาขา บิลเก่าของสาขานี้จะย้ายมาใช้ชื่อใหม่ด้วย · นามและที่อยู่ในบิลที่บันทึกไปแล้วไม่เปลี่ยน</p>':''}
+  <div class="tp-factions"><button class="btn sec" onclick="tpBrManage()">← กลับ</button><button class="btn" id="tb_ok" onclick="tpBrSave(${i})">บันทึกสาขา</button></div>`);
+}
+async function tpBrPersistDefaults(){if(hrRows('topsbranch').length)return;for(const d of tpBrDefs())await hrSave('topsbranch',d)}
+function tpBrSave(i){
+ const name=$('#tb_name').value.trim(),customer=$('#tb_cu').value.trim(),address=$('#tb_addr').value.trim(),color=$('#tb_color').value;
+ if(!name||!customer||!address)return toast('กรอกชื่อสาขา นาม และที่อยู่ให้ครบ','err');
+ const old=i>=0?tpBrDefs()[i]:null;
+ if(tpBrDefs().some((x,k)=>k!==i&&x.name===name))return toast('มีสาขาชื่อนี้แล้ว','err');
+ hrBusy($('#tb_ok'),async()=>{
+  await tpBrPersistDefaults();
+  const cur=old?hrRows('topsbranch').find(x=>x.name===old.name):null,ds=tpBrDefs();
+  await hrSave('topsbranch',Object.assign({},cur||{order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0},{name,customer,address,color}));
+  if(old&&old.name!==name)for(const b of hrRows('topspo').filter(x=>x.branch===old.name))await hrSave('topspo',Object.assign({},b,{branch:name}));
+  toast('บันทึกสาขา '+name+' แล้ว');tpBrManage();
+ });
+}
+function tpBrDel(i){
+ const d=tpBrDefs()[i];if(!d)return;const n=hrRows('topspo').filter(b=>b.branch===d.name).length;
+ if(!confirm('ลบสาขา "'+d.name+'"?'+(n?'\nบิลเก่า '+n+' ใบของสาขานี้ยังอยู่ครบ แต่จะไม่มีสาขานี้ให้เลือกตอนบันทึกบิลใหม่':'')))return;
+ hrBusy(null,async()=>{await tpBrPersistDefaults();const cur=hrRows('topsbranch').find(x=>x.name===d.name);if(cur)await hrDelete('topsbranch',cur.id);toast('ลบสาขา '+d.name+' แล้ว');tpBrManage()});
+}
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
 function acMembersHtml(chosen){
