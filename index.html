@@ -2121,6 +2121,8 @@ tr.ac-on td{background:#EEF2E8}
 .ts-flt .ts-date input{width:auto!important}
 .tp-flt .ts-date{flex:0 0 auto}.tp-flt .ts-date input{width:auto!important;min-width:140px}
 @media (max-width:640px){.ts-flt>select,.ts-flt .ts-date{flex:1 1 45%}.ts-flt .ts-date input{min-width:0;flex:1}}
+.ts-mrange{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.ts-modal .ts-info{grid-template-columns:repeat(3,1fr)}.ts-modal .ts-info-n{grid-column:1/-1}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -7022,12 +7024,12 @@ function viewHrTops(){
   if(!hrCan.tops())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบ PO Tops</p></div>';
   const canEdit=hrCan.topsEdit();
   const months=[...new Set(tpSorted().map(b=>(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
-  if(S.tpMon&&!months.includes(S.tpMon))S.tpMon='';
+  S.tpMon='';
   return {after:()=>{tpBillsPaint();tcLoad(true)},body:`<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
   <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด <span class="ts-chip top">ราคา: ต้นทุน TOP</span></h3><div class="tp-secctl">${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
   <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
    <select onchange="S.tpBr=this.value;tpBillsPaint()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select>
-   <select onchange="S.tpMon=this.value;tpBillsPaint()" aria-label="เดือน"><option value="">ทุกเดือน</option>${months.map(m=>`<option value="${m}" ${S.tpMon===m?'selected':''}>${TH_MONTHS[+m.slice(5,7)-1]} ${+m.slice(0,4)+543}</option>`).join('')}</select><label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tpFrom||''}" onchange="S.tpFrom=this.value;tpBillsPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tpTo||''}" onchange="S.tpTo=this.value;tpBillsPaint()"></label></div>
+<label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tpFrom||''}" onchange="S.tpFrom=this.value;tpBillsPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tpTo||''}" onchange="S.tpTo=this.value;tpBillsPaint()"></label></div>
   <div class="tp-flt-sum" id="tpFltSum"></div>
   <div class="tp-bills" id="tpBills"></div></div></div>`};
  });
@@ -7674,12 +7676,12 @@ async function tbPrep(){await tcLoad(true);if(typeof PC!=='undefined'&&!PC.loade
 function viewHrTopsBuy(){
  hrPage('hrTopsBuy','บิลเงินสด',['topspo','topsbranch','topsbuy'],()=>{
   if(!tbCan.view())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูบิลเงินสด</p></div>';
-  const all=tbBills(),months=[...new Set(all.map(b=>b.date.slice(0,7)))].sort().reverse();if(S.tbMon&&!months.includes(S.tbMon))S.tbMon='';
+  S.tbMon='';
   return {after:()=>{tbListPaint();if(!S.tbPrepped){S.tbPrepped=1;tbPrep().then(ch=>{if(ch&&(location.hash.slice(1)||'').split('/')[0]==='hrTopsBuy')viewHrTopsBuy()})}},body:`<div class="tp-ci">
   <div id="tbKpi"></div>
-  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลเงินสด <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">สร้างอัตโนมัติจากใบ PO Tops (รวมทุกสาขาต่อวัน)</small></h3><div class="tp-secctl"><button class="btn sec" onclick="S.tbPrepped=0;hrLoad(['topspo','topsbuy'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button><button class="btn sec" onclick="tbXlsxAll()">${ic('dl',15)} Excel</button></div></div>
+  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลเงินสด <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">สร้างอัตโนมัติจากใบ PO Tops (รวมทุกสาขาต่อวัน)</small></h3></div>
   <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tbQ" type="search" placeholder="ค้นหาเลขที่บิลเงินสด เลข PO หรือสินค้า" value="${esc(S.tbQ||'')}" oninput="S.tbQ=this.value;tbListPaint()" aria-label="ค้นหา"></div>
-   <select onchange="S.tbMon=this.value;tbListPaint()" aria-label="เดือน"><option value="">ทุกเดือน</option>${months.map(m=>`<option value="${m}" ${S.tbMon===m?'selected':''}>${TH_MONTHS[+m.slice(5,7)-1]} ${+m.slice(0,4)+543}</option>`).join('')}</select><label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tbFrom||''}" onchange="S.tbFrom=this.value;tbListPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tbTo||''}" onchange="S.tbTo=this.value;tbListPaint()"></label></div>
+   <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tbFrom||''}" onchange="S.tbFrom=this.value;tbListPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tbTo||''}" onchange="S.tbTo=this.value;tbListPaint()"></label></div>
   <div class="tp-flt-sum" id="tbSum"></div><div class="tp-bills" id="tbList"></div></div></div>`};
  });
 }
@@ -7690,9 +7692,9 @@ function tbListPaint(){
  const buy=list.reduce((s,b)=>s+b.total,0),sale=list.reduce((s,b)=>s+b.sale,0),gp=sale-buy;
  const card=(icon,l,v,s,cls,col)=>`<div class="tp-stat ${cls||''}"><span class="tp-sico ${col||''}">${ic(icon,22)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v}</div><div class="tp-stat-s">${s||'&nbsp;'}</div></div></div>`;
  const k=document.getElementById('tbKpi');if(k)k.innerHTML=`<div class="tp-stats">${card('docs','จำนวนบิลเงินสด',list.length,list[0]?'ล่าสุด '+tpDate(list[0].date):'','','c-blue')}${card('cart','ยอดซื้อรวม',hrM(buy),'บาท','hl')}${card('money','ยอดขาย Tops (ใบ PO)',hrM(sale),'บาท','','c-orange')}${card('rep','กำไรขั้นต้น',hrM(gp),sale?(gp/sale*100).toFixed(1)+'% ของยอดขาย':'บาท','','c-purple')}</div>`;
- el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tb-tbl"><thead><tr><th>เลขที่บิลเงินสด / วันที่</th><th>ผู้จำหน่าย</th><th>ใบ PO Tops ที่รวม</th><th class="r">สินค้าแพ็ค</th><th class="r">สินค้ากิโลกรัม</th><th class="r">ยอดซื้อ (บาท)</th><th class="r">ยอดขาย / กำไร</th><th class="r"></th></tr></thead><tbody>
+ el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tb-tbl"><thead><tr><th>วันที่</th><th>ผู้จำหน่าย</th><th>ใบ PO Tops ที่รวม</th><th class="r">สินค้าแพ็ค</th><th class="r">สินค้ากิโลกรัม</th><th class="r">ยอดซื้อ (บาท)</th><th class="r">ยอดขาย / กำไร</th><th class="r"></th></tr></thead><tbody>
  ${list.map(b=>{const gp=b.sale-b.total;return `<tr class="tp-click" tabindex="0" title="ดูบิลเงินสด" onclick="if(!event.target.closest('button'))tbView('${b.date}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tbView('${b.date}')}">
-  <td class="tp-c-no"><b>${esc(b.no)}</b><small>${tbSD(b.date)}</small></td>
+  <td class="tp-c-no"><b>${tpDate(b.date)}</b></td>
   <td><span class="tp-cu">${esc(b.sup.name)}</span></td>
   <td><div class="tb-pos">${b.pos.map(p=>`<span class="tp-pill" style="--bc:${tpColor(p.branch)}"><i></i>${p.orderNo?'PO-'+esc(p.orderNo):'—'} · ${esc(p.branch||'')}</span>`).join('')}</div></td>
   <td class="r">${hrM(b.packT)}<small class="tb-sm">${b.pack.length} รายการ</small></td>
@@ -7718,13 +7720,9 @@ function tbHalf(b,lines){const rows=Math.max(14,lines.length),tot=tbR2(lines.red
  <div class="tb-sign"><span class="tb-sl"></span><span>ผู้รับเงิน</span></div></section>`}
 const tbPaper=b=>`<article class="tb-doc">${tbHalf(b,b.pack)}${tbHalf(b,b.kg)}</article>`;
 function tbView(d){const b=tbFind(d);if(!b)return;S.tbViewD=d;
- const parts=b.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${tbQ(l.qty)} ${l.unit}</td><td class="sub">${l.parts.map(p=>`${esc(p.branch||'-')} ${tbQ(p.qty)}`).join(' + ')}</td></tr>`).join('');
  modal('บิลเงินสด '+esc(b.no)+' · '+tpDate(b.date),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tbPrint(S.tbViewD,this)">${ic('print')} พิมพ์ PDF</button><button class="btn sec" onclick="tbXlsx(S.tbViewD)">${ic('dl')} Excel</button>${tbCan.edit()?`<button class="btn sec" onclick="tbEdit(S.tbViewD)">${ic('edit')} แก้ไขราคา</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div>
   ${b.missing?`<p class="tb-warnbar">ยังไม่มีราคาซื้อ ${b.missing} รายการ — กด “แก้ไขราคา” เพื่อใส่ราคา</p>`:''}
-  <div class="hr-prev tb-prev">${tbPaper(b)}</div>
-  <h3 class="hr-h3">ที่มาของจำนวน (จากใบ PO Tops วันที่ ${tpDate(b.date)})</h3>
-  <div class="tb-pos tb-pos-m">${b.pos.map(p=>`<button type="button" class="tp-pill tp-pill-btn" style="--bc:${tpColor(p.branch)}" onclick="tpDetail('${p.id}')"><i></i>${p.orderNo?'PO-'+esc(p.orderNo):'—'} · ${esc(p.branch||'')} · ${hrM(tpTotal(p))} บาท</button>`).join('')}</div>
-  <div class="tp-tw"><table class="tp-tbl tb-src"><thead><tr><th>สินค้า</th><th class="r">รวม</th><th>แยกตามสาขา</th></tr></thead><tbody>${parts}</tbody></table></div>`,{wide:true,center:true,cls:'tpd-modal'});
+  <div class="hr-prev tb-prev">${tbPaper(b)}</div>`,{wide:true,center:true,cls:'tpd-modal'});
 }
 function tbEdit(d){const b=tbFind(d);if(!b||!tbCan.edit())return;S.tbEditD=d;
  modal('แก้ไขบิลเงินสด · '+tpDate(b.date),`<div class="grid2"><div class="field"><label for="tb_no">เลขที่บิลเงินสด</label><input id="tb_no" value="${esc(b.no)}" maxlength="40"></div><div class="field"><label for="tb_sn">ผู้จำหน่าย (ร้าน)</label><input id="tb_sn" value="${esc(b.sup.name)}" maxlength="120"></div></div>
@@ -7796,39 +7794,36 @@ const tbCode=n=>{const p=tpProd(n);return p?p.sku:''};
 const tsRangeTxt=f=>f.from||f.to?(f.from?tpDate(f.from):'เริ่มต้น')+' – '+(f.to?tpDate(f.to):'ปัจจุบัน'):'ทุกช่วงเวลา';
 function tsSetYear(y){const f=tsState();f.y=y;f.m='';f.from=y?y+'-01-01':'';f.to=y?y+'-12-31':'';hrRedraw()}
 function tsSetMonth(m){const f=tsState();f.m=m;const y=f.y||String(new Date().getFullYear());if(m){const last=new Date(+y,+m,0).getDate();f.from=y+'-'+m+'-01';f.to=y+'-'+m+'-'+String(last).padStart(2,'0')}else{f.from=y+'-01-01';f.to=y+'-12-31'}hrRedraw()}
-function tsSetRange(k,v){const f=tsState();f[k]=v;f.m='';hrRedraw()}
+function tsSetRange(k,v){const f=tsState();f[k]=v;f.m='';tsListPaint();if(document.getElementById('tsDet'))tsDetPaint()}
 function viewHrTopsStock(){
  hrPage('hrTopsStock','สินค้าคงคลัง',['topspo','topsbranch','topsbuy'],()=>{
   if(!tbCan.view())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูสินค้าคงคลัง</p></div>';
   const f=tsState(),years=[...new Set([...tbBills().map(b=>b.date.slice(0,4)),String(new Date().getFullYear())])].sort().reverse(),rows=tsList(f);
-  const sel=f.sel&&rows.find(r=>r.name===f.sel)||(f.sel?tsList(Object.assign({},f,{q:'',cat:''})).find(r=>r.name===f.sel):null);if(f.sel&&!sel)f.sel='';
+  const sel=null;f.sel='';
   const filters=`<div class="ts-flt">
    <div class="tp-flt-q">${ic('search',18)}<input type="search" placeholder="ค้นหาชื่อสินค้า หรือ SKU" value="${esc(f.q)}" oninput="tsState().q=this.value;tsListPaint()" aria-label="ค้นหาสินค้า"></div>
    <select onchange="tsState().cat=this.value;tsListPaint()" aria-label="หมวด"><option value="">ทุกหมวด</option><option value="pack" ${f.cat==='pack'?'selected':''}>สินค้าแพ็ค</option><option value="kg" ${f.cat==='kg'?'selected':''}>สินค้ากิโลกรัม</option></select>
-   <select onchange="tsSetYear(this.value)" aria-label="ปี"><option value="">ทุกปี</option>${years.map(y=>`<option value="${y}" ${f.y===y?'selected':''}>ปี ${+y+543}</option>`).join('')}</select>
-   <select onchange="tsSetMonth(this.value)" aria-label="เดือน" ${f.y?'':'disabled'}><option value="">ทั้งปี</option>${TH_MONTHS.map((n,i)=>{const m=String(i+1).padStart(2,'0');return `<option value="${m}" ${f.m===m?'selected':''}>${n}</option>`}).join('')}</select>
    <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${f.from}" onchange="tsSetRange('from',this.value)"></label>
    <label class="ts-date"><span>ถึง</span><input type="date" value="${f.to}" onchange="tsSetRange('to',this.value)"></label></div>`;
-  const head=`<div class="tp-sechead"><h3>${sel?`<button class="btn sec sm ts-back" onclick="tsState().sel='';hrRedraw()">← รายการสินค้าทั้งหมด</button>`:'สินค้าคงคลังทั้งหมด'} <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">${tsRangeTxt(f)}</small></h3>
-   <div class="tp-secctl"><button class="btn" onclick="tsPrint(${sel?'false':'true'},this)">${ic('print',15)} ${sel?'พิมพ์บัตรสินค้า':'พิมพ์ทุกสินค้า'}</button><button class="btn sec" onclick="tbStockXlsx()">${ic('dl',15)} Excel</button></div></div>`;
-  return {after:()=>{if(!sel)tsListPaint()},body:`<div class="tp-ci ts-page"><div class="tp-listpanel">${head}${filters}${sel?tsDetail(sel,f):'<div class="tp-flt-sum" id="tsSum"></div><div id="tsList"></div>'}</div></div>`};
+  const head=`<div class="tp-sechead"><h3>สินค้าคงคลังทั้งหมด <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">${tsRangeTxt(f)}</small></h3>
+   <div class="tp-secctl"><button class="btn" onclick="tsPrint(true,this)">${ic('print',15)} พิมพ์ทุกสินค้า</button><button class="btn sec" onclick="tbStockXlsx()">${ic('dl',15)} Excel</button></div></div>`;
+  return {after:tsListPaint,body:`<div class="tp-ci ts-page"><div class="tp-listpanel">${head}${filters}<div class="tp-flt-sum" id="tsSum"></div><div id="tsList"></div></div></div>`};
  });
 }
 function tsListPaint(){const el=document.getElementById('tsList');if(!el)return;const f=tsState(),rows=tsList(f);
- const T=rows.reduce((s,r)=>({v:s.v+r.balV}),{v:0});
- el.innerHTML=rows.length?`<div class="tp-tw"><table class="tp-tbl ts-l1"><thead><tr><th>SKU</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th><th>หน่วย</th><th class="r">รับเข้า</th><th class="r">จ่ายออก</th><th class="r">คงเหลือ</th><th class="r">มูลค่าคงเหลือ</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr class="tp-click" tabindex="0" data-n="${esc(r.name)}" onclick="tsState().sel=this.dataset.n;tsState().open={};hrRedraw()" onkeydown="if(event.key==='Enter'){tsState().sel=this.dataset.n;hrRedraw()}" title="ดูประวัติความเคลื่อนไหว">
+ el.innerHTML=rows.length?`<div class="tp-tw"><table class="tp-tbl ts-l1"><thead><tr><th>SKU</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th><th>หน่วย</th><th class="r">รับเข้า</th><th class="r">จ่ายออก</th><th class="r">คงเหลือ</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="tp-click" tabindex="0" data-n="${esc(r.name)}" onclick="tsOpen(this.dataset.n)" onkeydown="if(event.key==='Enter')tsOpen(this.dataset.n)">
    <td class="ts-sku">${esc(r.sku||'-')}</td><td><b>${esc(r.name)}</b></td><td><span class="ts-cat ${r.kg?'kg':'pk'}">${r.cat}</span></td><td>${esc(r.unit)}</td>
-   <td class="r ts-in">${r.inQ?tbQ(r.inQ):'-'}</td><td class="r ts-out">${r.outQ?tbQ(r.outQ):'-'}</td><td class="r"><b>${tbQ(r.balQ)}</b></td><td class="r"><b>${hrM(r.balV)}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="7"><b>รวมมูลค่าคงเหลือ</b></td><td class="r"><b>${hrM(T.v)}</b></td></tr></tfoot></table></div>`:`<div class="tp-empty-card">ไม่พบสินค้าตามตัวกรองนี้</div>`;
+   <td class="r ts-in">${r.inQ?tbQ(r.inQ):'-'}</td><td class="r ts-out">${r.outQ?tbQ(r.outQ):'-'}</td><td class="r"><b>${tbQ(r.balQ)}</b></td></tr>`).join('')}
+  </tbody></table></div>`:`<div class="tp-empty-card">ไม่พบสินค้าตามตัวกรองนี้</div>`;
  const s=document.getElementById('tsSum');if(s)s.innerHTML=`${rows.length} สินค้า · กดที่สินค้าเพื่อดูประวัติรับเข้า / จ่ายออก`}
 function tsDetail(r,f){
  const tf=f.type,mv=r.mv.filter(m=>!tf||m.type===tf),list=f.sort==='asc'?mv:[...mv].reverse();
  const info=`<div class="ts-info"><div class="ts-info-n"><small>${esc(r.sku||'-')} · ${r.cat}</small><b>${esc(r.name)}</b></div>
   <div><small>หน่วย</small><b>${esc(r.unit)}</b></div><div><small>คงเหลือ</small><b>${tbQ(r.balQ)}</b></div><div><small>ราคาต่อหน่วยคงเหลือ</small><b>${hrM(r.balP)}</b></div><div><small>มูลค่าคงเหลือ</small><b>${hrM(r.balV)}</b></div>
   <div><small>รับเข้าในช่วงนี้</small><b class="ts-in">${tbQ(r.inQ)}</b></div><div><small>จ่ายออกในช่วงนี้</small><b class="ts-out">${tbQ(r.outQ)}</b></div></div>`;
- const bar=`<div class="ts-bar"><div class="ts-seg" role="group" aria-label="ประเภทรายการ">${[['','ทั้งหมด'],['in','รับเข้า'],['out','จ่ายออก']].map(([k,l])=>`<button class="${tf===k?'on':''}" onclick="tsState().type='${k}';hrRedraw()">${l}</button>`).join('')}</div>
-  <button class="btn sec sm" onclick="tsState().sort=tsState().sort==='asc'?'desc':'asc';hrRedraw()">${f.sort==='asc'?'↑ เก่าสุดก่อน':'↓ ล่าสุดก่อน'}</button></div>`;
+ const bar=`<div class="ts-bar"><div class="ts-seg" role="group" aria-label="ประเภทรายการ">${[['','ทั้งหมด'],['in','รับเข้า'],['out','จ่ายออก']].map(([k,l])=>`<button class="${tf===k?'on':''}" onclick="tsState().type='${k}';tsDetPaint()">${l}</button>`).join('')}</div>
+  <button class="btn sec sm" onclick="tsState().sort=tsState().sort==='asc'?'desc':'asc';tsDetPaint()">${f.sort==='asc'?'↑ เก่าสุดก่อน':'↓ ล่าสุดก่อน'}</button></div>`;
  const op=f.from&&(r.openQ||r.openV)?`<tr class="ts-open"><td>${tbSD(f.from)}</td><td>-</td><td>ยกมา</td><td></td><td></td><td class="r">${tbQ(r.openQ)}</td></tr>`:'';
  const rows=list.map(m=>{const o=tsState().open[m.key];return `<tr class="tp-click ts-row ${o?'open':''}" onclick="tsToggle('${esc(m.key)}')"><td>${tbSD(m.date)}</td><td class="ts-doc-no">${esc(m.doc)}</td><td><span class="ts-type ${m.type}">${m.type==='in'?'รับเข้า':'จ่ายออก'}</span></td><td class="r ts-in">${m.type==='in'?tbQ(m.q):''}</td><td class="r ts-out">${m.type==='out'?tbQ(m.q):''}</td><td class="r"><b>${tbQ(m.bq)}</b> <span class="ts-caret">${o?'▴':'▾'}</span></td></tr>
   ${o?`<tr class="ts-more"><td colspan="6"><div class="ts-grid">
@@ -7837,7 +7832,13 @@ function tsDetail(r,f){
    <div><small>จำนวนคงเหลือ</small><b>${tbQ(m.bq)}</b></div><div><small>ราคาต่อหน่วยคงเหลือ</small><b>${hrM(m.bp)}</b></div><div><small>มูลค่าคงเหลือ</small><b>${hrM(m.bv)}</b></div>
    <div><small>เลขที่บิลเงินสด / PO</small><b><a href="javascript:void 0" onclick="event.stopPropagation();tbView('${m.date}')">${esc(m.ref)}</a>${m.type==='out'?' / '+esc(m.doc):''}</b></div><div><small>${m.type==='in'?'ผู้จำหน่าย':'สาขา'}</small><b>${esc(m.who)}</b></div></div></td></tr>`:''}`}).join('');
  return `${info}${bar}<div class="tp-tw"><table class="tp-tbl ts-ledger"><thead><tr><th>วันที่</th><th>เลขที่เอกสาร</th><th>ประเภท</th><th class="r">รับเข้า</th><th class="r">จ่ายออก</th><th class="r">คงเหลือ</th></tr></thead><tbody>${f.sort==='asc'?op+rows:rows+op}${list.length?'':'<tr><td colspan="6" class="empty">ไม่มีรายการในช่วงนี้</td></tr>'}</tbody></table></div>`}
-function tsToggle(k){const o=tsState().open;o[k]=!o[k];hrRedraw()}
+function tsToggle(k){const o=tsState().open;o[k]=!o[k];tsDetPaint()}
+function tsCur(){const f=tsState();return tsList(Object.assign({},f,{q:'',cat:''})).find(x=>x.name===f.sel)}
+function tsOpen(n){const f=tsState();f.sel=n;f.open={};f.type='';const r=tsCur();if(!r)return;
+ modal(esc(r.name)+' · '+esc(r.sku||'-'),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tsPrint(false,this)">${ic('print')} พิมพ์บัตรสินค้า</button><button class="btn sec" onclick="tbStockXlsx()">${ic('dl')} Excel</button><button class="btn sec" onclick="closeModal()">ปิด</button></div>
+  <div class="ts-mrange"><label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${f.from}" onchange="tsSetRange('from',this.value)"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${f.to}" onchange="tsSetRange('to',this.value)"></label></div>
+  <div id="tsDet"></div>`,{wide:true,center:true,cls:'tpd-modal ts-modal'});tsDetPaint()}
+function tsDetPaint(){const el=document.getElementById('tsDet');if(!el)return;const r=tsCur();el.innerHTML=r?tsDetail(r,tsState()):'<p class="sub">ไม่พบสินค้า</p>'}
 /* Excel follows the filters: detail → that SKU's movements; list → summary + one sheet per SKU in the original layout */
 function tbStockXlsx(){const f=tsState(),rows=tsList(f);if(!window.XLSX)return toast('ตัวสร้างไฟล์ Excel ยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง','err');
  const wb=XLSX.utils.book_new(),used=new Set(),sn=n=>{let s=String(n).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31),k=s,i=2;while(used.has(k))k=s.slice(0,28)+'('+(i++)+')';used.add(k);return k};
@@ -7846,7 +7847,7 @@ function tbStockXlsx(){const f=tsState(),rows=tsList(f);if(!window.XLSX)return t
   r.mv.filter(m=>!f.type||m.type===f.type).forEach(m=>A.push([tpDate(m.date),m.doc,m.type==='in'?'รับเข้า':'จ่ายออก',m.type==='in'?m.q:'',m.type==='out'?m.q:'',m.price,m.type==='in'?m.v:'',m.type==='out'?m.v:'',m.bq,m.bp,m.bv,m.ref,m.who]));
   const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:11},{wch:13},{wch:9},{wch:9},{wch:9},{wch:12},{wch:12},{wch:12},{wch:9},{wch:14},{wch:12},{wch:13},{wch:30}];return ws};
  let name='สินค้าคงคลัง';
- if(f.sel){const r=tsList(Object.assign({},f,{q:'',cat:''})).find(x=>x.name===f.sel);if(!r)return;XLSX.utils.book_append_sheet(wb,card(r),sn(r.name));name+='_'+r.name}
+ if(f.sel&&document.getElementById('tsDet')){const r=tsList(Object.assign({},f,{q:'',cat:''})).find(x=>x.name===f.sel);if(!r)return;XLSX.utils.book_append_sheet(wb,card(r),sn(r.name));name+='_'+r.name}
  else{if(!rows.length)return toast('ไม่มีข้อมูลให้ส่งออก','err');
   const S2=[['สินค้าคงคลัง (ต้นทุนจริง)'],['ช่วงวันที่ '+tsRangeTxt(f)],['SKU','ชื่อสินค้า','หมวดหมู่','หน่วย','รับเข้า','จ่ายออก','คงเหลือ','ราคาต่อหน่วยคงเหลือ','มูลค่าคงเหลือ']];
   rows.forEach(r=>S2.push([r.sku,r.name,r.cat,r.unit,r.inQ,r.outQ,r.balQ,r.balP,r.balV]));S2.push(['รวม','','','','','','','',tbR2(rows.reduce((s,r)=>s+r.balV,0))]);
@@ -7860,7 +7861,7 @@ const tsDateCE=d=>{const [y,m,dd]=String(d).split('-');return (+dd)+'/'+(+m)+'/'
 function tsCardRows(r){const by={};r.mv.forEach(m=>{const x=by[m.date]=by[m.date]||{date:m.date,no:m.ref,q:0,price:m.price,v:0,sup:'',pos:[]};if(m.type==='in'){x.q=m.q;x.v=m.v;x.sup=m.who}else x.pos.push(m.doc)});return Object.values(by).sort((a,b)=>a.date.localeCompare(b.date))}
 function tsPage(p,rows,rng){const n=v=>hrM(v);
  return `<article class="ts-doc"><div class="ts-band"><div>รายละเอียดสินค้าคงเหลือ</div><div>ห้างหุ้นส่วนจำกัด คุณลำยอง</div><div>${esc(rng)}</div></div>
- <div class="ts-code"><span>รหัสสินค้า</span><span>${esc(p.sku||'-')}</span><span>${esc(p.name)}</span><span class="ts-cost">ราคา: ต้นทุนจริง</span></div>
+ <div class="ts-code"><span>รหัสสินค้า</span><span>${esc(p.sku||'-')}</span><span>${esc(p.name)}</span></div>
  <table class="ts-ptbl"><colgroup><col style="width:8%"><col style="width:6%"><col style="width:4%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:5%"><col style="width:5%"><col style="width:9%"></colgroup>
  <thead><tr><th>วันที่</th><th>ใบสำคัญ</th><th></th><th colspan="3">รับ</th><th colspan="3">จ่าย</th><th colspan="3">คงเหลือ</th><th>อ้างอิง</th><th>เลขที่</th><th>รายการ</th></tr>
  <tr><th></th><th>เลขที่</th><th></th><th>จำนวน</th><th>ราคาต่อหน่วย</th><th>มูลค่า</th><th>จำนวน</th><th>ราคาต่อหน่วย</th><th>มูลค่า</th><th>จำนวน</th><th>ราคาต่อหน่วย</th><th>มูลค่า</th><th></th><th class="red">บิลซื้อ</th><th class="red">ชื่อ ผู้จำหน่ายสินค้า</th></tr></thead><tbody>
@@ -7868,7 +7869,7 @@ function tsPage(p,rows,rng){const n=v=>hrM(v);
  <tr class="ts-s"><td></td><td></td><td class="r">ขาย</td><td></td><td></td><td></td><td class="r">${n(r.q)}</td><td class="r">${n(r.price)}</td><td class="r">${n(r.v)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
  </tbody></table></article>`}
 async function tsPrint(all,btn){const f=tsState(),data=tsList(all?f:Object.assign({},f,{q:'',cat:''})).filter(r=>r.mv.length);
- const list=all?data:data.filter(x=>x.name===f.sel);if(!list.length)return toast('ไม่มีรายการในช่วงนี้ให้พิมพ์','err');
+ const list=all?data:data.filter(x=>x.name===f.sel);if(!all&&!list.length){const r=tsCur();if(r)return toast('สินค้านี้ไม่มีรายการในช่วงวันที่ที่เลือก','err')}if(!list.length)return toast('ไม่มีรายการในช่วงนี้ให้พิมพ์','err');
  const rng=f.from||f.to?'ระหว่างวันที่ '+(f.from?tpDateLong(f.from):'เริ่มต้น')+' ถึง '+(f.to?tpDateLong(f.to):'ปัจจุบัน'):'ทุกช่วงเวลา';
  const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
  await hrBusy(btn,async()=>{try{
