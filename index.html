@@ -2994,7 +2994,6 @@ const NAV=[
  ['hr','hrDispatch','truck','ใบส่งตัวพนักงาน'],
  ['hrPay','hrPayroll','money','สลิปเงินเดือน'],
  ['hr','hrOrg','layers','ผังองค์กร'],
- ['hr','hrCard','check','บัตรพนักงาน'],
  ['งานและเอกสาร'],
  ['jobs','jobs','job','งานและโปรเจกต์'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
@@ -6653,7 +6652,7 @@ function viewHrEmployees(){
   let rows=hrRows('employee').filter(e=>(st==='all'||(st==='active')===(e.status!=='resigned'))&&(!q||(hrFullName(e)+' '+(e.code||'')+' '+(e.position||'')+' '+(e.dept||'')+' '+(e.nick||'')).toLowerCase().includes(q)));
   rows.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
   const act=hrActive(),monthly=act.filter(e=>e.type!=='daily').reduce((s,e)=>s+hrN(e.pay),0);
-  const tr=rows.map(e=>`<tr><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td>${esc(e.dept||'-')}</td><td>${esc(e.phone||'-')}</td><td>${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
+  const tr=rows.map(e=>`<tr class="tp-click" title="ดูบัตรพนักงาน" onclick="if(!event.target.closest('button'))ecOpen('${e.id}')"><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td>${esc(e.dept||'-')}</td><td>${esc(e.phone||'-')}</td><td>${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
    <td class="hr-act"><button class="btn sm sec" onclick="hrEmpDocs('${e.id}')">${ic('docs',15)} เอกสาร</button><button class="btn sm sec" onclick="hrEmpEdit('${e.id}')">${ic('edit',15)} แก้ไข</button></td></tr>`).join('');
   return `<datalist id="hr_pos_list">${[...new Set(hrRows('employee').map(e=>e.position).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="hr_dept_list">${[...new Set(hrRows('employee').map(e=>e.dept).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -8115,7 +8114,7 @@ function viewHrCard(){
 function ecOpen(id){const e=hrRows('employee').find(x=>x.id===id);if(!e)return;S.ecId=id;
  modal('บัตรพนักงาน',`<div class="ec-one">${empCardHtml(e)}</div>
   <div class="tp-factions"><label class="btn sec ec-up">${ic('edit',15)} ${e.photo?'เปลี่ยนรูป':'ใส่รูป'}<input type="file" accept="image/*" hidden onchange="expPhoto(this,ecSavePhoto,480)"></label>${e.photo?`<button class="btn sec" onclick="ecSavePhoto('')">ลบรูป</button>`:''}<span style="flex:1"></span><button class="btn sec" onclick="closeModal()">ปิด</button><button class="btn" onclick="ecPrint('${id}',this)">${ic('print',15)} พิมพ์</button></div>`,{center:true,cls:'tpd-modal ec-modal'})}
-function ecSavePhoto(v){const e=hrRows('employee').find(x=>x.id===S.ecId);if(!e)return;hrBusy(null,async()=>{await hrSave('employee',Object.assign({},e,{photo:v}));toast(v?'บันทึกรูปแล้ว':'ลบรูปแล้ว');hrRedraw();ecOpen(e.id)})}
+function ecSavePhoto(v){const e=hrRows('employee').find(x=>x.id===S.ecId);if(!e)return;hrBusy(null,async()=>{await hrSave('employee',Object.assign({},e,{photo:v}));toast(v?'บันทึกรูปแล้ว':'ลบรูปแล้ว');ecOpen(e.id)})}
 /* print: real card size (54 × 85.6 mm), 9 per A4 page, with cut marks */
 function ecPrint(id,btn){const list=id?[hrRows('employee').find(x=>x.id===id)].filter(Boolean):hrActive().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
  if(!list.length)return toast('ไม่มีบัตรให้พิมพ์','err');const pages=[];for(let i=0;i<list.length;i+=9)pages.push(`<div class="ec-page">${list.slice(i,i+9).map(empCardHtml).join('')}</div>`);
