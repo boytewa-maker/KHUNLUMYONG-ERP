@@ -2069,6 +2069,20 @@ tr.ac-on td{background:#EEF2E8}
 .tb-half{min-width:0}.tb-top{min-width:0}.tb-shop{flex:1 1 auto;min-width:0}
 .tb-badge{padding:8px 20px;font-size:13px}
 .tb-pdfbox .tb-doc{overflow:hidden}
+/* สินค้าคงคลัง print */
+.ts-doc{width:1120px;height:792px;box-sizing:border-box;padding:14px 18px;background:#fff;color:#000;font-family:Tahoma,"Sarabun","Noto Sans Thai",sans-serif;font-size:10.5px;overflow:hidden}
+.ts-band{background:#FFC000;text-align:center;font-weight:700;font-size:12.5px;line-height:1.55;padding:4px 0;border:1px solid #000;border-bottom:0}
+.ts-code{background:#FFFF00;display:flex;gap:18px;padding:2px 6px;color:#E00;font-weight:700;font-size:12px;border:1px solid #000;border-bottom:0}
+.ts-code span:first-child{min-width:70px}
+.ts-ptbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.ts-ptbl th{font-weight:700;text-align:center;border:1px solid #000;padding:1px 2px;font-size:11px;white-space:nowrap;overflow:hidden}
+.ts-ptbl th.red{color:#E00}
+.ts-ptbl td{border-left:1px solid #000;border-right:1px solid #000;padding:0 4px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden}
+.ts-ptbl td.r{text-align:right}.ts-ptbl td.c{text-align:center}
+.ts-ptbl tr.ts-s td{border-bottom:1px solid #000;padding-bottom:1px}
+.ts-ptbl td.ts-d{text-align:center}
+.ts-ptbl td.ul{text-decoration:underline}
+.ts-ptbl tbody tr:last-child td{border-bottom:1px solid #000}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -6971,7 +6985,7 @@ function viewHrTops(){
   const months=[...new Set(tpSorted().map(b=>(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   if(S.tpMon&&!months.includes(S.tpMon))S.tpMon='';
   return {after:()=>{tpBillsPaint();tcLoad(true)},body:`<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
-  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl"><button class="btn sec" onclick="hrLoad(['topspo','topsbranch'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button>${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
+  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl">${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
   <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
    <select onchange="S.tpBr=this.value;tpBillsPaint()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select>
    <select onchange="S.tpMon=this.value;tpBillsPaint()" aria-label="เดือน"><option value="">ทุกเดือน</option>${months.map(m=>`<option value="${m}" ${S.tpMon===m?'selected':''}>${TH_MONTHS[+m.slice(5,7)-1]} ${+m.slice(0,4)+543}</option>`).join('')}</select></div>
@@ -6991,7 +7005,7 @@ function tpBillsPaint(){
   <td class="tp-c-cu"><span class="tp-cu">${esc(b.customer||'ไม่ระบุชื่อ')}</span><span class="tp-pill" style="--bc:${col}"><i></i>${esc(b.branch||'ไม่ระบุ')}</span></td>
   <td class="c tp-c-n">${(b.items||[]).length}</td>
   <td class="r tp-c-t">${hrM(tpTotal(b))}</td>
-  <td class="r tp-c-a"><button class="btn sm sec" onclick="tpView('${b.id}')">ดูตัวอย่าง</button><button class="btn sm sec" onclick="tpDocx('${b.id}',this)">Word</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</td></tr>`}).join('')}
+  <td class="r tp-c-a"><button class="btn sm sec" onclick="tpView('${b.id}')">ดูตัวอย่าง</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</td></tr>`}).join('')}
  </tbody></table></div>`
   :`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`;
  const sum=document.getElementById('tpFltSum'),on=(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpMon||String(S.tpQ||'').trim();
@@ -7730,10 +7744,10 @@ function viewHrTopsStock(){
   if(!tbCan.view())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูสินค้าคงคลัง</p></div>';
   const years=[...new Set(tbBills().map(b=>b.date.slice(0,4)))].sort().reverse(),cy=String(new Date().getFullYear());
   if(S.tsY==null)S.tsY=years.includes(cy)?cy:(years[0]||'');if(S.tsY&&!years.includes(S.tsY))S.tsY=years[0]||'';
-  const data=tbStockData(S.tsY),tab=S.tsTab||'sum';if(S.tsP&&!data.some(p=>p.name===S.tsP))S.tsP='';
+  const data=tbStockData(S.tsY),tab='card';if(S.tsP&&!data.some(p=>p.name===S.tsP))S.tsP='';
   const tabs=`<div class="tb-tabs" role="tablist"><button role="tab" class="${tab==='sum'?'on':''}" onclick="S.tsTab='sum';hrRedraw()">สรุปคงเหลือ</button><button role="tab" class="${tab==='card'?'on':''}" onclick="S.tsTab='card';hrRedraw()">บัตรสินค้า (รายการรับ-จ่าย)</button></div>`;
   const yr=`<select onchange="S.tsY=this.value;hrRedraw()" aria-label="ปี"><option value="">ทุกปี</option>${years.map(y=>`<option value="${y}" ${S.tsY===y?'selected':''}>ปี ${+y+543}</option>`).join('')}</select>`;
-  const head=`<div class="tp-sechead"><h3>รายละเอียดสินค้าคงเหลือ <small class="sub">${esc(TB_CUST.name.replace(' (สำนักงานใหญ่)',''))} · ${S.tsY?'ระหว่างวันที่ 1 มกราคม '+(+S.tsY+543)+' ถึง 31 ธันวาคม '+(+S.tsY+543):'ทุกช่วงเวลา'}</small></h3><div class="tp-secctl">${yr}<button class="btn sec" onclick="tbStockXlsx()">${ic('dl',15)} Excel</button></div></div>`;
+  const head=`<div class="tp-sechead"><h3>รายละเอียดสินค้าคงเหลือ <small class="sub">${esc(TB_CUST.name.replace(' (สำนักงานใหญ่)',''))} · ${S.tsY?'ระหว่างวันที่ 1 มกราคม '+(+S.tsY+543)+' ถึง 31 ธันวาคม '+(+S.tsY+543):'ทุกช่วงเวลา'}</small></h3><div class="tp-secctl">${yr}<button class="btn" onclick="tsPrint(false,this)">${ic('print',15)} พิมพ์</button><button class="btn sec" onclick="tsPrint(true,this)">${ic('print',15)} พิมพ์ทุกสินค้า</button><button class="btn sec" onclick="tbStockXlsx()">${ic('dl',15)} Excel</button></div></div>`;
   let body='';
   if(!data.length)body=`<div class="tp-empty-card">ยังไม่มีรายการ — สินค้าคงคลังจะขึ้นเองเมื่อมีใบ PO Tops / บิลเงินสด</div>`;
   else if(tab==='sum'){const T=data.reduce((s,p)=>({bv:s.bv+p.bv,sv:s.sv+p.sv}),{bv:0,sv:0});
@@ -7748,7 +7762,7 @@ function viewHrTopsStock(){
    <div class="tp-tw"><table class="tp-tbl ts-card"><thead><tr><th rowspan="2">วันที่</th><th rowspan="2">ใบสำคัญ<br>เลขที่</th><th rowspan="2"></th><th colspan="3" class="c">รับ</th><th colspan="3" class="c">จ่าย</th><th colspan="3" class="c">คงเหลือ</th><th>อ้างอิง</th><th>รายการ</th></tr>
    <tr><th class="r">จำนวน</th><th class="r">ราคาต่อหน่วย</th><th class="r">มูลค่า</th><th class="r">จำนวน</th><th class="r">ราคาต่อหน่วย</th><th class="r">มูลค่า</th><th class="r">จำนวน</th><th class="r">ราคาต่อหน่วย</th><th class="r">มูลค่า</th><th>เลขที่บิลเงินสด / PO</th><th>ผู้จำหน่าย / สาขา</th></tr></thead><tbody>${rows}</tbody>
    <tfoot><tr><td colspan="3"><b>รวม</b></td><td class="r">${tbQ(p.bq)}</td><td></td><td class="r">${hrM(p.bv)}</td><td class="r">${tbQ(p.sq)}</td><td></td><td class="r">${hrM(p.sv)}</td><td class="r"><b>${tbQ(p.bq-p.sq)}</b></td><td></td><td class="r"><b>${hrM(p.bv-p.sv)}</b></td><td colspan="2"></td></tr></tfoot></table></div>`}
-  return `<div class="tp-ci"><div class="tp-listpanel">${head}${tabs}${body}</div></div>`;
+  return `<div class="tp-ci"><div class="tp-listpanel">${head}${body}</div></div>`;
  });
 }
 /* Excel: one sheet per product + "จำนวน" summary, same headings as the original workbook */
@@ -7762,6 +7776,29 @@ function tbStockXlsx(){const data=tbStockData(S.tsY);if(!data.length)return toas
  data.forEach((p,i)=>S2.push([i+1,tbCode(p.name),p.name+' ('+p.unit+')',tbR2(p.bq-p.sq),p.last,tbR2(p.bv-p.sv)]));S2.push(['รวม','','',tbR2(data.reduce((s,p)=>s+p.bq-p.sq,0)),'',tbR2(data.reduce((s,p)=>s+p.bv-p.sv,0))]);
  const ws=XLSX.utils.aoa_to_sheet(S2);ws['!cols']=[{wch:8},{wch:12},{wch:34},{wch:10},{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,ws,sn('จำนวน'));
  XLSX.writeFile(wb,'สินค้าคงคลัง'+(yTH?'_'+yTH:'')+'.xlsx')}
+/* print: stock card like the original Excel (yellow header, A4 landscape), 20 dates per page */
+const tsDateCE=d=>{const [y,m,dd]=String(d).split('-');return (+dd)+'/'+(+m)+'/'+y};
+function tsPage(p,rows,yTH){const n=v=>hrM(v);
+ return `<article class="ts-doc"><div class="ts-band"><div>รายละเอียดสินค้าคงเหลือ</div><div>ห้างหุ้นส่วนจำกัด คุณลำยอง</div><div>${yTH?`ระหว่างวันที่ 1 มกราคม ${yTH} ถึง 31 ธันวาคม ${yTH}`:'ทุกช่วงเวลา'}</div></div>
+ <div class="ts-code"><span>รหัสสินค้า</span><span>${esc(tbCode(p.name)||'-')}</span><span>${esc(p.name)}</span></div>
+ <table class="ts-ptbl"><colgroup><col style="width:8%"><col style="width:6%"><col style="width:4%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:5%"><col style="width:5%"><col style="width:9%"></colgroup>
+ <thead><tr><th>วันที่</th><th>ใบสำคัญ</th><th></th><th colspan="3">รับ</th><th colspan="3">จ่าย</th><th colspan="3">คงเหลือ</th><th>อ้างอิง</th><th>เลขที่</th><th>รายการ</th></tr>
+ <tr><th></th><th>เลขที่</th><th></th><th>จำนวน</th><th>ราคาต่อหน่วย</th><th>มูลค่า</th><th>จำนวน</th><th>ราคาต่อหน่วย</th><th>มูลค่า</th><th>จำนวน</th><th>ราคาต่อหน่วย</th><th>มูลค่า</th><th></th><th class="red">บิลซื้อ</th><th class="red">ชื่อ ผู้จำหน่ายสินค้า</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="ts-b"><td class="ts-d">${tsDateCE(r.date)}</td><td class="c">-</td><td class="r">ซื้อ</td><td class="r ul">${n(r.q)}</td><td class="r">${n(r.price)}</td><td class="r">${n(r.v)}</td><td></td><td></td><td></td><td class="r">${n(r.q)}</td><td class="r">${n(r.price)}</td><td class="r">${n(r.v)}</td><td></td><td></td><td></td></tr>
+ <tr class="ts-s"><td></td><td></td><td class="r">ขาย</td><td></td><td></td><td></td><td class="r">${n(r.q)}</td><td class="r">${n(r.price)}</td><td class="r">${n(r.v)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
+ </tbody></table></article>`}
+async function tsPrint(all,btn){const data=tbStockData(S.tsY);if(!data.length)return toast('ไม่มีข้อมูลให้พิมพ์','err');
+ const list=all?data:[data.find(x=>x.name===S.tsP)||data[0]],yTH=S.tsY?+S.tsY+543:'';
+ const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
+ await hrBusy(btn,async()=>{try{
+  await Promise.all([tpLib('h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas),tpLib('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF)]);
+  const pages=[];list.forEach(p=>{for(let i=0;i<Math.max(1,p.rows.length);i+=20)pages.push(tsPage(p,p.rows.slice(i,i+20),yTH))});
+  const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=pages.join('');document.body.appendChild(box);
+  let blob;try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});const els=[...box.querySelectorAll('.ts-doc')];
+   for(let i=0;i<els.length;i++){const c=await window.html2canvas(els[i],{scale:2,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage('a4','landscape');let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',(297-W)/2,5,W,H,undefined,'FAST')}
+   pdf.setProperties({title:'สินค้าคงคลัง'});blob=pdf.output('blob')}finally{box.remove()}
+  const url=URL.createObjectURL(blob);if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download='สินค้าคงคลัง'+(all?'':'_'+list[0].name)+'.pdf';document.body.appendChild(a);a.click();a.remove()}
+  setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
 HR_VIEWS.hrTopsBuy=viewHrTopsBuy;HR_VIEWS.hrTopsStock=viewHrTopsStock;
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
