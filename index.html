@@ -7757,7 +7757,7 @@ function viewHrTopsBuy(){
   return {after:()=>{tbListPaint();if(!S.tbPrepped){S.tbPrepped=1;tbPrep().then(ch=>{if(ch&&(location.hash.slice(1)||'').split('/')[0]==='hrTopsBuy')viewHrTopsBuy()})}},body:`<div class="tp-ci">
   <div id="tbKpi"></div>
   <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลเงินสด <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">สร้างอัตโนมัติจากใบ PO Tops (รวมทุกสาขาต่อวัน)</small></h3></div>
-  <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tbQ" type="search" placeholder="ค้นหาเลขที่บิลเงินสด เลข PO หรือสินค้า" value="${esc(S.tbQ||'')}" oninput="S.tbQ=this.value;tbListPaint()" aria-label="ค้นหา"></div>
+  <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tbQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tbQ||'')}" oninput="S.tbQ=this.value;tbListPaint()" aria-label="ค้นหา"></div>
    <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tbFrom||''}" onchange="S.tbFrom=this.value;tbListPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tbTo||''}" onchange="S.tbTo=this.value;tbListPaint()"></label></div>
   <div class="tp-flt-sum" id="tbSum"></div><div class="tp-bills" id="tbList"></div></div></div>`};
  });
@@ -7792,7 +7792,7 @@ const tbDateTH=d=>{if(!d)return '';const [y,m,dd]=String(d).split('-');return (+
 function tbHalf(b,lines){const rows=Math.max(14,lines.length),tot=tbR2(lines.reduce((s,l)=>s+l.amount,0));
  return `<section class="tb-half"><div class="tb-top"><div class="tb-shop"><div><span>ร้าน</span><b>${esc(b.sup.name)}</b></div><div><span></span><b>${esc(b.sup.line||'')}</b></div><div class="tb-addr"><span>ที่อยู่</span><b>${esc(b.sup.addr||'')}</b></div></div><div class="tb-badge">บิลเงินสด</div></div>
  <div class="tb-boxes"><div class="tb-cbox"><div><b>ชื่อลูกค้า / Customers:</b> <span>${esc(TB_CUST.name)}</span></div><div><b>ที่อยู่ / Address:</b> <span class="tb-ad">${esc(TB_CUST.addr)}</span></div><div><b>เลขประจำตัวผู้เสียภาษีอากร</b> <span>${TB_CUST.tax}</span></div></div>
-  <div class="tb-nbox"><div><b>เลขที่ / No.</b> <span>${esc(b.no)}</span></div><div><b>วันที่ / Date</b> <span>${tbDateTH(b.date)}</span></div></div></div>
+  <div class="tb-nbox"><div><b>เลขที่ / No.</b> <span></span></div><div><b>วันที่ / Date</b> <span>${tbDateTH(b.date)}</span></div></div></div>
  <table class="tb-ptbl"><colgroup><col style="width:8%"><col style="width:51%"><col style="width:11%"><col style="width:11%"><col style="width:19%"></colgroup>
  <thead><tr><th>ลำดับที่<br>Item</th><th>รายการ<br>Descriptions</th><th>จำนวน<br>Quantity</th><th>หน่วยละ<br>Unit price</th><th>จำนวนเงิน<br>Amount</th></tr></thead><tbody>
  ${Array.from({length:rows},(_,i)=>{const l=lines[i];return l?`<tr><td class="c">${i+1}</td><td>${esc(l.name)}${l.kg?'':' ('+esc(l.unit)+')'}</td><td class="r">${l.qty?hrM(l.qty):''}</td><td class="r">${l.price>0?hrM(l.price):''}</td><td class="r">${l.amount?hrM(l.amount):'-'}</td></tr>`:'<tr><td>&nbsp;</td><td></td><td></td><td></td><td class="r">-</td></tr>'}).join('')}
@@ -7800,12 +7800,12 @@ function tbHalf(b,lines){const rows=Math.max(14,lines.length),tot=tbR2(lines.red
  <div class="tb-sign"><span class="tb-sl"></span><span>ผู้รับเงิน</span></div></section>`}
 const tbPaper=b=>`<article class="tb-doc">${tbHalf(b,b.pack)}${tbHalf(b,b.kg)}</article>`;
 function tbView(d){const b=tbFind(d);if(!b)return;S.tbViewD=d;
- modal('บิลเงินสด '+esc(b.no)+' · '+tpDate(b.date),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tbPrint(S.tbViewD,this)">${ic('print')} พิมพ์ PDF</button><button class="btn sec" onclick="tbXlsx(S.tbViewD)">${ic('dl')} Excel</button>${tbCan.edit()?`<button class="btn sec" onclick="tbEdit(S.tbViewD)">${ic('edit')} แก้ไขราคา</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div>
+ modal('บิลเงินสด · '+tpDate(b.date),`<div class="btns hr-prev-bar no-print"><button class="btn" onclick="tbPrint(S.tbViewD,this)">${ic('print')} พิมพ์ PDF</button><button class="btn sec" onclick="tbXlsx(S.tbViewD)">${ic('dl')} Excel</button>${tbCan.edit()?`<button class="btn sec" onclick="tbEdit(S.tbViewD)">${ic('edit')} แก้ไขราคา</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div>
   ${b.missing?`<p class="tb-warnbar">ยังไม่มีราคาซื้อ ${b.missing} รายการ — กด “แก้ไขราคา” เพื่อใส่ราคา</p>`:''}
   <div class="hr-prev tb-prev">${tbPaper(b)}</div>`,{wide:true,center:true,cls:'tpd-modal'});tbFitPrev();
 }
 function tbEdit(d){const b=tbFind(d);if(!b||!tbCan.edit())return;S.tbEditD=d;
- modal('แก้ไขบิลเงินสด · '+tpDate(b.date),`<div class="grid2"><div class="field"><label for="tb_no">เลขที่บิลเงินสด</label><input id="tb_no" value="${esc(b.no)}" maxlength="40"></div><div class="field"><label for="tb_sn">ผู้จำหน่าย (ร้าน)</label><input id="tb_sn" value="${esc(b.sup.name)}" maxlength="120"></div></div>
+ modal('แก้ไขบิลเงินสด · '+tpDate(b.date),`<div class="field"><label for="tb_sn">ผู้จำหน่าย (ร้าน)</label><input id="tb_sn" value="${esc(b.sup.name)}" maxlength="120"></div>
   <div class="field"><label for="tb_sl">รายละเอียดร้าน / เบอร์โทร</label><input id="tb_sl" value="${esc(b.sup.line||'')}" maxlength="160"></div>
   <div class="field"><label for="tb_sa">ที่อยู่ร้าน</label><input id="tb_sa" value="${esc(b.sup.addr||'')}" maxlength="200"></div>
   <p class="sub">จำนวนดึงจากใบ PO Tops ของวันที่ ${tpDate(b.date)} อัตโนมัติ (แก้ที่ใบ PO) · แก้ได้เฉพาะราคาซื้อต่อหน่วย</p>
@@ -7818,7 +7818,7 @@ function tbEditSum(){let t=0;document.querySelectorAll('.tb-pin').forEach(i=>{co
 function tbSave(){const d=S.tbEditD,b=tbFind(d);if(!b)return;const prices=Object.assign({},b.rec.prices||{});let bad='';
  document.querySelectorAll('.tb-pin').forEach(i=>{const raw=String(i.value).trim(),v=raw===''?0:Number(raw);if(!isFinite(v)||v<0)bad=i.dataset.n;else prices[i.dataset.n]=tbR2(v)});
  if(bad)return toast('ราคาของ '+bad+' ต้องเป็นตัวเลข 0 ขึ้นไป','err');
- const no=$('#tb_no').value.trim()||tbNoOf(d),sup={name:$('#tb_sn').value.trim()||TB_SUP.name,line:$('#tb_sl').value.trim(),addr:$('#tb_sa').value.trim()};
+ const no=b.no,sup={name:$('#tb_sn').value.trim()||TB_SUP.name,line:$('#tb_sl').value.trim(),addr:$('#tb_sa').value.trim()};
  const row={date:d,no,sup,note:b.note,prices};if(b.rec.id){row.id=b.rec.id;row._rev=b.rec._rev}
  hrBusy($('#tb_save'),async()=>{await hrSave('topsbuy',row);closeModal();toast('บันทึกบิลเงินสดแล้ว');hrRedraw()})}
 /* print: PDF, A4 landscape, both halves on one page (no browser header / footer) */
@@ -7827,17 +7827,17 @@ async function tbPdfBlob(b){
  const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=tbPaper(b);document.body.appendChild(box);
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const el=box.querySelector('.tb-doc');
   const c=await window.html2canvas(el,{scale:2.5,backgroundColor:'#ffffff',logging:false});const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
-  let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',(297-W)/2,(210-H)/2,W,H,undefined,'FAST');pdf.setProperties({title:'บิลเงินสด '+b.no});return pdf.output('blob')}
+  let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',(297-W)/2,(210-H)/2,W,H,undefined,'FAST');pdf.setProperties({title:'บิลเงินสด '+tpDate(b.date)});return pdf.output('blob')}
  finally{box.remove()}}
 async function tbPrint(d,btn){const b=tbFind(d);if(!b)return;
  const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
  await hrBusy(btn,async()=>{try{const url=URL.createObjectURL(await tbPdfBlob(b));
-  if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download='บิลเงินสด_'+b.no+'.pdf';document.body.appendChild(a);a.click();a.remove()}
+  if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download='บิลเงินสด_'+tbSheetName(b)+'.pdf';document.body.appendChild(a);a.click();a.remove()}
   setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
 /* Excel: same grid as the original file (A–I สินค้าแพ็ค, K–S สินค้ากิโลกรัม) */
 function tbSheet(b){const A=[],put=(r,c,v)=>{A[r]=A[r]||[];A[r][c]=v};
  [[0,b.pack],[10,b.kg]].forEach(([o,ls])=>{put(0,o,'ร้าน');put(0,o+1,b.sup.name);put(1,o+1,b.sup.line||'');put(2,o,'ที่อยู่');put(2,o+1,b.sup.addr||'');
-  put(4,o,'  ชื่อลูกค้า / Customers:');put(4,o+3,TB_CUST.name);put(4,o+7,'เลขที่ / No.');put(4,o+8,b.no);put(6,o,'  ที่อยู่ / Address:');put(6,o+3,TB_CUST.addr);put(6,o+7,'วันที่ / Date');put(6,o+8,tpDate(b.date));
+  put(4,o,'  ชื่อลูกค้า / Customers:');put(4,o+3,TB_CUST.name);put(4,o+7,'เลขที่ / No.');put(6,o,'  ที่อยู่ / Address:');put(6,o+3,TB_CUST.addr);put(6,o+7,'วันที่ / Date');put(6,o+8,tpDate(b.date));
   put(8,o,'  เลขประจำตัวผู้เสียภาษีอากร');put(8,o+4,TB_CUST.tax);
   ['ลำดับที่','รายการ',,,,,'จำนวน','หน่วยละ','จำนวนเงิน'].forEach((h,i)=>h&&put(10,o+i,h));['Item','Descriptions',,,,,'Quantity','Unit price','Amount'].forEach((h,i)=>h&&put(11,o+i,h));
   ls.forEach((l,i)=>{put(12+i,o,i+1);put(12+i,o+2,l.name+' ('+l.unit+')');put(12+i,o+6,l.qty);put(12+i,o+7,l.price);put(12+i,o+8,l.amount)});
@@ -7845,7 +7845,7 @@ function tbSheet(b){const A=[],put=(r,c,v)=>{A[r]=A[r]||[];A[r][c]=v};
  for(let i=0;i<A.length;i++)A[i]=A[i]||[];const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:8},{wch:4},{wch:34},{wch:4},{wch:6},{wch:4},{wch:10},{wch:10},{wch:12},{wch:3},{wch:8},{wch:4},{wch:30},{wch:4},{wch:6},{wch:4},{wch:10},{wch:10},{wch:12}];return ws}
 const tbSheetName=b=>{const [y,m,d]=b.date.split('-');return (+d)+'-'+m+'-'+String(+y+543).slice(2)};
 function tbXlsx(d){const b=tbFind(d);if(!b)return;if(!window.XLSX)return toast('ตัวสร้างไฟล์ Excel ยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง','err');
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,tbSheet(b),tbSheetName(b));XLSX.writeFile(wb,'บิลเงินสด_'+b.no+'.xlsx')}
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,tbSheet(b),tbSheetName(b));XLSX.writeFile(wb,'บิลเงินสด_'+tbSheetName(b)+'.xlsx')}
 function tbXlsxAll(){const list=tbFiltered();if(!list.length)return toast('ไม่มีบิลเงินสดให้ส่งออก','err');if(!window.XLSX)return toast('ตัวสร้างไฟล์ Excel ยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง','err');
  const wb=XLSX.utils.book_new(),used=new Set();list.forEach(b=>{let n=tbSheetName(b),k=n,i=2;while(used.has(k))k=n+'('+(i++)+')';used.add(k);XLSX.utils.book_append_sheet(wb,tbSheet(b),k)});
  XLSX.writeFile(wb,'บิลเงินสด'+(S.tbMon?'_'+S.tbMon:'')+'.xlsx')}
@@ -7857,8 +7857,8 @@ const tsIn=(d,f)=>(!f.from||d>=f.from)&&(!f.to||d<=f.to);
 /* all movements per product name, oldest first, with the running balance (computed over every date, so the period shows true balances) */
 function tsLedger(){const map={};
  tbBills().forEach(b=>b.lines.forEach(l=>{const p=map[l.name]=map[l.name]||{name:l.name,unit:l.unit,kg:l.kg,mv:[]};
-  p.mv.push({key:b.date+'|in',date:b.date,type:'in',doc:b.no,q:l.qty,price:l.price,v:l.amount,ref:b.no,who:b.sup.name});
-  l.parts.forEach((x,i)=>{const q=tbR2(x.qty);p.mv.push({key:b.date+'|out|'+i+'|'+x.no,date:b.date,type:'out',doc:x.no?'PO-'+x.no:'-',q,price:l.price,v:tbR2(q*l.price),ref:b.no,who:x.branch||'-'})})}));
+  p.mv.push({key:b.date+'|in',date:b.date,type:'in',doc:'บิลเงินสด '+tbSD(b.date),q:l.qty,price:l.price,v:l.amount,ref:'บิลเงินสด '+tbSD(b.date),who:b.sup.name});
+  l.parts.forEach((x,i)=>{const q=tbR2(x.qty);p.mv.push({key:b.date+'|out|'+i+'|'+x.no,date:b.date,type:'out',doc:x.no?'PO-'+x.no:'-',q,price:l.price,v:tbR2(q*l.price),ref:'บิลเงินสด '+tbSD(b.date),who:x.branch||'-'})})}));
  Object.values(map).forEach(p=>{let q=0,v=0;p.mv.forEach(m=>{if(m.type==='in'){q=tbR2(q+m.q);v=tbR2(v+m.v)}else{q=tbR2(q-m.q);v=tbR2(v-m.v)}m.bq=q;m.bv=Math.abs(v)<0.005?0:v;m.bp=q>0?tbR2(v/q):m.price})});
  return map}
 /* level-1 rows: product master (สินค้าแพ็ค / สินค้ากิโลกรัม) + any item that only appears on a PO */
