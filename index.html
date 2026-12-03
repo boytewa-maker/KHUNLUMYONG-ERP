@@ -7800,8 +7800,10 @@ const tbCan={view:()=>hrCan.tops(),edit:()=>hrCan.topsEdit()};
 const tbRec=d=>hrRows('topsbuy').filter(r=>r.date===d).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0];
 
 /* PO Tops → per-date totals: {date:{date,pos:[bill],items:{name:{qty,amount,parts:[{branch,no,qty}]}}}} */
+/* the goods are bought the day before the PO date (delivery), so บิลเงินสด / สินค้าคงคลัง use PO date − 1 day */
+function tbBuyDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));if(!m)return d;const x=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1));return x.toISOString().slice(0,10)}
 function tbDays(){const out={};
- tpSorted().forEach(b=>{if(!b.date)return;const d=out[b.date]=out[b.date]||{date:b.date,pos:[],items:{}};d.pos.push(b);
+ tpSorted().forEach(b=>{if(!b.date)return;const bd=tbBuyDate(b.date),d=out[bd]=out[bd]||{date:bd,pos:[],items:{}};d.pos.push(b);
   (b.items||[]).forEach(it=>{const n=String(it.name||'').trim(),q=hrN(it.qty);if(!n||!q)return;const x=d.items[n]=d.items[n]||{qty:0,amount:0,parts:[]};x.qty=tbR2(x.qty+q);x.amount+=hrN(it.amount);x.parts.push({branch:b.branch||'',no:b.orderNo||'',qty:q})})});
  return out}
 /* default purchase price: ต้นทุนจริง when this account can read it, else the last price used on a บิลเงินสด */
@@ -7822,7 +7824,7 @@ async function tbEnsure(dates){if(!tbCan.edit()||tbSyncing)return 0;tbSyncing=tr
    const row={date:d,no:r.no||b.no,sup:r.sup||Object.assign({},TB_SUP),note:r.note||'',prices};if(r.id){row.id=r.id;row._rev=r._rev}
    try{await hrSave('topsbuy',row);n++}catch(e){if(!/CONFLICT/.test(e.message||''))throw e}}}
  finally{tbSyncing=false}return n}
-async function tbAfterPo(dates){try{await hrLoad(['topsbuy']);await tcLoad(true);if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});await tbEnsure(dates)}catch(e){}}
+async function tbAfterPo(dates){try{await hrLoad(['topsbuy']);await tcLoad(true);if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});await tbEnsure((dates||[]).filter(Boolean).map(tbBuyDate))}catch(e){}}
 async function tbPrep(){await tcLoad(true);if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});
  const ds=tbBills().filter(b=>b.unsaved).map(b=>b.date);if(ds.length&&await tbEnsure(ds))return true;return false}
 
@@ -7833,7 +7835,7 @@ function viewHrTopsBuy(){
   S.tbMon='';
   return {after:()=>{tbListPaint();if(!S.tbPrepped){S.tbPrepped=1;tbPrep().then(ch=>{if(ch&&(location.hash.slice(1)||'').split('/')[0]==='hrTopsBuy')viewHrTopsBuy()})}},body:`<div class="tp-ci">
   <div id="tbKpi"></div>
-  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลเงินสด <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">สร้างอัตโนมัติจากใบ PO Tops (รวมทุกสาขาต่อวัน)</small></h3></div>
+  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลเงินสด <span class="ts-chip">ราคา: ต้นทุนจริง</span> <small class="sub">สร้างอัตโนมัติจากใบ PO Tops ของวันถัดไป (ซื้อก่อนส่ง 1 วัน รวมทุกสาขา)</small></h3></div>
   <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tbQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tbQ||'')}" oninput="S.tbQ=this.value;tbListPaint()" aria-label="ค้นหา"></div>
    <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tbFrom||''}" onchange="S.tbFrom=this.value;tbListPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tbTo||''}" onchange="S.tbTo=this.value;tbListPaint()"></label></div>
   <div class="tp-flt-sum" id="tbSum"></div><div class="tp-bills" id="tbList"></div></div></div>`};
@@ -7846,10 +7848,10 @@ function tbListPaint(){
  const buy=list.reduce((s,b)=>s+b.total,0),sale=list.reduce((s,b)=>s+b.sale,0),gp=sale-buy;
  const card=(icon,l,v,s,cls,col)=>`<div class="tp-stat ${cls||''}"><span class="tp-sico ${col||''}">${ic(icon,22)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v}</div><div class="tp-stat-s">${s||'&nbsp;'}</div></div></div>`;
  const k=document.getElementById('tbKpi');if(k)k.innerHTML=`<div class="tp-stats tp-stats4">${card('docs','จำนวนบิลเงินสด',list.length,list[0]?'ล่าสุด '+tpDate(list[0].date):'','','c-blue')}${card('cart','ยอดซื้อรวม',hrM(buy),'บาท','hl')}${card('money','ยอดขาย Tops (ใบ PO)',hrM(sale),'บาท','','c-orange')}${card('rep','กำไรขั้นต้น',hrM(gp),sale?(gp/sale*100).toFixed(1)+'% ของยอดขาย':'บาท','','c-purple')}</div>`;
- el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tb-tbl"><thead><tr><th>วันที่</th><th>ใบ PO Tops ที่รวม</th><th class="r">สินค้าแพ็ค</th><th class="r">สินค้ากิโลกรัม</th><th class="r">ยอดซื้อ (บาท)</th><th class="r">ยอดขาย / กำไร</th><th class="r"></th></tr></thead><tbody>
+ el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tb-tbl"><thead><tr><th>วันที่</th><th>ใบ PO Tops ที่รวม (วันส่ง)</th><th class="r">สินค้าแพ็ค</th><th class="r">สินค้ากิโลกรัม</th><th class="r">ยอดซื้อ (บาท)</th><th class="r">ยอดขาย / กำไร</th><th class="r"></th></tr></thead><tbody>
  ${list.map(b=>{const gp=b.sale-b.total;return `<tr class="tp-click" tabindex="0" title="ดูบิลเงินสด" onclick="if(!event.target.closest('button'))tbView('${b.date}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tbView('${b.date}')}">
   <td class="tp-c-no"><b>${tpDate(b.date)}</b></td>
-  <td><div class="tb-pos">${b.pos.map(p=>`<span class="tp-pill" style="--bc:${tpColor(p.branch)}"><i></i>${p.orderNo?'PO-'+esc(p.orderNo):'—'} · ${esc(p.branch||'')}</span>`).join('')}</div></td>
+  <td><div class="tb-pos">${b.pos.map(p=>`<span class="tp-pill" style="--bc:${tpColor(p.branch)}"><i></i>${p.orderNo?'PO-'+esc(p.orderNo):'—'} · ${esc(p.branch||'')} · ${tbSD(p.date)}</span>`).join('')}</div></td>
   <td class="r">${hrM(b.packT)}<small class="tb-sm">${b.pack.length} รายการ</small></td>
   <td class="r">${hrM(b.kgT)}<small class="tb-sm">${b.kg.length} รายการ</small></td>
   <td class="r tp-c-t">${hrM(b.total)}${b.missing?`<small class="tb-warn">ยังไม่มีราคา ${b.missing} รายการ</small>`:''}</td>
