@@ -2147,7 +2147,7 @@ tr.ac-on td{background:#F1F8F5}
 .nav a .nav-sub{display:block;font-size:11px;font-weight:500;color:#718096;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav a .nav-t{min-width:0}
 .nav a .nav-pill{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#EAF9D8;color:#0E9E7A;white-space:nowrap}
-.nav a .nav-pill.top{background:#E7EFFA;color:#3478D4}
+.nav a .nav-pill.ptop{background:#E7EFFA;color:#3478D4}
 .nav a.on .nav-sub{color:#12AE87}
 .side-mini .nav a .nav-pill,.side-mini .nav a .nav-sub{display:none}
 /* เบิกค่าใช้จ่าย */
@@ -2211,6 +2211,10 @@ tr.ac-on td{background:#F1F8F5}
 .tp-oneline .ts-date input{min-width:0!important;width:138px!important}
 .tp-oneline .tp-secctl{flex:0 0 auto;white-space:nowrap}
 @media (max-width:1560px){.tp-sechead.tp-oneline{flex-wrap:wrap}.tp-oneline .tp-flt-in{order:3;flex-basis:100%}.tp-oneline .tp-secctl{margin-left:auto}}
+.tp-open{font-size:22px;color:#A0AEC0;padding-right:6px}.tp-click:hover .tp-open{color:var(--c-primary)}
+.nav a .nav-pill{align-self:center}
+
+.nav a:has(.nav-pill){align-items:center}.nav a .nav-pill{margin-top:0!important;position:static!important}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2490,7 +2494,7 @@ body .side .logo,.ec-logo{background:var(--g-primary)!important;color:#fff!impor
 .ts-type.in{background:var(--c-success-bg)!important;color:var(--c-success)!important}.ts-type.out{background:var(--c-warning-bg)!important;color:var(--c-warning)!important}
 .ts-in{color:var(--c-success)!important}.ts-out{color:var(--c-warning)!important}
 .ts-chip{background:var(--c-mint)!important;border-color:var(--c-mint-2)!important;color:var(--c-deep)!important}
-.ts-chip.top,.nav a .nav-pill.top{background:var(--c-info-bg)!important;color:var(--c-info)!important;border-color:#CFE0F6!important}
+.ts-chip.top,.nav a .nav-pill.ptop{background:var(--c-info-bg)!important;color:var(--c-info)!important;border-color:#CFE0F6!important}
 .nav a .nav-pill{background:var(--c-mint)!important;color:var(--c-deep)!important}
 .tb-pos-t{color:var(--c-success)!important}.tb-neg{color:var(--c-danger)!important}
 /* a small lime marker for key figures */
@@ -3686,7 +3690,7 @@ function layout(route,title,body,extra){
   if(n[4]==='hidden'||!routeAllowed(n[1]))continue;
   const badge=n[1]==='warehouses'&&reN&&routeAllowed('reorder')?`<span class="badge nav-lowb" role="link" tabindex="0" title="สินค้าใกล้หมด ${reN} รายการ — กดเพื่อดู" aria-label="สินค้าใกล้หมด ${reN} รายการ" onclick="event.preventDefault();event.stopPropagation();closeSide();go('reorder')">${reN>99?'99+':reN}</span>`:(()=>{const k=n[1]==='reqApprove'?(can('approve')?rqWhTodo().length:0):n[1]==='salesReq'?rqProdTodo().length:n[1]==='issueCenter'&&!can('out')&&!can('reqAck')?rqMineUnseen().length:0;return k?`<span class="badge alert" title="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ" aria-label="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ">${k>99?'99+':k}</span>`:''})();
   if(DEV_ROUTES.has(n[1])){nav+=secBuf+`<span class="nav-dis" aria-disabled="true" title="${esc(n[3])} — กำลังพัฒนา">${ic(n[2])}<span class="nav-t">${n[3]}</span><span class="dev-tag">กำลังพัฒนา</span></span>`;secBuf='';continue}
-  nav+=secBuf+`<a href="#${n[1]}" class="${activeTab===n[1]?'on':''}" ${activeTab===n[1]?'aria-current="page"':''} title="${esc(n[3])}" onclick="closeSide()">${ic(n[2])}<span class="nav-t">${NAV_SUB[n[1]]?`<b class="nav-tt">${n[3]}</b><small class="nav-sub">${NAV_SUB[n[1]]}</small>`:n[3]}</span>${NAV_COST[n[1]]?`<span class="nav-pill ${NAV_COST[n[1]]==='ต้นทุน TOP'?'top':''}">${NAV_COST[n[1]]}</span>`:''}${DEV_ROUTES.has(n[1])?'<span class="dev-tag">กำลังพัฒนา</span>':''}${badge}</a>`;secBuf='';
+  nav+=secBuf+`<a href="#${n[1]}" class="${activeTab===n[1]?'on':''}" ${activeTab===n[1]?'aria-current="page"':''} title="${esc(n[3])}" onclick="closeSide()">${ic(n[2])}<span class="nav-t">${NAV_SUB[n[1]]?`<b class="nav-tt">${n[3]}</b><small class="nav-sub">${NAV_SUB[n[1]]}</small>`:n[3]}</span>${NAV_COST[n[1]]?`<span class="nav-pill ${NAV_COST[n[1]]==='ต้นทุน TOP'?'ptop':''}">${NAV_COST[n[1]]}</span>`:''}${DEV_ROUTES.has(n[1])?'<span class="dev-tag">กำลังพัฒนา</span>':''}${badge}</a>`;secBuf='';
  }
  const outR=can('out')?['out','out','เบิก','out']:[rqHome(),'req','ขอเบิก','request'];
  const bn=[['dashboard','home','หน้าแรก','dash'],['warehouses','box','คลัง','products'],['scan','scan','สแกน','scan'],outR,['menu','menu','เมนู','dash']];
@@ -5900,7 +5904,7 @@ function exportTable(id,name){const t=document.getElementById(id);if(!t)return;c
 /* ---------- scan ---------- */
 /* features shown as "in development" (pages kept, entry shows a notice) */
 const NAV_COST={hrTops:'ต้นทุน TOP',hrTopsBuy:'ต้นทุนจริง',hrTopsStock:'ต้นทุนจริง'};
-const NAV_SUB={hrTops:'จัดการใบสั่งซื้อ TOPS',hrTopsBuy:'จัดการบิลและรายการซื้อ',hrTopsStock:'ตรวจสอบยอดและความเคลื่อนไหว'};
+const NAV_SUB={};
 const DEV_ROUTES=new Set([]);
 function viewDevNotice(route,title,desc){closeModal();$('#app').innerHTML=layout(route,title,`<section class="dev-box"><div class="dev-ic">${ic(route==='scan'?'scan':route==='transfer'?'tf':'qr',30)}</div><span class="dev-tag lg">กำลังพัฒนา</span><h2>${esc(title)}</h2><p>${esc(desc)}</p><p class="dt-muted">ฟังก์ชันนี้ยังไม่เปิดให้ใช้งาน ระหว่างนี้ข้อมูลสินค้าและ SKU ใช้งานได้ตามปกติ</p><button class="btn sec" onclick="go('warehouses')">${ic('box',16)} ไปหน้าคลังสินค้า</button></section>`)}
 function viewScan(){if(DEV_ROUTES.has('scan'))return viewDevNotice('scan','สแกนสินค้า','สแกน QR / Barcode เพื่อเปิดข้อมูลสินค้าและทำรายการ');
@@ -7193,7 +7197,7 @@ function tpBillsPaint(){
   <td class="tp-c-cu"><span class="tp-cu">${esc(b.customer||'ไม่ระบุชื่อ')}</span><span class="tp-pill" style="--bc:${col}"><i></i>${esc(b.branch||'ไม่ระบุ')}</span></td>
   <td class="c tp-c-n">${(b.items||[]).length}</td>
   <td class="r tp-c-t">${hrM(tpTotal(b))}</td>
-  <td class="r tp-c-a"><button class="btn sm sec" onclick="tpView('${b.id}')">ดูตัวอย่าง</button>${canEdit?`<button class="btn sm sec tp-del" onclick="tpDel('${b.id}')">ลบ</button>`:''}</td></tr>`}).join('')}
+  <td class="r tp-c-a"><span class="tp-open">›</span></td></tr>`}).join('')}
  </tbody></table></div>`
   :`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`;
  const sum=document.getElementById('tpFltSum'),on=(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpMon||S.tpFrom||S.tpTo||String(S.tpQ||'').trim();
@@ -7461,7 +7465,7 @@ function tpDetail(id){
   ${(b.items||[]).map((it,i)=>`<tr><td class="c sub">${i+1}</td><td>${esc(it.name)}</td><td class="num">${hrM(it.qty)} <small class="sub">${tpUnit(it.name)}</small></td><td class="num">${hrM(it.unitPrice)}</td><td class="num"><b>${hrM(it.amount)}</b></td></tr>`).join('')}
   </tbody><tfoot><tr><td colspan="4" class="tpd-baht">${esc(tpBahtText(tot))}</td><td class="num"><b>${hrM(tot)}</b></td></tr></tfoot></table></div>
   <div class="tpd-actions">${canEdit?`<button class="btn sec tp-del" onclick="tpDel('${b.id}')">${ic('trash',15)} ลบบิล</button>`:''}<span class="tpd-sp"></span>
-   <button class="btn sec" onclick="tpDocx('${b.id}',this)">${ic('dl',15)} Word</button><button class="btn sec" onclick="tpView('${b.id}')">${ic('print',15)} ดูตัวอย่าง / พิมพ์</button>${canEdit?`<button class="btn" onclick="tpEdit('${b.id}')">${ic('edit',15)} แก้ไขบิล</button>`:''}</div></div>`,{wide:true,center:true,cls:'tpd-modal'});
+   <button class="btn sec" onclick="tpDocx('${b.id}',this)">${ic('dl',15)} Word</button><button class="btn sec" onclick="tpPrint('${b.id}',this)">${ic('print',15)} พิมพ์</button>${canEdit?`<button class="btn" onclick="tpEdit('${b.id}')">${ic('edit',15)} แก้ไขบิล</button>`:''}</div></div>`,{wide:true,center:true,cls:'tpd-modal'});
 }
 
 /* ===================== สินค้าและต้นทุน (product master + actual / Top cost) — no link to stock quantities ===================== */
@@ -7838,17 +7842,16 @@ function tbListPaint(){
  const el=document.getElementById('tbList');if(!el)return;const list=tbFiltered().reverse(),all=Object.keys(tbDays()).length;
  const buy=list.reduce((s,b)=>s+b.total,0),sale=list.reduce((s,b)=>s+b.sale,0),gp=sale-buy;
  const card=(icon,l,v,s,cls,col)=>`<div class="tp-stat ${cls||''}"><span class="tp-sico ${col||''}">${ic(icon,22)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v}</div><div class="tp-stat-s">${s||'&nbsp;'}</div></div></div>`;
- const k=document.getElementById('tbKpi');if(k)k.innerHTML=`<div class="tp-stats">${card('docs','จำนวนบิลเงินสด',list.length,list[0]?'ล่าสุด '+tpDate(list[0].date):'','','c-blue')}${card('cart','ยอดซื้อรวม',hrM(buy),'บาท','hl')}${card('money','ยอดขาย Tops (ใบ PO)',hrM(sale),'บาท','','c-orange')}${card('rep','กำไรขั้นต้น',hrM(gp),sale?(gp/sale*100).toFixed(1)+'% ของยอดขาย':'บาท','','c-purple')}</div>`;
- el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tb-tbl"><thead><tr><th>วันที่</th><th>ผู้จำหน่าย</th><th>ใบ PO Tops ที่รวม</th><th class="r">สินค้าแพ็ค</th><th class="r">สินค้ากิโลกรัม</th><th class="r">ยอดซื้อ (บาท)</th><th class="r">ยอดขาย / กำไร</th><th class="r"></th></tr></thead><tbody>
+ const k=document.getElementById('tbKpi');if(k)k.innerHTML=`<div class="tp-stats tp-stats4">${card('docs','จำนวนบิลเงินสด',list.length,list[0]?'ล่าสุด '+tpDate(list[0].date):'','','c-blue')}${card('cart','ยอดซื้อรวม',hrM(buy),'บาท','hl')}${card('money','ยอดขาย Tops (ใบ PO)',hrM(sale),'บาท','','c-orange')}${card('rep','กำไรขั้นต้น',hrM(gp),sale?(gp/sale*100).toFixed(1)+'% ของยอดขาย':'บาท','','c-purple')}</div>`;
+ el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tb-tbl"><thead><tr><th>วันที่</th><th>ใบ PO Tops ที่รวม</th><th class="r">สินค้าแพ็ค</th><th class="r">สินค้ากิโลกรัม</th><th class="r">ยอดซื้อ (บาท)</th><th class="r">ยอดขาย / กำไร</th><th class="r"></th></tr></thead><tbody>
  ${list.map(b=>{const gp=b.sale-b.total;return `<tr class="tp-click" tabindex="0" title="ดูบิลเงินสด" onclick="if(!event.target.closest('button'))tbView('${b.date}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tbView('${b.date}')}">
   <td class="tp-c-no"><b>${tpDate(b.date)}</b></td>
-  <td><span class="tp-cu">${esc(b.sup.name)}</span></td>
   <td><div class="tb-pos">${b.pos.map(p=>`<span class="tp-pill" style="--bc:${tpColor(p.branch)}"><i></i>${p.orderNo?'PO-'+esc(p.orderNo):'—'} · ${esc(p.branch||'')}</span>`).join('')}</div></td>
   <td class="r">${hrM(b.packT)}<small class="tb-sm">${b.pack.length} รายการ</small></td>
   <td class="r">${hrM(b.kgT)}<small class="tb-sm">${b.kg.length} รายการ</small></td>
   <td class="r tp-c-t">${hrM(b.total)}${b.missing?`<small class="tb-warn">ยังไม่มีราคา ${b.missing} รายการ</small>`:''}</td>
   <td class="r">${hrM(b.sale)}<small class="tb-sm ${gp<0?'tb-neg':'tb-pos-t'}">${gp<0?'':'+'}${hrM(gp)}</small></td>
-  <td class="r tp-c-a"><button class="btn sm sec" onclick="tbView('${b.date}')">ดูบิล</button><button class="btn sm sec" onclick="tbPrint('${b.date}',this)">พิมพ์</button>${tbCan.edit()?`<button class="btn sm sec" onclick="tbEdit('${b.date}')">แก้ไขราคา</button>`:''}</td></tr>`}).join('')}
+  <td class="r tp-c-a"><span class="tp-open">›</span></td></tr>`}).join('')}
  </tbody></table></div>`:`<div class="tp-empty-card">${all?'ไม่พบบิลเงินสดตามตัวกรองนี้':'ยังไม่มีบิลเงินสด — บิลเงินสดจะขึ้นเองเมื่อบันทึกใบ PO Tops'}</div>`;
  const s=document.getElementById('tbSum'),on=S.tbMon||S.tbFrom||S.tbTo||String(S.tbQ||'').trim();
  if(s)s.innerHTML=on?`แสดง <b>${list.length}</b> จาก ${all} บิล · ยอดซื้อ <b>${hrM(buy)}</b> บาท <button class="tp-flt-clear" onclick="S.tbMon='';S.tbQ='';S.tbFrom='';S.tbTo='';hrRedraw()">ล้างตัวกรอง</button>`:`ทั้งหมด ${all} บิล · ราคาซื้อมาจากต้นทุนจริง ณ วันที่ออกบิล (แก้ได้ที่ “แก้ไขราคา”)`;
