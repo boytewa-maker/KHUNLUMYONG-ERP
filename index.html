@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-03-ly20">
+<html lang="th" data-build="2026-12-03-ly21">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2137,6 +2137,69 @@ tr.ac-on td{background:#EEF2E8}
 .ts-stbl th,.ts-stbl td{border:1px solid #000;padding:2px 8px;height:22px}
 .ts-stbl th{font-weight:700}.ts-stbl td.c{text-align:center}
 .ts-stbl .ts-stot td{font-weight:700}
+/* PO / bill filters on one line */
+.tp-flt{display:flex!important;flex-wrap:nowrap;align-items:center;gap:10px}
+.tp-flt .tp-flt-q{flex:1 1 auto;min-width:180px}
+.tp-flt>select{flex:0 0 200px;width:200px!important}
+@media (max-width:900px){.tp-flt{flex-wrap:wrap!important}.tp-flt .tp-flt-q{flex-basis:100%}}
+/* sidebar: title + description + cost pill (TOPS pages) */
+.nav a .nav-tt{display:block;font-weight:700;line-height:1.25}
+.nav a .nav-sub{display:block;font-size:11px;font-weight:500;color:#7d8c87;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav a .nav-t{min-width:0}
+.nav a .nav-pill{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#E3F1EA;color:#117653;white-space:nowrap}
+.nav a .nav-pill.top{background:#E7EFFA;color:#2F66A8}
+.nav a.on .nav-sub{color:#269B70}
+.side-mini .nav a .nav-pill,.side-mini .nav a .nav-sub{display:none}
+/* เบิกค่าใช้จ่าย */
+.ex-stats{grid-template-columns:repeat(3,1fr)!important}
+@media (max-width:760px){.ex-stats{grid-template-columns:1fr!important}}
+.ex-li{line-height:1.5}.ex-cat{font-size:11.5px;padding:1px 7px;border-radius:999px;background:#EEF5F1;color:#117653;margin-right:4px}
+.ex-st{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.ex-st.st-wait{background:#EEF2E8;color:#A86200}.ex-st.st-ok{background:#E7EFFA;color:#2F66A8}.ex-st.st-paid{background:#E3F1EA;color:#117653}.ex-st.st-no{background:#FDECEC;color:#B42318}
+.ex-etbl select,.ex-etbl input{width:100%;min-width:0}.ex-etbl td{vertical-align:middle}
+.ex-etbl th:nth-child(1){width:20%}.ex-etbl th:nth-child(2){width:22%}.ex-etbl th:nth-child(4){width:16%}.ex-etbl th:nth-child(5){width:44px}
+.ex-rc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ex-rc img{max-height:90px;border-radius:8px;border:1px solid var(--ui-line)}
+.ex-rcv img{max-width:100%;max-height:340px;border-radius:10px;border:1px solid var(--ui-line);margin-top:8px}
+.ex-note{margin:10px 0 0}.ex-log{margin:8px 0 0}
+.ex-no{color:#B42318!important}
+.ex-cats{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.ex-catc{border:1px solid var(--ui-line);border-radius:12px;padding:10px 12px;background:#fff}.ex-catc.off{opacity:.55}
+.ex-cath{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ex-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ex-chip{display:inline-flex;align-items:center;gap:4px;background:#EEF5F1;color:#075B43;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}
+.ex-chip button{border:0;background:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;color:#7d8c87;font-size:11px}
+.ex-add{display:inline-flex;gap:4px}.ex-add input{width:150px;padding:4px 8px!important;min-height:0!important;height:30px}
+.ex-newcat{display:flex;gap:8px;margin:6px 0 4px}.ex-newcat input{flex:1}
+.ex-doc{width:1050px;min-height:1485px;box-sizing:border-box;padding:70px 70px;background:#fff;color:#111;font-family:Tahoma,"Sarabun",sans-serif;font-size:15px}
+.ex-dh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #117653;padding-bottom:12px;margin-bottom:16px}
+.ex-dh b{font-size:19px;color:#075B43}.ex-dt{font-size:24px;font-weight:700;color:#075B43}
+.ex-dm{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;margin-bottom:16px}.ex-dm span{display:inline-block;min-width:80px;color:#555;font-weight:700}
+.ex-dtb{width:100%;border-collapse:collapse}.ex-dtb th,.ex-dtb td{border:1px solid #888;padding:6px 8px;height:30px}.ex-dtb th{background:#E3F1EA}
+.ex-dtb td.r{text-align:right}.ex-dtb td.c{text-align:center}.ex-dsum td{background:#F4F8F6}
+.ex-dn{margin-top:12px}
+.ex-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:80px;text-align:center}
+.ex-sign div{display:flex;flex-direction:column;gap:6px}.ex-sl{border-bottom:1px dotted #333;height:26px}
+/* บัตรพนักงาน */
+.ec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:6px}
+.ec-cell{border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center}.ec-cell:hover .ec-card{transform:translateY(-2px);box-shadow:0 10px 24px rgba(7,91,67,.18)}
+.ec-card{width:230px;height:365px;box-sizing:border-box;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;font-family:Tahoma,"Sarabun",sans-serif;color:#263A35;transition:.15s;text-align:center}
+.ec-top{width:100%;height:92px;background:linear-gradient(135deg,#117653,#075B43);display:flex;align-items:flex-start;gap:8px;padding:12px 12px 0;box-sizing:border-box;color:#fff;text-align:left}
+.ec-top b{display:block;font-size:11.5px;line-height:1.3}.ec-top small{font-size:10px;opacity:.9}
+.ec-logo{flex:0 0 34px;height:34px;border-radius:8px;background:#fff;color:#117653;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.ec-photo{width:96px;height:96px;border-radius:50%;margin-top:-44px;border:4px solid #fff;background:#E3F1EA;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ec-photo img{width:100%;height:100%;object-fit:cover}.ec-photo span{font-size:38px;font-weight:700;color:#117653}
+.ec-name{font-weight:700;font-size:15px;margin-top:8px;padding:0 8px}.ec-nick{color:#269B70;font-weight:700;font-size:13px}
+.ec-pos{font-size:12.5px;margin-top:4px}.ec-dept{font-size:11px;color:#7d8c87}
+.ec-meta{display:grid;grid-template-columns:1fr 1fr;width:86%;margin-top:8px;padding:6px 0;border-top:1px dashed #DFE8E3;border-bottom:1px dashed #DFE8E3}
+.ec-meta small{display:block;font-size:9.5px;color:#7d8c87}.ec-meta b{font-size:11.5px}
+.ec-qr{margin-top:8px;line-height:0}.ec-qr svg{width:64px;height:64px}
+.ec-foot{font-size:8.5px;color:#7d8c87;position:absolute;bottom:8px;width:100%}
+.ec-one{display:flex;justify-content:center;padding:6px 0 10px}.ec-modal .mbox,.ec-modal{max-width:440px}
+.ec-up{cursor:pointer}
+.ec-page{width:1050px;height:1485px;box-sizing:border-box;padding:60px 50px;background:#fff;display:grid;grid-template-columns:repeat(3,270px);grid-auto-rows:428px;gap:24px 36px;justify-content:center;align-content:start}
+.ec-page .ec-card{width:270px;height:428px;box-shadow:none;border:1px dashed #9aa8a3;border-radius:14px;transform:none}
+.ec-page .ec-top{height:108px}.ec-page .ec-photo{width:112px;height:112px;margin-top:-50px}.ec-page .ec-qr svg{width:76px;height:76px}
+.nav a .nav-sub{white-space:normal!important;overflow:visible!important}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2482,7 +2545,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -2924,14 +2987,14 @@ const NAV=[
  ['topsView','hrTops','cart','ใบ PO TOPS'],
  ['topsView','hrTopsBuy','docs','บิลเงินสด'],
  ['topsView','hrTopsStock','box','สินค้าคงคลัง'],
- ['salesView','hrSales','rep','ยอดขาย'],
  ['การเงินและค่าใช้จ่าย'],
- ['dash','expense','money','เบิกค่าใช้จ่าย'],
+ ['expEdit','expense','money','เบิกค่าใช้จ่าย'],
  ['บุคลากร'],
  ['hr','hrEmployees','job','ข้อมูลพนักงาน'],
  ['hr','hrDispatch','truck','ใบส่งตัวพนักงาน'],
  ['hrPay','hrPayroll','money','สลิปเงินเดือน'],
  ['hr','hrOrg','layers','ผังองค์กร'],
+ ['hr','hrCard','check','บัตรพนักงาน'],
  ['งานและเอกสาร'],
  ['jobs','jobs','job','งานและโปรเจกต์'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
@@ -2952,7 +3015,7 @@ const NAV=[
 ];
 /* ---------- Admin: user access control ---------- */
 const EXTRA_OPERATIONS=[
- ['hr','ข้อมูลพนักงาน / ใบส่งตัว / ผังองค์กร'],['hrPay','ดู / ทำสลิปเงินเดือน'],['salesView','ดูยอดขาย'],['salesEdit','บันทึกการขาย / ออกเอกสารขาย'],['topsView','ดูใบ PO Tops'],['pcView','ดูสินค้าและต้นทุน'],['pcEdit','แก้ไขต้นทุนสินค้า'],['topsEdit','บันทึก / แก้ไข / ลบบิล ใบ PO Tops'],
+ ['expEdit','เบิกค่าใช้จ่าย (สร้าง / แก้ไข / จัดการหมวด)'],['expApprove','อนุมัติ / บันทึกจ่ายค่าใช้จ่าย'],['hr','ข้อมูลพนักงาน / ใบส่งตัว / ผังองค์กร'],['hrPay','ดู / ทำสลิปเงินเดือน'],['salesView','ดูยอดขาย'],['salesEdit','บันทึกการขาย / ออกเอกสารขาย'],['topsView','ดูใบ PO Tops'],['pcView','ดูสินค้าและต้นทุน'],['pcEdit','แก้ไขต้นทุนสินค้า'],['topsEdit','บันทึก / แก้ไข / ลบบิล ใบ PO Tops'],
  ['value','ดูมูลค่าสต็อกและต้นทุน'],['productEdit','เพิ่ม / แก้ไขสินค้าและหมวด'],
  ['in','รับสินค้าเข้าคลัง'],['out','เบิกสินค้าออก'],['request','ส่งคำขอเบิก'],
  ['approve','อนุมัติคำขอเบิก'],['reqAck','รับทราบ / ประสานคำขอเบิกวัสดุ (ฝ่ายผลิต)'],['supEdit','แก้ไขข้อมูล Supplier'],['transfer','โอนสินค้าระหว่างคลัง'],
@@ -3511,7 +3574,7 @@ const ACC_MAP={
  reports:{base:['reports']},
  hrEmployees:{base:['hr']},hrDispatch:{base:['hr']},hrPayroll:{base:['hrPay']},hrOrg:{base:['hr']},
  hrSales:{base:['salesView'],subs:[['salesEdit','บันทึกการขาย / ออกเอกสารขาย']]},
- hrTopsDash:{base:['topsView']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
+ hrTopsDash:{base:['topsView']},expense:{base:['expEdit'],subs:[['expApprove','อนุมัติ / บันทึกจ่ายเงิน']]},hrCard:{base:['hr']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
  costHistory:{base:['pcView']},
  hrTops:{base:['topsView'],subs:[['topsEdit','บันทึก / แก้ไข / ลบบิล']]},
  hrDocs:{base:['hr']}};
@@ -3558,7 +3621,7 @@ function layout(route,title,body,extra){
   if(n[4]==='hidden'||!routeAllowed(n[1]))continue;
   const badge=n[1]==='warehouses'&&reN&&routeAllowed('reorder')?`<span class="badge nav-lowb" role="link" tabindex="0" title="สินค้าใกล้หมด ${reN} รายการ — กดเพื่อดู" aria-label="สินค้าใกล้หมด ${reN} รายการ" onclick="event.preventDefault();event.stopPropagation();closeSide();go('reorder')">${reN>99?'99+':reN}</span>`:(()=>{const k=n[1]==='reqApprove'?(can('approve')?rqWhTodo().length:0):n[1]==='salesReq'?rqProdTodo().length:n[1]==='issueCenter'&&!can('out')&&!can('reqAck')?rqMineUnseen().length:0;return k?`<span class="badge alert" title="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ" aria-label="คำขอเบิกที่รอคุณดำเนินการ ${k} ใบ">${k>99?'99+':k}</span>`:''})();
   if(DEV_ROUTES.has(n[1])){nav+=secBuf+`<span class="nav-dis" aria-disabled="true" title="${esc(n[3])} — กำลังพัฒนา">${ic(n[2])}<span class="nav-t">${n[3]}</span><span class="dev-tag">กำลังพัฒนา</span></span>`;secBuf='';continue}
-  nav+=secBuf+`<a href="#${n[1]}" class="${activeTab===n[1]?'on':''}" ${activeTab===n[1]?'aria-current="page"':''} title="${esc(n[3])}" onclick="closeSide()">${ic(n[2])}<span class="nav-t">${n[3]}${NAV_COST[n[1]]?`<small class="nav-cost ${NAV_COST[n[1]]==='ต้นทุน TOP'?'top':''}">${NAV_COST[n[1]]}</small>`:''}</span>${DEV_ROUTES.has(n[1])?'<span class="dev-tag">กำลังพัฒนา</span>':''}${badge}</a>`;secBuf='';
+  nav+=secBuf+`<a href="#${n[1]}" class="${activeTab===n[1]?'on':''}" ${activeTab===n[1]?'aria-current="page"':''} title="${esc(n[3])}" onclick="closeSide()">${ic(n[2])}<span class="nav-t">${NAV_SUB[n[1]]?`<b class="nav-tt">${n[3]}</b><small class="nav-sub">${NAV_SUB[n[1]]}</small>`:n[3]}</span>${NAV_COST[n[1]]?`<span class="nav-pill ${NAV_COST[n[1]]==='ต้นทุน TOP'?'top':''}">${NAV_COST[n[1]]}</span>`:''}${DEV_ROUTES.has(n[1])?'<span class="dev-tag">กำลังพัฒนา</span>':''}${badge}</a>`;secBuf='';
  }
  const outR=can('out')?['out','out','เบิก','out']:[rqHome(),'req','ขอเบิก','request'];
  const bn=[['dashboard','home','หน้าแรก','dash'],['warehouses','box','คลัง','products'],['scan','scan','สแกน','scan'],outR,['menu','menu','เมนู','dash']];
@@ -5772,7 +5835,8 @@ function exportTable(id,name){const t=document.getElementById(id);if(!t)return;c
 /* ---------- scan ---------- */
 /* features shown as "in development" (pages kept, entry shows a notice) */
 const NAV_COST={hrTops:'ต้นทุน TOP',hrTopsBuy:'ต้นทุนจริง',hrTopsStock:'ต้นทุนจริง'};
-const DEV_ROUTES=new Set(['scan','labels','transfer','expense']);
+const NAV_SUB={hrTops:'จัดการใบสั่งซื้อ TOPS',hrTopsBuy:'จัดการบิลและรายการซื้อ',hrTopsStock:'ตรวจสอบยอดและความเคลื่อนไหว'};
+const DEV_ROUTES=new Set(['scan','labels','transfer']);
 function viewDevNotice(route,title,desc){closeModal();$('#app').innerHTML=layout(route,title,`<section class="dev-box"><div class="dev-ic">${ic(route==='scan'?'scan':route==='transfer'?'tf':'qr',30)}</div><span class="dev-tag lg">กำลังพัฒนา</span><h2>${esc(title)}</h2><p>${esc(desc)}</p><p class="dt-muted">ฟังก์ชันนี้ยังไม่เปิดให้ใช้งาน ระหว่างนี้ข้อมูลสินค้าและ SKU ใช้งานได้ตามปกติ</p><button class="btn sec" onclick="go('warehouses')">${ic('box',16)} ไปหน้าคลังสินค้า</button></section>`)}
 function viewScan(){if(DEV_ROUTES.has('scan'))return viewDevNotice('scan','สแกนสินค้า','สแกน QR / Barcode เพื่อเปิดข้อมูลสินค้าและทำรายการ');
  $('#app').innerHTML=layout('scan','สแกน QR / Barcode',`<div class="panel"><div id="scanbox"></div>
@@ -7906,6 +7970,157 @@ async function tsPrint(all,btn){const f=tsState(),data=tsList(all?f:Object.assig
   const url=URL.createObjectURL(blob);if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download='สินค้าคงคลัง'+(all?'':'_'+list[0].name)+'.pdf';document.body.appendChild(a);a.click();a.remove()}
   setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
 HR_VIEWS.hrTopsBuy=viewHrTopsBuy;HR_VIEWS.hrTopsStock=viewHrTopsStock;
+
+/* ===================== เบิกค่าใช้จ่าย + บัตรพนักงาน ===================== */
+/* ---------- เบิกค่าใช้จ่าย: claims (kind 'expense') with หมวด / รายการ managed in the app (kind 'expcat') ---------- */
+const EXP_ST={pending:['รออนุมัติ','st-wait'],approved:['อนุมัติแล้ว','st-ok'],paid:['จ่ายเงินแล้ว','st-paid'],rejected:['ไม่อนุมัติ','st-no']};
+const EXP_DEFAULT=[['ค่าเดินทาง',['ค่าน้ำมัน','ค่าทางด่วน','ค่าแท็กซี่ / วิน','ค่าที่จอดรถ']],['ค่าขนส่ง',['ค่าส่งสินค้า','ค่าจ้างรถ']],['วัสดุและบรรจุภัณฑ์',['ถุง / กล่อง','สติกเกอร์ / ฉลาก','อุปกรณ์ตัดแต่งผลไม้']],
+ ['ค่าอาหาร / รับรอง',['ค่าอาหาร','ค่าเครื่องดื่ม']],['ค่าสาธารณูปโภค',['ค่าไฟฟ้า','ค่าน้ำประปา','ค่าโทรศัพท์ / อินเทอร์เน็ต']],['อื่น ๆ',['เบ็ดเตล็ด']]];
+const expCan={use:()=>can('expEdit')||can('expApprove'),edit:()=>can('expEdit')||can('expApprove'),approve:()=>can('expApprove')};
+const expCats=()=>hrRows('expcat').filter(c=>c.active!==false).sort((a,b)=>hrN(a.order)-hrN(b.order)||String(a.name).localeCompare(String(b.name),'th'));
+const expTotal=x=>Math.round((x.lines||[]).reduce((s,l)=>s+hrN(l.amount),0)*100)/100;
+const expSD=d=>{if(!d)return '-';const [y,m,dd]=String(d).slice(0,10).split('-');return dd+'/'+m+'/'+(+y+543)};
+async function expSeed(){if(hrRows('expcat').length||!expCan.edit())return;for(let i=0;i<EXP_DEFAULT.length;i++)await hrSave('expcat',{name:EXP_DEFAULT[i][0],items:EXP_DEFAULT[i][1],order:i,active:true})}
+function viewExpense(){
+ hrPage('expense','เบิกค่าใช้จ่าย',['expense','expcat'],()=>{
+  if(!expCan.use())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เมนูเบิกค่าใช้จ่าย</p></div>';
+  const f=S.exf||(S.exf={q:'',st:'',cat:'',from:'',to:''});
+  return {after:()=>{expPaint();if(!hrRows('expcat').length&&expCan.edit()&&!S.exSeeded){S.exSeeded=1;expSeed().then(()=>hrRedraw()).catch(e=>toast(e.message,'err'))}},body:`<div class="tp-ci">
+  <div id="exKpi"></div>
+  <div class="tp-listpanel"><div class="tp-sechead"><h3>รายการเบิกค่าใช้จ่าย</h3><div class="tp-secctl">${expCan.edit()?`<button class="btn sec" onclick="expCatManage()">${ic('layers',15)} หมวด / รายการ</button><button class="btn" onclick="expEdit()">${ic('plus',15)} เบิกค่าใช้จ่าย</button>`:''}</div></div>
+  <div class="tp-flt ex-flt"><div class="tp-flt-q">${ic('search',18)}<input type="search" placeholder="ค้นหาเลขที่ ผู้เบิก หรือรายการ" value="${esc(f.q)}" oninput="S.exf.q=this.value;expPaint()" aria-label="ค้นหา"></div>
+   <select onchange="S.exf.st=this.value;expPaint()" aria-label="สถานะ"><option value="">ทุกสถานะ</option>${Object.entries(EXP_ST).map(([k,v])=>`<option value="${k}" ${f.st===k?'selected':''}>${v[0]}</option>`).join('')}</select>
+   <select onchange="S.exf.cat=this.value;expPaint()" aria-label="หมวด"><option value="">ทุกหมวด</option>${expCats().map(c=>`<option value="${esc(c.name)}" ${f.cat===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+   <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${f.from}" onchange="S.exf.from=this.value;expPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${f.to}" onchange="S.exf.to=this.value;expPaint()"></label></div>
+  <div class="tp-flt-sum" id="exSum"></div><div id="exList"></div></div></div>`};
+ });
+}
+function expFiltered(){const f=S.exf||{},q=String(f.q||'').trim().toLowerCase();
+ return hrRows('expense').filter(x=>(!f.st||(x.status||'pending')===f.st)&&(!f.cat||(x.lines||[]).some(l=>l.cat===f.cat))&&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to)
+  &&(!q||[x.no,x.requester,x.note,...(x.lines||[]).map(l=>l.cat+' '+l.item+' '+(l.desc||''))].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.no||'').localeCompare(String(a.no||'')))}
+function expPaint(){const el=document.getElementById('exList');if(!el)return;const list=expFiltered(),all=hrRows('expense');
+ const sum=st=>all.filter(x=>(x.status||'pending')===st),tot=a=>a.reduce((s,x)=>s+expTotal(x),0),mon=ld().slice(0,7);
+ const card=(icon,l,v,s,cls,col)=>`<div class="tp-stat ${cls||''}"><span class="tp-sico ${col||''}">${ic(icon,22)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v}</div><div class="tp-stat-s">${s}</div></div></div>`;
+ const k=document.getElementById('exKpi');if(k)k.innerHTML=`<div class="tp-stats ex-stats">${card('alert','รออนุมัติ',sum('pending').length+' ใบ',hrM(tot(sum('pending')))+' บาท','','c-orange')}${card('check','อนุมัติแล้ว (รอจ่าย)',sum('approved').length+' ใบ',hrM(tot(sum('approved')))+' บาท','','c-blue')}${card('money','จ่ายแล้วเดือนนี้',hrM(tot(sum('paid').filter(x=>String(x.paidAt||x.date||'').slice(0,7)===mon))),'บาท','hl')}</div>`;
+ el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl ex-tbl"><thead><tr><th>วันที่</th><th>เลขที่</th><th>ผู้เบิก</th><th>หมวด / รายการ</th><th class="r">จำนวนเงิน</th><th>สถานะ</th><th class="r"></th></tr></thead><tbody>
+ ${list.map(x=>{const st=EXP_ST[x.status||'pending']||EXP_ST.pending,ls=x.lines||[];return `<tr class="tp-click" tabindex="0" onclick="if(!event.target.closest('button'))expView('${x.id}')" onkeydown="if(event.key==='Enter')expView('${x.id}')">
+  <td>${expSD(x.date)}</td><td><b>${esc(x.no||'-')}</b></td><td>${esc(x.requester||'-')}</td>
+  <td>${ls.slice(0,2).map(l=>`<div class="ex-li"><span class="ex-cat">${esc(l.cat||'-')}</span> ${esc(l.item||'')}</div>`).join('')}${ls.length>2?`<small class="sub">และอีก ${ls.length-2} รายการ</small>`:''}</td>
+  <td class="r"><b>${hrM(expTotal(x))}</b></td><td><span class="ex-st ${st[1]}">${st[0]}</span></td>
+  <td class="r tp-c-a"><button class="btn sm sec" onclick="expView('${x.id}')">ดู</button>${(x.status||'pending')==='pending'&&expCan.edit()?`<button class="btn sm sec" onclick="expEdit('${x.id}')">แก้ไข</button>`:''}</td></tr>`}).join('')}
+ </tbody></table></div>`:`<div class="tp-empty-card">${all.length?'ไม่พบรายการตามตัวกรองนี้':'ยังไม่มีรายการเบิก — กด “+ เบิกค่าใช้จ่าย” เพื่อเริ่ม'}</div>`;
+ const s=document.getElementById('exSum');if(s)s.innerHTML=`แสดง <b>${list.length}</b> รายการ · รวม <b>${hrM(list.reduce((a,x)=>a+expTotal(x),0))}</b> บาท`}
+/* claim form */
+function expEdit(id){if(!expCan.edit())return;
+ const x=id?JSON.parse(JSON.stringify(hrRows('expense').find(r=>r.id===id)||{})):{date:ld(),requester:S.user.name,lines:[{cat:'',item:'',desc:'',amount:''}],note:'',status:'pending'};
+ if(id&&(x.status||'pending')!=='pending')return toast('แก้ไขได้เฉพาะรายการที่รออนุมัติ','err');
+ S.ex=x;if(!S.ex.lines||!S.ex.lines.length)S.ex.lines=[{cat:'',item:'',desc:'',amount:''}];
+ const emps=hrRows('employee').filter(e=>e.status!=='resigned').map(e=>hrFullName(e));
+ modal(id?'แก้ไขใบเบิก '+esc(x.no||''):'เบิกค่าใช้จ่าย',`<datalist id="ex_req">${[...new Set([S.user.name,...emps])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="grid2"><div class="field"><label for="ex_date">วันที่</label><input id="ex_date" type="date" value="${esc(x.date||ld())}"></div><div class="field"><label for="ex_req_in">ผู้เบิก</label><input id="ex_req_in" list="ex_req" value="${esc(x.requester||'')}" maxlength="80"></div></div>
+  <div class="tp-tw"><table class="tp-tbl ex-etbl"><thead><tr><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน (บาท)</th><th></th></tr></thead><tbody id="exRows"></tbody>
+  <tfoot><tr><td colspan="3"><button type="button" class="btn sm sec" onclick="S.ex.lines.push({cat:'',item:'',desc:'',amount:''});expRows()">${ic('plus',14)} เพิ่มรายการ</button></td><td class="r"><b id="exTot">0.00</b></td><td></td></tr></tfoot></table></div>
+  <div class="field"><label for="ex_note">หมายเหตุ</label><textarea id="ex_note" rows="2" maxlength="500">${esc(x.note||'')}</textarea></div>
+  <div class="field"><label>ใบเสร็จ / หลักฐาน (รูปภาพ)</label><div class="ex-rc">${expRcHtml()}</div></div>
+  <div class="tp-factions"><button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="ex_save" onclick="expSave()">บันทึก</button></div>`,{wide:true,center:true,cls:'tpd-modal'});expRows()}
+const expRcHtml=()=>`${S.ex.receipt?`<img src="${S.ex.receipt}" alt="ใบเสร็จ"><button type="button" class="btn sm sec" onclick="S.ex.receipt='';expEdit2()">ลบรูป</button>`:''}<input type="file" accept="image/*" onchange="expPhoto(this,v=>{S.ex.receipt=v;expEdit2()},1000)">`;
+function expEdit2(){const rc=document.querySelector('.ex-rc');if(rc)rc.innerHTML=expRcHtml()}
+function expRows(){const el=document.getElementById('exRows');if(!el)return;const cats=expCats();
+ el.innerHTML=S.ex.lines.map((l,i)=>{const c=cats.find(c=>c.name===l.cat),items=c?(c.items||[]):[];
+  return `<tr><td><select onchange="S.ex.lines[${i}].cat=this.value;S.ex.lines[${i}].item='';expRows()" aria-label="หมวด"><option value="">— เลือกหมวด —</option>${cats.map(c=>`<option value="${esc(c.name)}" ${c.name===l.cat?'selected':''}>${esc(c.name)}</option>`).join('')}${l.cat&&!c?`<option selected>${esc(l.cat)}</option>`:''}</select></td>
+  <td><select onchange="S.ex.lines[${i}].item=this.value" aria-label="รายการ" ${l.cat?'':'disabled'}><option value="">— เลือกรายการ —</option>${items.map(n=>`<option value="${esc(n)}" ${n===l.item?'selected':''}>${esc(n)}</option>`).join('')}${l.item&&!items.includes(l.item)?`<option selected>${esc(l.item)}</option>`:''}</select></td>
+  <td><input value="${esc(l.desc||'')}" maxlength="200" oninput="S.ex.lines[${i}].desc=this.value" placeholder="เช่น ส่งของสาขาลาดพร้าว" aria-label="รายละเอียด"></td>
+  <td><input class="r" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(l.amount)}" oninput="S.ex.lines[${i}].amount=this.value;expTot()" aria-label="จำนวนเงิน"></td>
+  <td>${S.ex.lines.length>1?`<button type="button" class="btn sm sec" onclick="S.ex.lines.splice(${i},1);expRows()" aria-label="ลบรายการ">✕</button>`:''}</td></tr>`}).join('');expTot()}
+function expTot(){const e=document.getElementById('exTot');if(e)e.textContent=hrM(expTotal(S.ex))}
+function expSave(){const x=S.ex;x.date=$('#ex_date').value||ld();x.requester=$('#ex_req_in').value.trim();x.note=$('#ex_note').value.trim();
+ if(!x.requester)return toast('กรุณากรอกชื่อผู้เบิก','err');
+ const ls=x.lines.filter(l=>l.cat||l.item||l.desc||hrN(l.amount));if(!ls.length)return toast('กรุณาเพิ่มอย่างน้อย 1 รายการ','err');
+ for(const l of ls){if(!l.cat||!l.item)return toast('กรุณาเลือกหมวดและรายการให้ครบ','err');const a=Number(l.amount);if(!isFinite(a)||a<=0)return toast('จำนวนเงินของ '+l.item+' ต้องมากกว่า 0','err');l.amount=Math.round(a*100)/100}
+ const row=Object.assign({},x,{lines:ls,status:x.status||'pending',by:x.by||S.user.id});if(!row.id)delete row.id;
+ hrBusy($('#ex_save'),async()=>{const r=await hrSave('expense',row);closeModal();toast('บันทึกใบเบิก '+(r.no||'')+' แล้ว');hrRedraw()})}
+/* view + approve / pay / reject / delete / print */
+function expView(id){const x=hrRows('expense').find(r=>r.id===id);if(!x)return;const st=x.status||'pending',s=EXP_ST[st]||EXP_ST.pending;S.exView=id;
+ const acts=[];if(expCan.approve()&&st==='pending')acts.push(`<button class="btn sec ex-no" onclick="expSet('rejected')">ไม่อนุมัติ</button><button class="btn" onclick="expSet('approved')">${ic('check',15)} อนุมัติ</button>`);
+ if(expCan.approve()&&st==='approved')acts.push(`<button class="btn" onclick="expSet('paid')">${ic('money',15)} บันทึกจ่ายเงินแล้ว</button>`);
+ if(expCan.edit()&&st==='pending')acts.push(`<button class="btn sec" onclick="expEdit('${id}')">${ic('edit',15)} แก้ไข</button>`);
+ const del=(expCan.edit()&&st==='pending')||can('masters')?`<button class="btn sec tp-del" onclick="expDel('${id}')">${ic('trash',15)} ลบ</button>`:'';
+ modal('ใบเบิกค่าใช้จ่าย '+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#117653"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ผู้เบิก ${esc(x.requester||'-')}</small></div><div class="tpd-sum"><small>ยอดเบิกรวม</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
+  <div class="tp-tw"><table class="tp-tbl"><thead><tr><th>#</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน</th></tr></thead><tbody>${(x.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`).join('')}</tbody></table></div>
+  ${x.note?`<p class="ex-note"><b>หมายเหตุ:</b> ${esc(x.note)}</p>`:''}${x.receipt?`<div class="ex-rcv"><img src="${x.receipt}" alt="ใบเสร็จ"></div>`:''}
+  <p class="sub ex-log">${x.approvedBy?`${st==='rejected'?'ไม่อนุมัติ':'อนุมัติ'}โดย ${esc(x.approvedBy)} · ${expSD(x.approvedAt)}`:''}${x.paidAt?` · จ่ายเงิน ${expSD(x.paidAt)}${x.paidBy?' โดย '+esc(x.paidBy):''}`:''}</p>
+  <div class="tp-factions">${del}<span style="flex:1"></span><button class="btn sec" onclick="expPrint('${id}',this)">${ic('print',15)} พิมพ์ใบเบิก</button>${acts.join('')}</div></div>`,{wide:true,center:true,cls:'tpd-modal'})}
+function expSet(st){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!expCan.approve())return;
+ if(st==='rejected'&&!confirm('ยืนยันไม่อนุมัติใบเบิกนี้?'))return;
+ const row=Object.assign({},x,{status:st});if(st==='approved'||st==='rejected'){row.approvedBy=S.user.name;row.approvedAt=ld()}if(st==='paid'){row.paidAt=ld();row.paidBy=S.user.name}
+ hrBusy(null,async()=>{await hrSave('expense',row);toast(EXP_ST[st][0]);hrRedraw();expView(x.id)})}
+function expDel(id){if(!confirm('ลบใบเบิกนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบใบเบิกแล้ว');hrRedraw()})}
+function expPaper(x){const ls=x.lines||[],rows=Math.max(8,ls.length),s=EXP_ST[x.status||'pending'];
+ return `<article class="ex-doc"><div class="ex-dh"><div><b>ห้างหุ้นส่วนจำกัด คุณลำยอง</b><div>83 ซ.ประชานุกูล 3 ซอย 1 แขวงวงศ์สว่าง เขตบางซื่อ กรุงเทพ 10800</div></div><div class="ex-dt">ใบเบิกค่าใช้จ่าย</div></div>
+ <div class="ex-dm"><div><span>ผู้เบิก</span>${esc(x.requester||'-')}</div><div><span>เลขที่</span>${esc(x.no||'-')}</div><div><span>สถานะ</span>${s[0]}</div><div><span>วันที่</span>${expSD(x.date)}</div></div>
+ <table class="ex-dtb"><thead><tr><th>ลำดับ</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th>จำนวนเงิน</th></tr></thead><tbody>
+ ${Array.from({length:rows},(_,i)=>{const l=ls[i];return l?`<tr><td class="c">${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`:'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'}).join('')}
+ <tr class="ex-dsum"><td colspan="4">( ${esc(tpBahtText(expTotal(x)))} ) <b style="float:right">รวมเงิน</b></td><td class="r"><b>${hrM(expTotal(x))}</b></td></tr></tbody></table>
+ ${x.note?`<div class="ex-dn">หมายเหตุ: ${esc(x.note)}</div>`:''}
+ <div class="ex-sign">${['ผู้เบิก','ผู้อนุมัติ','ผู้จ่ายเงิน'].map((t,i)=>`<div><span class="ex-sl">${i===0?esc(x.requester||''):i===1?esc(x.approvedBy||''):esc(x.paidBy||'')}</span><b>${t}</b><small>วันที่ ${i===0?expSD(x.date):i===1?(x.approvedAt?expSD(x.approvedAt):'....../....../......'):(x.paidAt?expSD(x.paidAt):'....../....../......')}</small></div>`).join('')}</div></article>`}
+async function expPdf(pages,name,fmt){
+ await Promise.all([tpLib('h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas),tpLib('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF)]);
+ const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=pages.join('');document.body.appendChild(box);
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const els=[...box.children],pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  for(let i=0;i<els.length;i++){const c=await window.html2canvas(els[i],{scale:2.5,backgroundColor:'#ffffff',logging:false,useCORS:true});if(i)pdf.addPage('a4','portrait');const W=210,H=Math.min(297,W*c.height/c.width);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H,undefined,'FAST')}
+  pdf.setProperties({title:name});return pdf.output('blob')}finally{box.remove()}}
+async function expOpenPdf(btn,pages,name){const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
+ await hrBusy(btn,async()=>{try{const url=URL.createObjectURL(await expPdf(pages,name));if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download=name+'.pdf';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
+function expPrint(id,btn){const x=hrRows('expense').find(r=>r.id===id);if(x)expOpenPdf(btn,[expPaper(x)],'ใบเบิก_'+(x.no||x.date))}
+/* หมวด / รายการ manager */
+function expCatManage(){if(!expCan.edit())return;const cats=hrRows('expcat').slice().sort((a,b)=>hrN(a.order)-hrN(b.order));
+ modal('หมวดและรายการค่าใช้จ่าย',`<p class="sub">เพิ่มหมวด แล้วใส่รายการในแต่ละหมวด — ใช้เป็นตัวเลือกตอนเบิกค่าใช้จ่าย</p>
+ <div class="ex-cats">${cats.map(c=>`<div class="ex-catc ${c.active===false?'off':''}"><div class="ex-cath"><b>${esc(c.name)}</b><span class="sub">${(c.items||[]).length} รายการ</span><span style="flex:1"></span>
+  <button class="btn sm sec" onclick="expCatRename('${c.id}')">เปลี่ยนชื่อ</button><button class="btn sm sec" onclick="expCatToggle('${c.id}')">${c.active===false?'เปิดใช้':'ปิดใช้'}</button></div>
+  <div class="ex-chips">${(c.items||[]).map((n,i)=>`<span class="ex-chip">${esc(n)}<button type="button" onclick="expItemDel('${c.id}',${i})" aria-label="ลบ ${esc(n)}">✕</button></span>`).join('')}
+  <span class="ex-add"><input placeholder="+ เพิ่มรายการ" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();expItemAdd('${c.id}',this.value)}"><button type="button" class="btn sm" onclick="expItemAdd('${c.id}',this.previousElementSibling.value)">เพิ่ม</button></span></div></div>`).join('')}</div>
+ <div class="ex-newcat"><input id="ex_newcat" placeholder="ชื่อหมวดใหม่ เช่น ค่าซ่อมบำรุง" maxlength="60" onkeydown="if(event.key==='Enter')expCatAdd()"><button class="btn" onclick="expCatAdd()">${ic('plus',15)} เพิ่มหมวด</button></div>
+ <div class="tp-factions"><button class="btn sec" onclick="closeModal();hrRedraw()">เสร็จสิ้น</button></div>`,{wide:true,center:true,cls:'tpd-modal'})}
+async function expCatPut(c,msg){await hrSave('expcat',c);if(msg)toast(msg);expCatManage()}
+function expCatAdd(){const n=($('#ex_newcat').value||'').trim();if(!n)return;if(hrRows('expcat').some(c=>c.name===n))return toast('มีหมวดนี้แล้ว','err');
+ hrBusy(null,()=>expCatPut({name:n,items:[],order:hrRows('expcat').length,active:true},'เพิ่มหมวดแล้ว'))}
+function expItemAdd(id,v){v=String(v||'').trim();const c=hrRows('expcat').find(x=>x.id===id);if(!c||!v)return;if((c.items||[]).includes(v))return toast('มีรายการนี้แล้ว','err');
+ hrBusy(null,()=>expCatPut(Object.assign({},c,{items:[...(c.items||[]),v]})))}
+function expItemDel(id,i){const c=hrRows('expcat').find(x=>x.id===id);if(!c)return;const items=(c.items||[]).slice();items.splice(i,1);hrBusy(null,()=>expCatPut(Object.assign({},c,{items})))}
+function expCatToggle(id){const c=hrRows('expcat').find(x=>x.id===id);if(c)hrBusy(null,()=>expCatPut(Object.assign({},c,{active:c.active===false})))}
+function expCatRename(id){const c=hrRows('expcat').find(x=>x.id===id);if(!c)return;const n=(prompt('ชื่อหมวดใหม่',c.name)||'').trim();if(!n||n===c.name)return;hrBusy(null,()=>expCatPut(Object.assign({},c,{name:n}),'เปลี่ยนชื่อหมวดแล้ว'))}
+/* image → small JPEG data URL (receipts and staff photos are stored with the record) */
+function expPhoto(input,cb,maxSide){const f=input.files&&input.files[0];if(!f)return;if(!/^image\//.test(f.type))return toast('กรุณาเลือกไฟล์รูปภาพ','err');
+ const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,(maxSide||800)/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.82,u=c.toDataURL('image/jpeg',q);while(u.length>140000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}cb(u)};img.onerror=()=>toast('อ่านรูปไม่สำเร็จ','err');img.src=r.result};r.readAsDataURL(f)}
+
+/* ---------- บัตรพนักงาน ---------- */
+function empCardHtml(e){const name=hrFullName(e),qr=(()=>{try{const q=qrcode(0,'M');q.addData('LY|'+(e.code||'')+'|'+name);q.make();return q.createSvgTag({cellSize:3,margin:0})}catch(x){return ''}})();
+ return `<div class="ec-card"><div class="ec-top"><div class="ec-logo">ล</div><div><b>ห้างหุ้นส่วนจำกัด คุณลำยอง</b><small>บัตรประจำตัวพนักงาน</small></div></div>
+ <div class="ec-photo">${e.photo?`<img src="${e.photo}" alt="">`:`<span>${esc((e.first||name||'?').slice(0,1))}</span>`}</div>
+ <div class="ec-name">${esc(name)}</div>${e.nick?`<div class="ec-nick">“${esc(e.nick)}”</div>`:''}
+ <div class="ec-pos">${esc(e.position||'-')}</div><div class="ec-dept">${esc(e.dept||'')}</div>
+ <div class="ec-meta"><div><small>รหัสพนักงาน</small><b>${esc(e.code||'-')}</b></div><div><small>เริ่มงาน</small><b>${e.start?dTH(e.start):'-'}</b></div></div>
+ <div class="ec-qr">${qr}</div><div class="ec-foot">หากพบบัตรนี้ กรุณาส่งคืนบริษัท</div></div>`}
+function viewHrCard(){
+ hrPage('hrCard','บัตรพนักงาน',['employee'],()=>{
+  if(!hrCan.hr())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูข้อมูลพนักงาน</p></div>';
+  const q=String(S.ecq||'').toLowerCase(),list=hrActive().filter(e=>!q||(hrFullName(e)+' '+(e.code||'')+' '+(e.nick||'')+' '+(e.position||'')).toLowerCase().includes(q)).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
+  return `<div class="tp-ci"><div class="tp-listpanel"><div class="tp-sechead"><h3>บัตรพนักงาน <small class="sub">${list.length} คน · กดที่บัตรเพื่อพิมพ์หรือเปลี่ยนรูป</small></h3><div class="tp-secctl"><button class="btn" onclick="ecPrint(null,this)">${ic('print',15)} พิมพ์ทั้งหมด</button></div></div>
+  <div class="tp-flt ex-flt"><div class="tp-flt-q">${ic('search',18)}<input type="search" placeholder="ค้นหาชื่อ รหัส หรือตำแหน่ง" value="${esc(S.ecq||'')}" oninput="S.ecq=this.value;clearTimeout(S._ecT);S._ecT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.ex-flt input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)" aria-label="ค้นหาพนักงาน"></div></div>
+  <div class="ec-grid">${list.map(e=>`<button type="button" class="ec-cell" onclick="ecOpen('${e.id}')">${empCardHtml(e)}</button>`).join('')||'<div class="tp-empty-card">ยังไม่มีพนักงาน — เพิ่มที่เมนู “ข้อมูลพนักงาน”</div>'}</div></div></div>`;
+ });
+}
+function ecOpen(id){const e=hrRows('employee').find(x=>x.id===id);if(!e)return;S.ecId=id;
+ modal('บัตรพนักงาน',`<div class="ec-one">${empCardHtml(e)}</div>
+  <div class="tp-factions"><label class="btn sec ec-up">${ic('edit',15)} ${e.photo?'เปลี่ยนรูป':'ใส่รูป'}<input type="file" accept="image/*" hidden onchange="expPhoto(this,ecSavePhoto,480)"></label>${e.photo?`<button class="btn sec" onclick="ecSavePhoto('')">ลบรูป</button>`:''}<span style="flex:1"></span><button class="btn sec" onclick="closeModal()">ปิด</button><button class="btn" onclick="ecPrint('${id}',this)">${ic('print',15)} พิมพ์</button></div>`,{center:true,cls:'tpd-modal ec-modal'})}
+function ecSavePhoto(v){const e=hrRows('employee').find(x=>x.id===S.ecId);if(!e)return;hrBusy(null,async()=>{await hrSave('employee',Object.assign({},e,{photo:v}));toast(v?'บันทึกรูปแล้ว':'ลบรูปแล้ว');hrRedraw();ecOpen(e.id)})}
+/* print: real card size (54 × 85.6 mm), 9 per A4 page, with cut marks */
+function ecPrint(id,btn){const list=id?[hrRows('employee').find(x=>x.id===id)].filter(Boolean):hrActive().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
+ if(!list.length)return toast('ไม่มีบัตรให้พิมพ์','err');const pages=[];for(let i=0;i<list.length;i+=9)pages.push(`<div class="ec-page">${list.slice(i,i+9).map(empCardHtml).join('')}</div>`);
+ expOpenPdf(btn,pages,id?'บัตรพนักงาน_'+(list[0].code||''):'บัตรพนักงาน')}
+HR_VIEWS.expense=viewExpense;HR_VIEWS.hrCard=viewHrCard;
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
 function acMembersHtml(chosen){
