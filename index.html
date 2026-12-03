@@ -2202,6 +2202,15 @@ tr.ac-on td{background:#EEF2E8}
 .nav a .nav-sub{white-space:normal!important;overflow:visible!important}
 .tp-stats.tp-stats4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1000px){.tp-stats.tp-stats4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ใบ PO Tops: title, filters and buttons on one line */
+.tp-sechead.tp-oneline{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.tp-oneline h3{flex:0 0 auto;white-space:nowrap;margin:0}
+.tp-oneline .tp-flt-in{flex:1 1 auto;margin:0!important;min-width:0}
+.tp-oneline .tp-flt-in .tp-flt-q{min-width:140px}
+.tp-oneline .tp-flt-in>select{flex:0 0 150px;width:150px!important}
+.tp-oneline .ts-date input{min-width:0!important;width:138px!important}
+.tp-oneline .tp-secctl{flex:0 0 auto;white-space:nowrap}
+@media (max-width:1280px){.tp-sechead.tp-oneline{flex-wrap:wrap}.tp-oneline .tp-flt-in{order:3;flex-basis:100%}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -7105,10 +7114,9 @@ function viewHrTops(){
   const months=[...new Set(tpSorted().map(b=>(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   S.tpMon='';
   return {after:()=>{tpBillsPaint();tcLoad(true)},body:`<div class="tp-ci"><div id="tpKpi"></div>
-  <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด <span class="ts-chip top">ราคา: ต้นทุน TOP</span></h3><div class="tp-secctl">${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
-  <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
+  <div class="tp-listpanel"><div class="tp-sechead tp-oneline"><h3>บิลทั้งหมด <span class="ts-chip top">ราคา: ต้นทุน TOP</span></h3><div class="tp-flt tp-flt-in"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
    <select onchange="S.tpBr=this.value;tpBillsPaint()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select>
-<label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tpFrom||''}" onchange="S.tpFrom=this.value;tpBillsPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tpTo||''}" onchange="S.tpTo=this.value;tpBillsPaint()"></label></div>
+<label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${S.tpFrom||''}" onchange="S.tpFrom=this.value;tpBillsPaint()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${S.tpTo||''}" onchange="S.tpTo=this.value;tpBillsPaint()"></label></div><div class="tp-secctl">${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
   <div class="tp-flt-sum" id="tpFltSum"></div>
   <div class="tp-bills" id="tpBills"></div></div></div>`};
  });
