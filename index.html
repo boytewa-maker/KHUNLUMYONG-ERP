@@ -2046,7 +2046,7 @@ tr.ac-on td{background:#EEF2E8}
 .tb-ptbl td.r{text-align:right}.tb-ptbl td.c{text-align:center}
 .tb-ptbl tfoot td{border:1px solid #4F7FC0;height:30px}
 .tb-ptbl .tb-words{font-size:10px}.tb-ptbl .tb-sumlab{background:#DCE6F2;font-weight:500}
-.tb-ptbl .tb-sum{font-weight:500;box-shadow:inset 0 -2px 0 #E0322B}
+.tb-ptbl .tb-sum{font-weight:500;border-bottom:2px solid #E0322B!important}
 .tb-sign{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-left:120px}.tb-sl{width:230px;border-bottom:1px solid #4F7FC0;height:6px}.tb-sign span:last-child{font-size:10px}
 .tb-pdfbox{position:fixed;left:-99999px;top:0;background:#fff}.tb-pdfbox .tb-doc{box-shadow:none}
 .tb-etbl input.tb-pin{width:110px;text-align:right}
@@ -2062,9 +2062,13 @@ tr.ac-on td{background:#EEF2E8}
 .tb-note{margin-top:8px}
 .tb-prev .tb-doc{width:1120px;min-height:792px}
 .tb-pdfbox .tb-doc{width:1120px;height:792px;box-shadow:none}
-.tb-shop .tb-addr b{font-size:9.5px;white-space:nowrap}
+.tb-shop .tb-addr b{font-size:9px;white-space:nowrap}
 .tb-ptbl th{white-space:nowrap}
 .tb-ptbl td{height:24px}
+
+.tb-half{min-width:0}.tb-top{min-width:0}.tb-shop{flex:1 1 auto;min-width:0}
+.tb-badge{padding:8px 20px;font-size:13px}
+.tb-pdfbox .tb-doc{overflow:hidden}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -5096,7 +5100,7 @@ function viewCostEditor(){
  const canEd=can('productEdit');
  if(!canEd&&!canEditCost()&&!pcCan.cost()){if(viewOnly('costEditor'))return viewCostReadOnly();go('dashboard');return}
  if(pcCan.view()&&!PC.loaded){$('#app').innerHTML=layout('costEditor','จัดการสินค้า','<div class="panel pc-loading"><span class="pc-spin"></span> กำลังโหลดข้อมูลสินค้าและต้นทุน…</div>');
-  pcLoad().catch(e=>{PC.loaded=true;toast(e.message,'err')}).then(()=>{if((location.hash.slice(1)||'').split('/')[0]==='costEditor')viewCostEditor();if(pcCan.cost()&&!S._pcAutoTops){S._pcAutoTops=1;pcSyncTops(true)}});return}
+  pcLoad().catch(e=>{PC.loaded=true;toast(e.message,'err')}).then(()=>{if((location.hash.slice(1)||'').split('/')[0]==='costEditor')viewCostEditor();});return}
  const f=pmgState(),tot=totals(balances());const cats=act('categories').slice().sort((a,b)=>a.name.localeCompare(b.name,'th'));
  if(false){const nE=Object.keys(f.edits).length;$('#app').innerHTML=layout('costEditor','จัดการสินค้า',`<div class="panel">${pmgCards(f,canEd)}${nE?`<div class="workflow-note" style="margin-top:12px">มีการแก้ไขที่ยังไม่บันทึก ${fq(nE)} สินค้า — เปิดตารางเพื่อบันทึก</div>`:''}</div>`);return}
  const inGrp=c=>f.gid==='none'?!catGroup(c):catGroup(c)===f.gid;
@@ -6919,7 +6923,13 @@ const tpBranches=()=>{const set=new Set(tpBrDefs().map(x=>x.name));hrRows('topsp
 function tpColor(br){const d=tpBrDef(br);if(d&&d.color)return d.color;const extra=tpBranches().filter(b=>!tpBrDef(b));return TOPS_FALLBACK_COLORS[Math.max(0,extra.indexOf(br))%TOPS_FALLBACK_COLORS.length]}
 const tpSorted=()=>hrRows('topspo').slice().sort((a,b)=>String(a.date||'').localeCompare(b.date||'')||String(a.orderNo||'').localeCompare(b.orderNo||''));
 /* latest unit price actually used on a bill wins over the default list (prices drift over time) */
-function tpPrices(){const p=Object.assign({},TOPS_PRICES);tpSorted().forEach(b=>(b.items||[]).forEach(it=>{if(it.name&&hrN(it.unitPrice)>0)p[it.name]=hrN(it.unitPrice)}));return p}
+/* ต้นทุน TOP / ต้นทุนจริง from จัดการสินค้า (by product name) — read-only for TOPS users */
+const TC={map:null,p:null};
+function tcLoad(force){if(TC.map&&!force)return Promise.resolve(TC.map);if(!TC.p||force)TC.p=rpc('ly_tops_costs',{p_token:token()}).then(m=>{TC.map=m||{};return TC.map}).catch(()=>{TC.map=TC.map||{};return TC.map}).finally(()=>{TC.p=null});return TC.p}
+const tcGet=(n,k)=>{const x=TC.map&&TC.map[String(n||'').trim()];return x&&+x[k]>0?+x[k]:0};
+/* PO unit price = ต้นทุน TOP of the product; without one, the last price used on a bill, then the built-in list */
+function tpPrices(){const p=Object.assign({},TOPS_PRICES);tpSorted().forEach(b=>(b.items||[]).forEach(it=>{if(it.name&&hrN(it.unitPrice)>0)p[it.name]=hrN(it.unitPrice)}));
+ if(TC.map)Object.keys(TC.map).forEach(n=>{const v=tcGet(n,'top');if(v)p[n]=v});return p}
 function tpKnownItems(){const set=new Set(Object.keys(TOPS_PRICES));Object.values(TOPS_BRANCHES).forEach(t=>t.items.forEach(n=>set.add(n)));hrRows('topspo').forEach(b=>(b.items||[]).forEach(it=>it.name&&set.add(it.name)));((S.db&&S.db.products)||[]).forEach(p=>{if(p.active!==false&&p.name)set.add(String(p.name).trim())});return [...set]}
 function tpBranchInfo(br){const t=tpBrDef(br);if(t)return {customer:t.customer,address:t.address};const last=tpSorted().filter(b=>b.branch===br).pop();return {customer:last?last.customer||'':'',address:last?last.address||'':''}}
 function tpNextNo(){let best='';hrRows('topspo').forEach(b=>{const x=String(b.orderNo||'');if(/^\d+$/.test(x)&&(!best||+x>+best))best=x});return best?String(+best+1).padStart(best.length,'0'):''}
@@ -6960,7 +6970,7 @@ function viewHrTops(){
   const canEdit=hrCan.topsEdit();
   const months=[...new Set(tpSorted().map(b=>(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   if(S.tpMon&&!months.includes(S.tpMon))S.tpMon='';
-  return {after:tpBillsPaint,body:`<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
+  return {after:()=>{tpBillsPaint();tcLoad(true)},body:`<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
   <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด</h3><div class="tp-secctl"><button class="btn sec" onclick="hrLoad(['topspo','topsbranch'],true).then(()=>{hrRedraw();toast('อัปเดตข้อมูลล่าสุดแล้ว')}).catch(e=>toast(e.message,'err'))">⟳ รีเฟรช</button>${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
   <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
    <select onchange="S.tpBr=this.value;tpBillsPaint()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select>
@@ -7037,7 +7047,7 @@ function tpDashCharts(){
 HR_VIEWS.hrTopsDash=viewHrTopsDash;
 
 /* ---------- form (same layout as the original) ---------- */
-function tpEdit(id){
+function tpEdit(id){if(!TC.map&&hrCan.topsEdit()){tcLoad().then(()=>tpEdit(id));return}
  if(!hrCan.topsEdit())return toast('บัญชีนี้ไม่มีสิทธิ์บันทึกใบ PO Tops','err');
  hrLoad(['topspo','topsbranch']).then(()=>{
   if(id&&!(S.tp&&S.tp.id===id&&S.tpBack)){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;S.tp=JSON.parse(JSON.stringify(b))}
@@ -7093,7 +7103,7 @@ function tpReview(){
 }
 function tpSave(){
  const b=S.tpPending;if(!b)return;const btn=$('#tpSaveBtn');if(btn)btn.textContent='กำลังบันทึก…';
- hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);if(typeof tbAfterPo==='function')tbAfterPo([b.date,S.tpOldDate]);if(typeof pcSyncTops==='function'&&pcCan.cost())pcSyncTops(true);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
+ hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);if(typeof tbAfterPo==='function')tbAfterPo([b.date,S.tpOldDate]);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
 }
 function tpDel(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;if(!confirm('ลบบิลนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;
  hrBusy(null,async()=>{await hrDelete('topspo',id);S.tp=null;closeModal();toast('ลบบิลแล้ว');hrRedraw()})}
@@ -7587,7 +7597,7 @@ function tbDays(){const out={};
  return out}
 /* default purchase price: ต้นทุนจริง when this account can read it, else the last price used on a บิลเงินสด */
 function tbLastPrice(n,before){let best=null;hrRows('topsbuy').forEach(r=>{const v=r.prices&&r.prices[n];if(v>0&&(!before||r.date<before)&&(!best||r.date>best.d))best={d:r.date,v:+v}});return best?best.v:0}
-function tbDefPrice(n,date){const p=tpProd(n);if(p&&typeof PC!=='undefined'&&PC.loaded&&PC.costs[p.id]&&+PC.costs[p.id].actual>0)return tbR2(PC.costs[p.id].actual);return tbLastPrice(n,date)||tbLastPrice(n)}
+function tbDefPrice(n,date){const tc=tcGet(n,'actual');if(tc)return tbR2(tc);const p=tpProd(n);if(p&&typeof PC!=='undefined'&&PC.loaded&&PC.costs[p.id]&&+PC.costs[p.id].actual>0)return tbR2(PC.costs[p.id].actual);return tbLastPrice(n,date)||tbLastPrice(n)}
 /* one bill = header from the stored record + lines from the POs of that date */
 function tbBill(day){const r=tbRec(day.date)||{},pr=r.prices||{};
  const lines=tbSortNames(Object.keys(day.items)).map(n=>{const x=day.items[n],price=n in pr?+pr[n]:tbDefPrice(n,day.date);return {name:n,qty:x.qty,price,amount:tbR2(x.qty*price),kg:tpIsKg(n),unit:tpUnit(n),parts:x.parts,sale:x.amount,saved:n in pr}});
@@ -7603,8 +7613,8 @@ async function tbEnsure(dates){if(!tbCan.edit()||tbSyncing)return 0;tbSyncing=tr
    const row={date:d,no:r.no||b.no,sup:r.sup||Object.assign({},TB_SUP),note:r.note||'',prices};if(r.id){row.id=r.id;row._rev=r._rev}
    try{await hrSave('topsbuy',row);n++}catch(e){if(!/CONFLICT/.test(e.message||''))throw e}}}
  finally{tbSyncing=false}return n}
-async function tbAfterPo(dates){try{await hrLoad(['topsbuy']);if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});await tbEnsure(dates)}catch(e){}}
-async function tbPrep(){if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});
+async function tbAfterPo(dates){try{await hrLoad(['topsbuy']);await tcLoad(true);if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});await tbEnsure(dates)}catch(e){}}
+async function tbPrep(){await tcLoad(true);if(typeof PC!=='undefined'&&!PC.loaded&&typeof pcCan!=='undefined'&&pcCan.view())await pcLoad().catch(()=>{});
  const ds=tbBills().filter(b=>b.unsaved).map(b=>b.date);if(ds.length&&await tbEnsure(ds))return true;return false}
 
 /* ---------- บิลเงินสด page ---------- */
