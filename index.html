@@ -5846,7 +5846,7 @@ function exportTable(id,name){const t=document.getElementById(id);if(!t)return;c
 /* features shown as "in development" (pages kept, entry shows a notice) */
 const NAV_COST={hrTops:'ต้นทุน TOP',hrTopsBuy:'ต้นทุนจริง',hrTopsStock:'ต้นทุนจริง'};
 const NAV_SUB={hrTops:'จัดการใบสั่งซื้อ TOPS',hrTopsBuy:'จัดการบิลและรายการซื้อ',hrTopsStock:'ตรวจสอบยอดและความเคลื่อนไหว'};
-const DEV_ROUTES=new Set(['scan','labels','transfer']);
+const DEV_ROUTES=new Set([]);
 function viewDevNotice(route,title,desc){closeModal();$('#app').innerHTML=layout(route,title,`<section class="dev-box"><div class="dev-ic">${ic(route==='scan'?'scan':route==='transfer'?'tf':'qr',30)}</div><span class="dev-tag lg">กำลังพัฒนา</span><h2>${esc(title)}</h2><p>${esc(desc)}</p><p class="dt-muted">ฟังก์ชันนี้ยังไม่เปิดให้ใช้งาน ระหว่างนี้ข้อมูลสินค้าและ SKU ใช้งานได้ตามปกติ</p><button class="btn sec" onclick="go('warehouses')">${ic('box',16)} ไปหน้าคลังสินค้า</button></section>`)}
 function viewScan(){if(DEV_ROUTES.has('scan'))return viewDevNotice('scan','สแกนสินค้า','สแกน QR / Barcode เพื่อเปิดข้อมูลสินค้าและทำรายการ');
  $('#app').innerHTML=layout('scan','สแกน QR / Barcode',`<div class="panel"><div id="scanbox"></div>
