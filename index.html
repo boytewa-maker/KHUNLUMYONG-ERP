@@ -2200,6 +2200,8 @@ tr.ac-on td{background:#EEF2E8}
 .ec-page .ec-card{width:270px;height:428px;box-shadow:none;border:1px dashed #9aa8a3;border-radius:14px;transform:none}
 .ec-page .ec-top{height:108px}.ec-page .ec-photo{width:112px;height:112px;margin-top:-50px}.ec-page .ec-qr svg{width:76px;height:76px}
 .nav a .nav-sub{white-space:normal!important;overflow:visible!important}
+.tp-stats.tp-stats4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.tp-stats.tp-stats4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -7102,7 +7104,7 @@ function viewHrTops(){
   const canEdit=hrCan.topsEdit();
   const months=[...new Set(tpSorted().map(b=>(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   S.tpMon='';
-  return {after:()=>{tpBillsPaint();tcLoad(true)},body:`<div class="tp-ci">${tpKpiCards(tpKpi(tpSorted()))}
+  return {after:()=>{tpBillsPaint();tcLoad(true)},body:`<div class="tp-ci"><div id="tpKpi"></div>
   <div class="tp-listpanel"><div class="tp-sechead"><h3>บิลทั้งหมด <span class="ts-chip top">ราคา: ต้นทุน TOP</span></h3><div class="tp-secctl">${canEdit?`<button class="btn sec" onclick="tpBrManage()">🏬 จัดการสาขา</button><button class="btn" onclick="tpEdit()">+ บันทึกบิลใหม่</button>`:''}</div></div>
   <div class="tp-flt"><div class="tp-flt-q">${ic('search',18)}<input id="tpQ" type="search" placeholder="ค้นหาเลข PO หรือสินค้า" value="${esc(S.tpQ||'')}" oninput="S.tpQ=this.value;tpBillsPaint()" aria-label="ค้นหาเลข PO หรือสินค้า"></div>
    <select onchange="S.tpBr=this.value;tpBillsPaint()" aria-label="สาขา">${tpBrOpts(S.tpBr||'ทั้งหมด')}</select>
@@ -7114,8 +7116,13 @@ function viewHrTops(){
 /* filters: branch + month + search (PO no., customer, product) — repaints only the list so typing keeps focus */
 function tpFiltered(){const br=S.tpBr&&S.tpBr!=='ทั้งหมด'?S.tpBr:'',mon=S.tpMon||'',q=String(S.tpQ||'').trim().toLowerCase();
  return tpSorted().filter(b=>(!br||b.branch===br)&&(!mon||(b.date||'').startsWith(mon))&&(!S.tpFrom||(b.date||'')>=S.tpFrom)&&(!S.tpTo||(b.date||'')<=S.tpTo)&&(!q||[b.orderNo,b.customer,b.branch,...(b.items||[]).map(i=>i.name)].join(' ').toLowerCase().includes(q)))}
+/* ใบ PO Tops page: 4 cards that follow the filters (branch / dates / search) */
+function tpKpiPaint(list,on){const el=document.getElementById('tpKpi');if(!el)return;const k=tpKpi(list.slice().sort((a,b)=>String(a.date||'').localeCompare(b.date||''))),ti=k.items[0];
+ const card=(icon,l,v,s,small,cls,col)=>`<div class="tp-stat ${cls||''}"><span class="tp-sico ${col||''}">${ic(icon,22)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v ${small?'sm':''}">${v}</div><div class="tp-stat-s">${s||'&nbsp;'}</div></div></div>`;
+ const all=tpSorted(),allT=all.reduce((s,b)=>s+tpTotal(b),0),rng=S.tpFrom||S.tpTo?(S.tpFrom?tpDate(S.tpFrom):'เริ่มต้น')+' – '+(S.tpTo?tpDate(S.tpTo):'ล่าสุด'):'ทุกช่วงเวลา';
+ el.innerHTML=`<div class="tp-stats tp-stats4">${card('docs','จำนวนบิล',k.n,on?'จาก '+all.length+' บิลทั้งหมด':(k.last?'ล่าสุด '+tpDate(k.last.date):''),0,'','c-blue')}${card('money','ยอดขายรวมสะสม',hrM(allT),'บาท · ทุกบิล',0,'hl')}${card('rep','ยอดรวม (ตามตัวกรอง)',hrM(k.total),rng+(S.tpBr&&S.tpBr!=='ทั้งหมด'?' · '+esc(S.tpBr):''),0,'','c-orange')}${card('box','สินค้าขายดี (มูลค่า)',ti?esc(ti[0]):'-',ti?hrM(ti[1].v)+' บาท':'',1,'','c-purple')}</div>`}
 function tpBillsPaint(){
- const el=document.getElementById('tpBills');if(!el)return;const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse(),all=hrRows('topspo').length;
+ const el=document.getElementById('tpBills');if(!el)return;const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse(),all=hrRows('topspo').length;tpKpiPaint(list,(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpFrom||S.tpTo||String(S.tpQ||'').trim());
  const sd=d=>{if(!d)return '-';const [y,m,dd]=String(d).split('-');return dd+'/'+m+'/'+String(+y+543).slice(2)};
  el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl"><thead><tr><th>เลขที่ใบสั่งซื้อ / วันที่</th><th>ลูกค้า / สาขา</th><th class="c">รายการ</th><th class="r">ยอดรวม (บาท)</th><th class="r"></th></tr></thead><tbody>
  ${list.map(b=>{const col=tpColor(b.branch);return `<tr class="tp-click" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
