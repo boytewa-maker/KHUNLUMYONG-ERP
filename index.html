@@ -2500,6 +2500,9 @@ body .side .logo,.ec-logo{background:var(--g-primary)!important;color:#fff!impor
 /* a small lime marker for key figures */
 .tp-stat.hl .tp-stat-l::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c-lime);margin-right:6px;vertical-align:middle}
 .btn.sec.tp-del,.btn.sec.danger,.btn.sec.ex-no{color:var(--c-danger)!important}.btn.sec.tp-del:hover{background:var(--c-danger-bg)!important;border-color:var(--c-danger)!important}
+/* primary buttons: always solid teal (no hover-only state) */
+body .btn:not(.sec):not(.ghost):not(.danger):not(.danger-o):not(.tp-del){background:#0E9E7A!important;background-image:none!important;color:#fff!important;border:1px solid #0E9E7A!important;opacity:1;visibility:visible}
+body .btn:not(.sec):not(.ghost):not(.danger):not(.danger-o):not(.tp-del):hover{background:#0B8A6B!important;border-color:#0B8A6B!important}
 </style>
 </head>
 <body>
@@ -7345,7 +7348,7 @@ async function tpPdfBlob(b){
  const box=document.createElement('div');box.className='tp-pdfbox';box.innerHTML=tpPaper(b)+tpPaper(b,true);document.body.appendChild(box);
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const pdf=new window.jspdf.jsPDF({unit:'in',format:'letter',orientation:'portrait',compress:true});const pages=[...box.querySelectorAll('.tp-doc')];
-  for(let i=0;i<pages.length;i++){const c=await window.html2canvas(pages[i],{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});if(i)pdf.addPage('letter','portrait');pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,8.5,11,undefined,'FAST')}
+  for(let i=0;i<pages.length;i++){const c=await window.html2canvas(pages[i],{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});if(i)pdf.addPage('letter','portrait');pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,8.5,11,undefined,'FAST')}
   pdf.setProperties({title:tpFileName(b).replace(/\.docx$/,'')});return pdf.output('blob');
  }finally{box.remove()}
 }
@@ -7900,7 +7903,7 @@ async function tbPdfBlob(b){
  const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=tbPaper(b);document.body.appendChild(box);
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const el=box.querySelector('.tb-doc');
   const c=await window.html2canvas(el,{scale:2.5,backgroundColor:'#ffffff',logging:false});const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
-  let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',(297-W)/2,(210-H)/2,W,H,undefined,'FAST');pdf.setProperties({title:'บิลเงินสด '+tpDate(b.date)});return pdf.output('blob')}
+  let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/png'),'PNG',(297-W)/2,(210-H)/2,W,H,undefined,'FAST');pdf.setProperties({title:'บิลเงินสด '+tpDate(b.date)});return pdf.output('blob')}
  finally{box.remove()}}
 async function tbPrint(d,btn){const b=tbFind(d);if(!b)return;
  const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
@@ -8037,7 +8040,7 @@ async function tsPrint(all,btn){const f=tsState(),data=tsList(all?f:Object.assig
   const pages=[];list.forEach(p=>{const rows=tsCardRows(p);for(let i=0;i<Math.max(1,rows.length);i+=20)pages.push(tsPage(p,rows.slice(i,i+20),rng))});if(all){await tcLoad(true);const sr=tsList(Object.assign({},f,{q:'',cat:''})),n=Math.max(1,Math.ceil(sr.length/25));for(let i=0;i<n;i++)pages.push(tsSumPage(sr.slice(i*25,i*25+25),f,i,n))}
   const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=pages.join('');document.body.appendChild(box);
   let blob;try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});const els=[...box.querySelectorAll('.ts-doc')];
-   for(let i=0;i<els.length;i++){const c=await window.html2canvas(els[i],{scale:2,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage('a4','landscape');let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',(297-W)/2,5,W,H,undefined,'FAST')}
+   for(let i=0;i<els.length;i++){const c=await window.html2canvas(els[i],{scale:2,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage('a4','landscape');let W=287,H=W*c.height/c.width;if(H>200){H=200;W=H*c.width/c.height}pdf.addImage(c.toDataURL('image/png'),'PNG',(297-W)/2,5,W,H,undefined,'FAST')}
    pdf.setProperties({title:'สินค้าคงคลัง'});blob=pdf.output('blob')}finally{box.remove()}
   const url=URL.createObjectURL(blob);if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download='สินค้าคงคลัง'+(all?'':'_'+list[0].name)+'.pdf';document.body.appendChild(a);a.click();a.remove()}
   setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
@@ -8140,7 +8143,7 @@ async function expPdf(pages,name,fmt){
  await Promise.all([tpLib('h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas),tpLib('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF)]);
  const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=pages.join('');document.body.appendChild(box);
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const els=[...box.children],pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-  for(let i=0;i<els.length;i++){const c=await window.html2canvas(els[i],{scale:2.5,backgroundColor:'#ffffff',logging:false,useCORS:true});if(i)pdf.addPage('a4','portrait');const W=210,H=Math.min(297,W*c.height/c.width);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H,undefined,'FAST')}
+  for(let i=0;i<els.length;i++){const c=await window.html2canvas(els[i],{scale:2.5,backgroundColor:'#ffffff',logging:false,useCORS:true});if(i)pdf.addPage('a4','portrait');const W=210,H=Math.min(297,W*c.height/c.width);pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,W,H,undefined,'FAST')}
   pdf.setProperties({title:name});return pdf.output('blob')}finally{box.remove()}}
 async function expOpenPdf(btn,pages,name){const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
  await hrBusy(btn,async()=>{try{const url=URL.createObjectURL(await expPdf(pages,name));if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download=name+'.pdf';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
