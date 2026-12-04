@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-04-ly28">
+<html lang="th" data-build="2026-12-04-ly29">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2268,6 +2268,10 @@ tr.ac-on td{background:#F1F8F5}
 .tp-stats.xb-stats3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:800px){.tp-stats.xb-stats3{grid-template-columns:1fr}}
 .xb-charts[hidden],.xb-card[hidden]{display:none}.xb-charts.one,.xb-sum.one{grid-template-columns:1fr}
 .xb-chip button{border:0;background:none;cursor:pointer;color:#087660;padding:0 0 0 4px;font-size:11px}
+.xb-chips{align-items:center}.xb-chips .xb-qnote{margin:0 0 0 4px}
+#xbDonut .xb-empty{min-height:210px;display:flex;align-items:center;justify-content:center;margin:0}.xb-mvh{flex-wrap:nowrap}.xb-mvh>*{flex-shrink:0}.xb-mvh .xb-q{flex:1 1 160px;min-width:140px}@media(max-width:1000px){.xb-mvh{flex-wrap:wrap}}
+.xb-mvh select{min-width:0}.xb-mvh .btn{padding-left:12px;padding-right:12px}
+@media(min-width:1100px){.xb-quick{flex-wrap:nowrap}.xb-quick>*{flex-shrink:0}.xb-quick #xq_date{width:140px}.xb-quick #xq_item{min-width:0;width:190px}.xb-quick .xq-desc{flex:1 1 120px;min-width:100px}.xb-quick .xq-amt{width:120px}.xb-quick .xq-who{width:125px}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -8253,10 +8257,9 @@ function viewExpense(){
    <div class="seg xb-tabs" role="tablist"><button role="tab" class="${f.tab==='sum'?'on':''}" onclick="S.exf.tab='sum';expPaint()">สรุปตามประเภท</button><button role="tab" class="${f.tab==='all'?'on':''}" onclick="S.exf.tab='all';expPaint()">รายการทั้งหมด</button></div>
    <span style="flex:1"></span>
    <select aria-label="เดือน" onchange="S.exf.mon=this.value;hrRedraw()">${mons.map(m=>`<option value="${m}" ${f.mon===m?'selected':''}>${xbMonL(m)}</option>`).join('')}</select>
-   <select aria-label="หมวด" onchange="S.exf.cat=this.value;expPaint()"><option value="">ทุกหมวดหมู่</option>${cats.map(c=>`<option value="${esc(c.name)}" ${f.cat===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-   ${expCan.edit()?`<button class="btn sec" onclick="expCatManage()">${ic('layers',15)} จัดการหมวด</button>`:''}
-   <div class="tp-flt-q xb-q">${ic('search',16)}<input type="search" placeholder="ค้นหารายการ ผู้เบิก เลขที่" value="${esc(f.q)}" oninput="S.exf.q=this.value;expPaint()" aria-label="ค้นหา"></div>
-   <button class="btn sec" onclick="xbXlsx()">${ic('dl',15)} Excel</button>${expCan.edit()?`<button class="btn" onclick="expEdit()">${ic('plus',15)} ใบเบิกหลายรายการ</button>`:''}</div>
+   ${expCan.edit()?`<button class="btn sec" title="จัดการหมวดและรายการ" onclick="expCatManage()">${ic('layers',15)} หมวด</button>`:''}
+   <div class="tp-flt-q xb-q">${ic('search',16)}<input type="search" placeholder="ค้นหา" value="${esc(f.q)}" oninput="S.exf.q=this.value;expPaint()" aria-label="ค้นหา"></div>
+   <button class="btn sec" onclick="xbXlsx()">${ic('dl',15)} Excel</button>${expCan.edit()?`<button class="btn" title="ใบเบิกหลายรายการ" onclick="expEdit()">${ic('plus',15)} ใบเบิก</button>`:''}</div>
   ${expCan.edit()?xbQuick():''}
   <div class="xb-chips" id="exSum"></div><div id="exList"></div></section></div>`};
  });
@@ -8265,12 +8268,11 @@ function xbQuick(){const f=xbState(),d=f.qd==='in'&&expCan.approve()?'in':'out',
  return `<div class="xb-quick">${expCan.approve()?`<div class="seg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';hrRedraw()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';hrRedraw()">รายรับ</button></div>`:''}
  <input type="date" id="xq_date" value="${ld()}" aria-label="วันที่">
  <select id="xq_item" aria-label="หมวด / รายการ" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r}"><option value="">— หมวด / รายการ —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select>
- <input id="xq_desc" class="xq-desc" maxlength="200" placeholder="รายละเอียด เช่น ค่าน้ำมันไปส่งของสาขาลาดพร้าว" aria-label="รายละเอียด">
+ <input id="xq_desc" class="xq-desc" maxlength="200" placeholder="รายละเอียด" aria-label="รายละเอียด">
  <input id="xq_amt" class="xq-amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงิน" aria-label="จำนวนเงิน">
  <input id="xq_who" class="xq-who" maxlength="80" list="xq_people" value="${esc(S.user.name||'')}" placeholder="${d==='in'?'รับจาก':'ผู้เบิก'}" aria-label="${d==='in'?'รับจาก':'ผู้เบิก'}">
  <datalist id="xq_people">${[...new Set([S.user.name,...hrRows('employee').filter(e=>e.status!=='resigned').map(e=>hrFullName(e))])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <button class="btn" id="xq_save" onclick="xbQuickSave('${d}')">บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>
- ${d==='out'&&!expCan.approve()?'<div class="xb-qnote">รายจ่ายที่บันทึกจะรออนุมัติก่อน จึงจะตัดยอดเงินสดย่อย</div>':''}`}
+ <button class="btn" id="xq_save" onclick="xbQuickSave('${d}')" ${d==='out'&&!expCan.approve()?'title="รายจ่ายจะรออนุมัติก่อน จึงจะตัดยอดเงินสดย่อย"':''}>บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`}
 function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.round(Number($('#xq_amt').value)*100)/100,who=$('#xq_who').value.trim(),date=$('#xq_date').value||ld();
  if(!v[0]||!v[1])return toast('กรุณาเลือกหมวด / รายการ','err');if(!isFinite(amt)||amt<=0)return toast('จำนวนเงินต้องมากกว่า 0','err');if(!who)return toast(d==='in'?'กรุณากรอกว่ารับเงินจากใคร':'กรุณากรอกชื่อผู้เบิก','err');
  const row={date,requester:who,lines:[{cat:v[0],item:v[1],desc:$('#xq_desc').value.trim(),amount:amt}],note:'',by:S.user.id};
@@ -8297,7 +8299,7 @@ function expPaint(){const el=document.getElementById('exList');if(!el)return;con
    <div class="xb-leg">${top.map((c,i)=>`<div><i style="background:${XB_COL[i%XB_COL.length]}"></i><span>${esc(c[0])}</span><em>${(c[1].v/tot*100).toFixed(1)}%</em><b>${hrM(c[1].v)}</b></div>`).join('')}<div class="xb-legt"><span>รวมรายจ่าย</span><b>${hrM(tot)}</b></div></div></div>`:'<p class="sub xb-empty">ยังไม่มีรายจ่ายที่จ่ายแล้วในเดือนนี้</p>'}
  /* bars: last 6 months of expenses */
  const ms=[...Array(6)].map((_,i)=>xbAddM(m,i-5)),vs=ms.map(mm=>sum(ok.filter(r=>r.dir==='out'&&r.date.slice(0,7)===mm)));
- {const cw=document.getElementById('xbCharts'),dc=document.getElementById('xbDonutC');if(cw)cw.hidden=!vs.some(v=>v>0);if(dc)dc.hidden=!tot;if(cw)cw.classList.toggle('one',!tot)}
+ 
  const bx=document.getElementById('xbBars');if(bx){const mx=Math.max(...vs,1);
   const nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(mx))),s=[1,2,2.5,5,10].find(s=>s*p*4>=mx)*p;return s})(),top4=nice*4,W=560,H=230,L=44,B=200,bw=(W-L-10)/6;
   bx.innerHTML=`<svg class="xb-bar" viewBox="0 0 ${W} ${H+14}" role="img" aria-label="รายจ่าย 6 เดือนล่าสุด">${[0,1,2,3,4].map(i=>{const y=B-(B-20)*i/4;return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" class="xb-grid"/><text x="${L-6}" y="${y+4}" text-anchor="end" class="xb-ax">${i?(nice*i>=1000?(nice*i/1000)+'K':nice*i):0}</text>`}).join('')}
