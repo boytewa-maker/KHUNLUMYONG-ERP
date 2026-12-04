@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-04-ly29">
+<html lang="th" data-build="2026-12-04-ly30">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2272,6 +2272,10 @@ tr.ac-on td{background:#F1F8F5}
 #xbDonut .xb-empty{min-height:210px;display:flex;align-items:center;justify-content:center;margin:0}.xb-mvh{flex-wrap:nowrap}.xb-mvh>*{flex-shrink:0}.xb-mvh .xb-q{flex:1 1 160px;min-width:140px}@media(max-width:1000px){.xb-mvh{flex-wrap:wrap}}
 .xb-mvh select{min-width:0}.xb-mvh .btn{padding-left:12px;padding-right:12px}
 @media(min-width:1100px){.xb-quick{flex-wrap:nowrap}.xb-quick>*{flex-shrink:0}.xb-quick #xq_date{width:140px}.xb-quick #xq_item{min-width:0;width:190px}.xb-quick .xq-desc{flex:1 1 120px;min-width:100px}.xb-quick .xq-amt{width:120px}.xb-quick .xq-who{width:125px}}
+.xb-qseg{margin-bottom:12px}.xb-mv .tp-sechead{margin-bottom:6px}
+@media (max-width:1560px){.xb-mvh.tp-oneline{flex-wrap:nowrap}.xb-mvh.tp-oneline .tp-flt-in{order:0;flex-basis:auto}.xb-mvh.tp-oneline .tp-secctl{margin-left:0}}
+.xb-mvh.tp-oneline .tp-flt-in .tp-flt-q{min-width:100px}.xb-mvh .xb-tabs button{padding:6px 10px}.xb-mvh .tp-secctl .btn{padding-left:12px;padding-right:12px}
+@media (max-width:1250px){.xb-mvh.tp-oneline{flex-wrap:wrap}.xb-mvh.tp-oneline .tp-flt-in{order:3;flex-basis:100%}.xb-mvh.tp-oneline .tp-secctl{margin-left:auto}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -8253,32 +8257,30 @@ function viewExpense(){
   <div id="exKpi"></div>
   <div class="xb-charts" id="xbCharts"><section class="xb-card" id="xbDonutC"><h3 class="xb-h">รายจ่ายตามหมวดหมู่ <small id="xbDonutM"></small></h3><div id="xbDonut"></div></section>
    <section class="xb-card"><h3 class="xb-h">แนวโน้มรายจ่าย 6 เดือนล่าสุด</h3><div id="xbBars"></div></section></div>
-  <section class="xb-card xb-mv"><div class="xb-mvh"><h3 class="xb-h">รายการเคลื่อนไหว</h3>
+  <section class="xb-card xb-mv"><div class="tp-sechead tp-oneline xb-mvh"><h3 class="xb-h">รายการเคลื่อนไหว</h3>
    <div class="seg xb-tabs" role="tablist"><button role="tab" class="${f.tab==='sum'?'on':''}" onclick="S.exf.tab='sum';expPaint()">สรุปตามประเภท</button><button role="tab" class="${f.tab==='all'?'on':''}" onclick="S.exf.tab='all';expPaint()">รายการทั้งหมด</button></div>
-   <span style="flex:1"></span>
-   <select aria-label="เดือน" onchange="S.exf.mon=this.value;hrRedraw()">${mons.map(m=>`<option value="${m}" ${f.mon===m?'selected':''}>${xbMonL(m)}</option>`).join('')}</select>
-   ${expCan.edit()?`<button class="btn sec" title="จัดการหมวดและรายการ" onclick="expCatManage()">${ic('layers',15)} หมวด</button>`:''}
-   <div class="tp-flt-q xb-q">${ic('search',16)}<input type="search" placeholder="ค้นหา" value="${esc(f.q)}" oninput="S.exf.q=this.value;expPaint()" aria-label="ค้นหา"></div>
-   <button class="btn sec" onclick="xbXlsx()">${ic('dl',15)} Excel</button>${expCan.edit()?`<button class="btn" title="ใบเบิกหลายรายการ" onclick="expEdit()">${ic('plus',15)} ใบเบิก</button>`:''}</div>
-  ${expCan.edit()?xbQuick():''}
+   <div class="tp-flt tp-flt-in"><div class="tp-flt-q">${ic('search',18)}<input type="search" placeholder="ค้นหาเลขที่ รายการ หรือผู้เบิก" value="${esc(f.q)}" oninput="S.exf.q=this.value;expPaint()" aria-label="ค้นหา"></div>
+    <select aria-label="เดือน" onchange="S.exf.mon=this.value;hrRedraw()">${mons.map(m=>`<option value="${m}" ${f.mon===m?'selected':''}>${xbMonL(m)}</option>`).join('')}</select></div>
+   <div class="tp-secctl">${expCan.edit()?`<button class="btn sec" title="จัดการหมวดและรายการ" onclick="expCatManage()">${ic('layers',15)} หมวด</button>`:''}<button class="btn sec" onclick="xbXlsx()">${ic('dl',15)} Excel</button>${expCan.edit()?`<button class="btn" onclick="xbQuickOpen()">${ic('plus',15)} บันทึกรายการ</button>`:''}</div></div>
   <div class="xb-chips" id="exSum"></div><div id="exList"></div></section></div>`};
  });
 }
-function xbQuick(){const f=xbState(),d=f.qd==='in'&&expCan.approve()?'in':'out',cats=expCats(d);
- return `<div class="xb-quick">${expCan.approve()?`<div class="seg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';hrRedraw()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';hrRedraw()">รายรับ</button></div>`:''}
- <input type="date" id="xq_date" value="${ld()}" aria-label="วันที่">
- <select id="xq_item" aria-label="หมวด / รายการ" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r}"><option value="">— หมวด / รายการ —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select>
- <input id="xq_desc" class="xq-desc" maxlength="200" placeholder="รายละเอียด" aria-label="รายละเอียด">
- <input id="xq_amt" class="xq-amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงิน" aria-label="จำนวนเงิน">
- <input id="xq_who" class="xq-who" maxlength="80" list="xq_people" value="${esc(S.user.name||'')}" placeholder="${d==='in'?'รับจาก':'ผู้เบิก'}" aria-label="${d==='in'?'รับจาก':'ผู้เบิก'}">
+function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'&&expCan.approve()?'in':'out',cats=expCats(d),who=d==='in'?'รับจาก':'ผู้เบิก';
+ modal(d==='in'?'บันทึกรายรับ':'บันทึกรายจ่าย',`${expCan.approve()?`<div class="seg xb-qseg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';xbQuickOpen()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';xbQuickOpen()">รายรับ</button></div>`:''}
+ <div class="grid2"><div class="field"><label for="xq_date">วันที่</label><input type="date" id="xq_date" value="${ld()}"></div>
+ <div class="field"><label for="xq_item">หมวด / รายการ</label><select id="xq_item" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r}"><option value="">— เลือก —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
+ <div class="field"><label for="xq_desc">รายละเอียด</label><input id="xq_desc" maxlength="200" placeholder="เช่น ค่าน้ำมันไปส่งของสาขาลาดพร้าว"></div>
+ <div class="grid2"><div class="field"><label for="xq_amt">จำนวนเงิน (บาท)</label><input id="xq_amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+ <div class="field"><label for="xq_who">${who}</label><input id="xq_who" maxlength="80" list="xq_people" value="${esc(S.user.name||'')}"></div></div>
  <datalist id="xq_people">${[...new Set([S.user.name,...hrRows('employee').filter(e=>e.status!=='resigned').map(e=>hrFullName(e))])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <button class="btn" id="xq_save" onclick="xbQuickSave('${d}')" ${d==='out'&&!expCan.approve()?'title="รายจ่ายจะรออนุมัติก่อน จึงจะตัดยอดเงินสดย่อย"':''}>บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`}
+ ${d==='out'&&!expCan.approve()?'<p class="xb-qnote">รายจ่ายจะรออนุมัติก่อน จึงจะตัดยอดเงินสดย่อย</p>':''}
+ <div class="btns">${d==='out'?`<button class="btn ghost" style="margin-right:auto" onclick="closeModal();expEdit()">ใบเบิกหลายรายการ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="xq_save" onclick="xbQuickSave('${d}')">บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`,{center:true})}
 function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.round(Number($('#xq_amt').value)*100)/100,who=$('#xq_who').value.trim(),date=$('#xq_date').value||ld();
  if(!v[0]||!v[1])return toast('กรุณาเลือกหมวด / รายการ','err');if(!isFinite(amt)||amt<=0)return toast('จำนวนเงินต้องมากกว่า 0','err');if(!who)return toast(d==='in'?'กรุณากรอกว่ารับเงินจากใคร':'กรุณากรอกชื่อผู้เบิก','err');
  const row={date,requester:who,lines:[{cat:v[0],item:v[1],desc:$('#xq_desc').value.trim(),amount:amt}],note:'',by:S.user.id};
  if(d==='in'){if(!expCan.approve())return;Object.assign(row,{dir:'in',status:'paid',paidAt:date,paidBy:S.user.name})}
  else if(expCan.approve())Object.assign(row,{status:'paid',approvedBy:S.user.name,approvedAt:date,paidAt:date,paidBy:S.user.name});else row.status='pending';
- hrBusy($('#xq_save'),async()=>{const r=await hrSave('expense',row);toast('บันทึก '+(r.no||'')+' แล้ว');S.exf.mon=date.slice(0,7);hrRedraw()})}
+ hrBusy($('#xq_save'),async()=>{const r=await hrSave('expense',row);toast('บันทึก '+(r.no||'')+' แล้ว');closeModal();S.exf.mon=date.slice(0,7);hrRedraw()})}
 /* income category is created once, for accounts that can approve */
 function xbSeed(){if(S.xbSeeded||!expCan.approve()||!hrRows('expcat').length||hrRows('expcat').some(c=>c.dir==='in'))return;S.xbSeeded=1;
  hrSave('expcat',{name:'รับเงินเติมเงินสดย่อย',items:['รับเงินสดจากผู้บริหาร','รับเงินโอนเข้า'],dir:'in',order:99,active:true}).then(()=>hrRedraw()).catch(e=>toast(e.message,'err'))}
