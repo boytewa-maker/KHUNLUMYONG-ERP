@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-03-ly21">
+<html lang="th" data-build="2026-12-04-ly22">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2215,6 +2215,12 @@ tr.ac-on td{background:#F1F8F5}
 .nav a .nav-pill{align-self:center}
 
 .nav a:has(.nav-pill){align-items:center}.nav a .nav-pill{margin-top:0!important;position:static!important}
+/* ประวัติรายการ TOPS */
+.tl-tbl td{vertical-align:top}.tl-tbl .tl-det{font-size:13px;color:#4A5568;line-height:1.5;max-width:420px}.tl-tbl .tl-det small{display:block}
+.tl-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.tl-info small{display:block;color:#718096;font-size:12px}.tl-info b{font-weight:600}
+.tl-lines{margin:0 0 16px;padding:12px 16px 12px 32px;background:#F4F8F7;border:1px solid #E2EAE7;border-radius:12px;max-height:55vh;overflow:auto;line-height:1.7}
+@media(max-width:700px){.tl-info{grid-template-columns:1fr}}
+.tl-tbl .nw{white-space:nowrap}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2618,7 +2624,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrTopsLog:['topsView','topsEdit'],hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -3060,6 +3066,7 @@ const NAV=[
  ['topsView','hrTops','cart','ใบ PO TOPS'],
  ['topsView','hrTopsBuy','docs','บิลเงินสด'],
  ['topsView','hrTopsStock','box','สินค้าคงคลัง'],
+ ['topsView','hrTopsLog','list','ประวัติรายการ'],
  ['การเงินและค่าใช้จ่าย'],
  ['expEdit','expense','money','เบิกค่าใช้จ่าย'],
  ['บุคลากร'],
@@ -3629,6 +3636,7 @@ function viewAccessControl(){
 }
 /* one list: menu → the permissions it needs (base) + optional extra rights of that menu (subs) */
 const ACC_MAP={
+ transfer:{base:['transfer']},scan:{base:['scan']},labels:{base:['labels']},hrTopsLog:{base:['topsView']},
  dashboard:{base:['dash']},
  warehouses:{base:['products'],subs:[['dataIO','นำเข้า / ส่งออก Excel']]},
  receiveCenter:{base:['in']},
@@ -5321,8 +5329,6 @@ function viewCostEditor(){
   ${(()=>{const cid=g('cat'),gid=catGroup(CAT(cid)),inG=cats.filter(c=>catGroup(c)===gid),extra=cid&&!inG.some(c=>c.id===cid)?`<option value="${esc(cid)}" selected>${esc(nm(CAT(cid))||'—')}</option>`:'';
    return `<td><select class="pmg-in pmg-grp ${chg('cat')}" ${ro} aria-label="หมวด" onchange="pmgGrp('${p.id}',this.value)">${gid?'':'<option value="" selected>— ยังไม่จัดหมวด —</option>'}${WH_GROUPS.map(x=>`<option value="${x.id}" ${x.id===gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
 `})()}
-  <td class="num"><input class="pmg-in pmg-n ${chg('min')}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g('min')||0)}" ${ro} aria-label="Min" oninput="pmgSet('${p.id}','min',this.value)"></td>
-  <td class="num"><input class="pmg-in pmg-n ${chg('max')}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g('max')||0)}" ${ro} aria-label="Max" oninput="pmgSet('${p.id}','max',this.value)"></td>
   <td class="num nw">${fq(tot[p.id]||0)} <span class="dt-muted">${esc(p.unit)}</span></td>
   ${pcCan.view()?pmgCostCells(p,e):''}
   <td class="nw">${canEd?`<button class="btn sm sec" onclick="openProductModal('${p.id}')" title="แก้ไขรายละเอียดทั้งหมด" aria-label="แก้ไขรายละเอียดทั้งหมด">${ic('edit',14)}</button>`:''}${pcCan.view()?` <button class="btn sm sec" onclick="pcDetail('${p.id}')" title="ต้นทุนและประวัติต้นทุน" aria-label="ต้นทุนและประวัติต้นทุน">฿</button>`:''}</td></tr>`};
@@ -5335,7 +5341,7 @@ function viewCostEditor(){
  <div class="rq-filters"><div class="pv-search">${ic('search',17)}<input id="pmg_q" type="search" placeholder="ค้นหาชื่อสินค้า / SKU / หมวด" value="${esc(f.q)}" oninput="clearTimeout(S._pmgT);S._pmgT=setTimeout(()=>{S.pmg.q=this.value;S.pmg.page=1;viewCostEditor();const i=$('#pmg_q');if(!i)return;i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div>
  <select onchange="S.pmg.gid=this.value||'*';S.pmg.cat='*';S.pmg.page=1;viewCostEditor()"><option value="">ทุกหมวด</option>${WH_GROUPS.map(x=>`<option value="${x.id}" ${f.gid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
  ${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
- <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>หมวด</th><th class="num">Min</th><th class="num">Max</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
+ <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>หมวด</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
  ${pages>1?`<div class="tf-pager"><button class="btn sec sm" ${f.page<=1?'disabled':''} onclick="S.pmg.page--;viewCostEditor()">‹ ก่อนหน้า</button><span>หน้า ${f.page} / ${pages}</span><button class="btn sec sm" ${f.page>=pages?'disabled':''} onclick="S.pmg.page++;viewCostEditor()">ถัดไป ›</button></div>`:''}
  ${canEd||pcCan.cost()?`<div class="cost-savebar"><div><small>รายการที่แก้ไข</small><b id="pmg_n">${n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข'}</b></div><div class="btns"><button class="btn sec" id="pmg_undo" onclick="S.pmg.edits={};viewCostEditor()" ${n?'':'disabled'}>ยกเลิกการแก้ไข</button><button id="pmg_save" class="btn" onclick="savePmg()" ${n?'':'disabled'}>${ic('check',16)} บันทึกการแก้ไข</button></div></div>`:''}</div>`;
  $('#app').innerHTML=layout('costEditor','จัดการสินค้า',body);
@@ -8047,6 +8053,67 @@ async function tsPrint(all,btn){const f=tsState(),data=tsList(all?f:Object.assig
   const url=URL.createObjectURL(blob);if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download='สินค้าคงคลัง'+(all?'':'_'+list[0].name)+'.pdf';document.body.appendChild(a);a.click();a.remove()}
   setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
 HR_VIEWS.hrTopsBuy=viewHrTopsBuy;HR_VIEWS.hrTopsStock=viewHrTopsStock;
+
+/* ===================== TOPS · ประวัติรายการ (append-only log from the server) ===================== */
+const TL_KIND={topspo:'ใบ PO Tops',topsbuy:'บิลเงินสด',topsbranch:'สาขา'};
+const TL_ACT={create:['สร้าง','g'],update:['แก้ไข','b'],delete:['ลบ','r'],import:['มีอยู่ก่อนเริ่มเก็บประวัติ','n']};
+const TL_F={date:'วันที่',branch:'สาขา',orderNo:'เลขที่ PO',customer:'ชื่อลูกค้า',address:'ที่อยู่',note:'หมายเหตุ',name:'ชื่อสาขา',color:'สี',no:'เลขที่'};
+function tlState(){return S.tl=S.tl||{q:'',kind:'',act:'',from:'',to:'',rows:null,busy:false,err:''}}
+function tlLoad(){const f=tlState();f.busy=true;f.err='';tlPaint();
+ return rpc('ly_tops_log',{p_token:token(),p_from:f.from||null,p_to:f.to||null}).then(r=>{f.rows=Array.isArray(r)?r:[]}).catch(e=>{f.rows=[];f.err=e.message||'โหลดประวัติไม่สำเร็จ'}).finally(()=>{f.busy=false;tlPaint()})}
+const tlPoTot=d=>((d&&d.items)||[]).reduce((s,it)=>s+hrN(it.qty)*hrN(it.unitPrice),0);
+const tlV=v=>v==null||v===''?'—':String(v);
+function tlDoc(r){const d=r.new_data||r.old_data||{};
+ if(r.kind==='topspo')return `${d.orderNo?'PO-'+d.orderNo:'PO —'} · ${d.branch||'-'} · ${tpDate(d.date)}`;
+ if(r.kind==='topsbuy')return 'บิลเงินสด '+tpDate(d.date);
+ return d.name||'-'}
+/* human-readable lines of what changed */
+function tlChanges(r){const o=r.old_data||{},n=r.new_data||{},out=[];
+ if(r.action!=='update'){const d=r.action==='delete'?o:n;
+  if(r.kind==='topspo'){const it=(d.items||[]).filter(x=>x.name);out.push(`${it.length} รายการ · ยอดรวม ${hrM(tlPoTot(d))} บาท`);it.forEach(x=>out.push(`${x.name}: ${hrM(x.qty)} × ${hrM(x.unitPrice)}`))}
+  else if(r.kind==='topsbuy'){const p=d.prices||{};out.push(`ราคาต้นทุนจริง ${Object.keys(p).length} รายการ`);Object.keys(p).forEach(k=>out.push(`${k}: ${hrM(p[k])}`))}
+  else out.push([d.customer,d.address].filter(Boolean).join(' · ')||'-');
+  return out}
+ Object.keys(TL_F).forEach(k=>{if(r.kind==='topsbuy'&&k!=='date'&&k!=='note')return;if(tlV(o[k])!==tlV(n[k]))out.push(`${TL_F[k]}: ${tlV(r.kind==='topspo'&&k==='date'?tpDate(o[k]):o[k])} → ${tlV(r.kind==='topspo'&&k==='date'?tpDate(n[k]):n[k])}`)});
+ if(r.kind==='topspo'){const m=a=>{const x={};(a||[]).forEach(it=>{if(it.name)x[it.name]=it});return x},a=m(o.items),b=m(n.items);
+  Object.keys(Object.assign({},a,b)).forEach(k=>{const p=a[k],q=b[k];
+   if(!p)out.push(`เพิ่ม ${k}: ${hrM(q.qty)} × ${hrM(q.unitPrice)}`);else if(!q)out.push(`ลบ ${k} (เดิม ${hrM(p.qty)} × ${hrM(p.unitPrice)})`);
+   else{if(hrN(p.qty)!==hrN(q.qty))out.push(`${k} จำนวน: ${hrM(p.qty)} → ${hrM(q.qty)}`);if(hrN(p.unitPrice)!==hrN(q.unitPrice))out.push(`${k} ราคา: ${hrM(p.unitPrice)} → ${hrM(q.unitPrice)}`)}});
+  const t0=tlPoTot(o),t1=tlPoTot(n);if(t0!==t1)out.unshift(`ยอดรวม: ${hrM(t0)} → ${hrM(t1)} บาท`)}
+ if(r.kind==='topsbuy'){const a=o.prices||{},b=n.prices||{};Object.keys(Object.assign({},a,b)).forEach(k=>{if(hrN(a[k])!==hrN(b[k]))out.push(`${k} ราคา: ${a[k]==null?'—':hrM(a[k])} → ${b[k]==null?'—':hrM(b[k])}`)});
+  if(JSON.stringify(o.sup||null)!==JSON.stringify(n.sup||null))out.push('แก้ข้อมูลผู้ขาย')}
+ return out.length?out:['แก้ไขข้อมูล']}
+const tlAt=s=>{const d=new Date(s);if(isNaN(d))return '-';return d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+function tlFiltered(){const f=tlState(),q=f.q.trim().toLowerCase();
+ return (f.rows||[]).filter(r=>(!f.kind||r.kind===f.kind)&&(!f.act||r.action===f.act)&&(!q||[r.by_name,TL_KIND[r.kind],tlDoc(r),...tlChanges(r)].join(' ').toLowerCase().includes(q)))}
+function viewHrTopsLog(){
+ hrPage('hrTopsLog','ประวัติรายการ',['topsbranch'],()=>{const f=tlState();
+  if(!(can('topsView')||can('topsEdit')))return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูประวัติรายการ TOPS</p></div>';
+  return {after:()=>{if(!f.busy)tlLoad();else tlPaint()},body:`<div class="tp-ci"><div class="tp-listpanel">
+  <div class="tp-sechead tp-oneline"><h3>ประวัติรายการ TOPS</h3>
+   <div class="tp-flt tp-flt-in"><div class="tp-flt-q">${ic('search',18)}<input type="search" placeholder="ค้นหาเลข PO สาขา ผู้ทำรายการ สินค้า" value="${esc(f.q)}" oninput="tlState().q=this.value;tlPaint()" aria-label="ค้นหา"></div>
+    <select aria-label="เมนู" onchange="tlState().kind=this.value;tlPaint()"><option value="">ทุกเมนู</option>${Object.keys(TL_KIND).map(k=>`<option value="${k}" ${f.kind===k?'selected':''}>${TL_KIND[k]}</option>`).join('')}</select>
+    <select aria-label="การทำงาน" onchange="tlState().act=this.value;tlPaint()"><option value="">ทุกการทำงาน</option>${['create','update','delete','import'].map(k=>`<option value="${k}" ${f.act===k?'selected':''}>${TL_ACT[k][0]}</option>`).join('')}</select>
+    <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${f.from}" onchange="tlState().from=this.value;tlLoad()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${f.to}" onchange="tlState().to=this.value;tlLoad()"></label></div>
+   <div class="tp-secctl"><button class="btn sec" onclick="tlXlsx()">${ic('dl',15)} Excel</button></div></div>
+  <div class="tp-flt-sum" id="tlSum"></div><div id="tlList"></div></div></div>`}});
+}
+function tlPaint(){const el=document.getElementById('tlList');if(!el)return;const f=tlState();
+ if(f.busy&&!f.rows){el.innerHTML='<div class="pc-loading"><span class="pc-spin"></span> กำลังโหลดประวัติ…</div>';return}
+ if(f.err){el.innerHTML=`<p class="sub" style="color:var(--r)">${esc(f.err)}</p>`;return}
+ const list=tlFiltered();const s=document.getElementById('tlSum');if(s)s.textContent=`${list.length.toLocaleString('th-TH')} รายการ${f.busy?' · กำลังโหลด…':''}`;
+ el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tl-tbl"><thead><tr><th>วันเวลา</th><th>ผู้ทำรายการ</th><th>เมนู</th><th>การทำงาน</th><th>เอกสาร</th><th>รายละเอียด</th><th class="r"></th></tr></thead><tbody>
+ ${list.slice(0,500).map(r=>{const c=tlChanges(r),a=TL_ACT[r.action]||[r.action,'n'];return `<tr class="tp-click" tabindex="0" onclick="tlOpen(${r.id})" onkeydown="if(event.key==='Enter'){tlOpen(${r.id})}">
+  <td class="nw">${tlAt(r.at)}</td><td>${esc(r.by_name||'-')}</td><td class="nw">${TL_KIND[r.kind]||esc(r.kind)}</td><td><span class="pill ${a[1]}">${a[0]}</span></td>
+  <td>${esc(tlDoc(r))}</td><td class="tl-det">${c.slice(0,2).map(esc).join('<br>')}${c.length>2?`<small class="tb-sm">และอีก ${c.length-2} รายการ</small>`:''}</td><td class="r"><span class="tp-open">›</span></td></tr>`}).join('')}</tbody></table></div>${list.length>500?'<p class="sub">แสดง 500 รายการล่าสุด ใช้ตัวกรองวันที่เพื่อดูย้อนหลัง</p>':''}`
+ :'<div class="tp-empty"><p class="sub">ยังไม่มีประวัติรายการตามตัวกรอง</p></div>'}
+function tlOpen(id){const r=(tlState().rows||[]).find(x=>x.id===id);if(!r)return;const a=TL_ACT[r.action]||[r.action,'n'];
+ modal(`${TL_KIND[r.kind]||r.kind} · ${a[0]}`,`<div class="tl-info"><div><small>วันเวลา</small><b>${tlAt(r.at)}</b></div><div><small>ผู้ทำรายการ</small><b>${esc(r.by_name||'-')}</b></div><div><small>เอกสาร</small><b>${esc(tlDoc(r))}</b></div></div>
+ <ul class="tl-lines">${tlChanges(r).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="btns"><button class="btn sec" onclick="closeModal()">ปิด</button></div>`,{center:true,cls:'tl-modal'})}
+function tlXlsx(){if(!window.XLSX)return toast('ตัวสร้างไฟล์ Excel ยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง','err');
+ const rows=[['วันเวลา','ผู้ทำรายการ','เมนู','การทำงาน','เอกสาร','รายละเอียด']].concat(tlFiltered().map(r=>[tlAt(r.at),r.by_name||'',TL_KIND[r.kind]||r.kind,(TL_ACT[r.action]||[r.action])[0],tlDoc(r),tlChanges(r).join('\n')]));
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:16},{wch:12},{wch:12},{wch:36},{wch:70}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ประวัติรายการ TOPS');XLSX.writeFile(wb,'ประวัติรายการ-TOPS.xlsx')}
+HR_VIEWS.hrTopsLog=viewHrTopsLog;
 
 /* ===================== เบิกค่าใช้จ่าย + บัตรพนักงาน ===================== */
 /* ---------- เบิกค่าใช้จ่าย: claims (kind 'expense') with หมวด / รายการ managed in the app (kind 'expcat') ---------- */
