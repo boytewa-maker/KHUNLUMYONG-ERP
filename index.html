@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-04-ly25">
+<html lang="th" data-build="2026-12-04-ly26">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -6740,8 +6740,8 @@ function viewHrEmployees(){
   let rows=hrRows('employee').filter(e=>(st==='all'||(st==='active')===(e.status!=='resigned'))&&(!q||(hrFullName(e)+' '+(e.code||'')+' '+(e.position||'')+' '+(e.dept||'')+' '+(e.nick||'')).toLowerCase().includes(q)));
   rows.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
   const act=hrActive(),monthly=act.filter(e=>e.type!=='daily').reduce((s,e)=>s+hrN(e.pay),0);
-  const tr=rows.map(e=>`<tr class="tp-click" title="ดูบัตรพนักงาน" onclick="if(!event.target.closest('button'))ecOpen('${e.id}')"><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td>${esc(e.dept||'-')}</td><td>${esc(e.phone||'-')}</td><td>${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
-   <td class="hr-act"><button class="btn sm sec" onclick="hrEmpDocs('${e.id}')">${ic('docs',15)} เอกสาร</button><button class="btn sm sec" onclick="hrEmpEdit('${e.id}')">${ic('edit',15)} แก้ไข</button></td></tr>`).join('');
+  const tr=rows.map(e=>`<tr class="tp-click" tabindex="0" title="คลิกเพื่อแก้ไข" onclick="if(!event.target.closest('button'))hrEmpEdit('${e.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrEmpEdit('${e.id}')"><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td>${esc(e.dept||'-')}</td><td>${esc(e.phone||'-')}</td><td>${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
+   <td class="hr-act"><button class="btn sm sec" onclick="hrEmpDocs('${e.id}')">${ic('docs',15)} เอกสาร</button></td></tr>`).join('');
   return `<datalist id="hr_pos_list">${[...new Set(hrRows('employee').map(e=>e.position).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="hr_dept_list">${[...new Set(hrRows('employee').map(e=>e.dept).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="hr_bank_list">${HR_BANKS.map(x=>`<option value="${x}">`).join('')}</datalist>
@@ -6964,13 +6964,12 @@ function viewHrOrg(){
   if(!hrCan.hr())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูข้อมูลพนักงาน</p></div>';
   const mode=S.hrOrgMode||'line',emps=hrActive();
   return {body:`<div class="panel"><div class="hr-bar"><div class="hr-chips">${[['line','ตามสายบังคับบัญชา'],['dept','ตามแผนก']].map(c=>`<button class="chip ${mode===c[0]?'on':''}" onclick="S.hrOrgMode='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
-   <button class="btn sec" onclick="hrOrgPrint()">${ic('print',16)} พิมพ์ผังองค์กร</button><button class="btn" onclick="location.hash='hrEmployees'">${ic('edit',16)} จัดการพนักงาน</button></div>
-   <p class="sub">กำหนดโครงสร้างโดยเลือก "หัวหน้า / ผู้บังคับบัญชา" ในข้อมูลพนักงานแต่ละคน · คลิกที่การ์ดเพื่อแก้ไข</p>
+   <button class="btn sec" onclick="hrOrgPrint()">${ic('print',16)} พิมพ์ผังองค์กร</button></div>
    ${emps.length?`<div class="hr-orgwrap" id="hrOrgBox">${hrOrgHtml(mode,emps)}</div>`:'<p class="sub" style="padding:24px;text-align:center">ยังไม่มีพนักงาน — เพิ่มพนักงานก่อน</p>'}</div>`};
  });
 }
 const HR_TONES=['#0E9E7A','#1e5fa8','#16845B','#7c3aed','#0d9488','#db2777','#ca8a04','#475569'];
-function hrOrgCard(e,tone){return `<div class="hr-oc" style="--tone:${tone}" onclick="hrEmpEdit('${e.id}')" title="คลิกเพื่อแก้ไข"><b>${esc(hrFullName(e))}</b><span>${esc(e.position||'-')}</span>${e.dept?`<small>${esc(e.dept)}</small>`:''}</div>`}
+function hrOrgCard(e,tone){return `<div class="hr-oc" style="--tone:${tone}" role="button" tabindex="0" onclick="ecOpen('${e.id}')" onkeydown="if(event.key==='Enter')ecOpen('${e.id}')" title="ดูบัตรพนักงาน"><b>${esc(hrFullName(e))}</b><span>${esc(e.position||'-')}</span>${e.dept?`<small>${esc(e.dept)}</small>`:''}</div>`}
 function hrOrgHtml(mode,emps){
  const co=hrCo(),depts=[...new Set(emps.map(e=>e.dept||'ไม่ระบุแผนก'))],tone=e=>HR_TONES[Math.max(0,depts.indexOf(e.dept||'ไม่ระบุแผนก'))%HR_TONES.length];
  const rootCard=`<div class="hr-oc hr-root"><b>${esc(co.name)}</b><span>ผู้บริหาร / เจ้าของกิจการ</span></div>`;
@@ -8309,7 +8308,7 @@ function expPhoto(input,cb,maxSide){const f=input.files&&input.files[0];if(!f)re
 /* ---------- บัตรพนักงาน ---------- */
 function empCardHtml(e){const name=hrFullName(e),qr=(()=>{try{const q=qrcode(0,'M');q.addData('LY|'+(e.code||'')+'|'+name);q.make();return q.createSvgTag({cellSize:3,margin:0})}catch(x){return ''}})();
  return `<div class="ec-card"><div class="ec-top"><div class="ec-logo">ล</div><div><b>ห้างหุ้นส่วนจำกัด คุณลำยอง</b><small>บัตรประจำตัวพนักงาน</small></div></div>
- <div class="ec-photo">${e.photo?`<img src="${e.photo}" alt="">`:`<span>${esc((e.first||name||'?').slice(0,1))}</span>`}</div>
+ <div class="ec-photo">${e.photo?`<img src="${e.photo}" alt="">`:`<span>${esc((String(e.first||name||'?').replace(/^[เแโใไ]/,'')||'?').slice(0,1))}</span>`}</div>
  <div class="ec-name">${esc(name)}</div>${e.nick?`<div class="ec-nick">“${esc(e.nick)}”</div>`:''}
  <div class="ec-pos">${esc(e.position||'-')}</div><div class="ec-dept">${esc(e.dept||'')}</div>
  <div class="ec-meta"><div><small>รหัสพนักงาน</small><b>${esc(e.code||'-')}</b></div><div><small>เริ่มงาน</small><b>${e.start?dTH(e.start):'-'}</b></div></div>
