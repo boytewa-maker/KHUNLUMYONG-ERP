@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-04-ly22">
+<html lang="th" data-build="2026-12-04-ly23">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2215,12 +2215,19 @@ tr.ac-on td{background:#F1F8F5}
 .nav a .nav-pill{align-self:center}
 
 .nav a:has(.nav-pill){align-items:center}.nav a .nav-pill{margin-top:0!important;position:static!important}
-/* ประวัติรายการ TOPS */
-.tl-tbl td{vertical-align:top}.tl-tbl .tl-det{font-size:13px;color:#4A5568;line-height:1.5;max-width:420px}.tl-tbl .tl-det small{display:block}
 .tl-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.tl-info small{display:block;color:#718096;font-size:12px}.tl-info b{font-weight:600}
 .tl-lines{margin:0 0 16px;padding:12px 16px 12px 32px;background:#F4F8F7;border:1px solid #E2EAE7;border-radius:12px;max-height:55vh;overflow:auto;line-height:1.7}
 @media(max-width:700px){.tl-info{grid-template-columns:1fr}}
-.tl-tbl .nw{white-space:nowrap}
+/* รายงานเชิงลึก: หัวข้อตามแถบซ้าย + ประวัติการทำงาน */
+.ra-head{padding:14px 16px}.ra-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #E2EAE7;padding-bottom:10px;margin-bottom:10px}
+.ra-tab{border:0;background:transparent;font:inherit;font-weight:600;color:#4A5568;padding:8px 14px;border-radius:10px;cursor:pointer}
+.ra-tab:hover{background:#EAF9D8;color:#087660}.ra-tab.on{background:#0E9E7A;color:#fff}
+.ra-sub{margin-top:0!important}.ra-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ra-flt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}.ra-flt .pv-search{flex:1 1 260px}
+.ra-tbl td{vertical-align:top}.ra-det{font-size:13px;color:#4A5568;line-height:1.5;max-width:460px}.ra-det small{display:block;color:#718096}.ra-go{color:#718096;font-size:20px;text-align:right}
+.ra-empty{text-align:center;padding:28px 0}
+.tl-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.tl-info small{display:block;color:#718096;font-size:12px}.tl-info b{font-weight:600}
+@media(max-width:700px){.tl-info{grid-template-columns:1fr}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2624,7 +2631,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrTopsLog:['topsView','topsEdit'],hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -3066,7 +3073,6 @@ const NAV=[
  ['topsView','hrTops','cart','ใบ PO TOPS'],
  ['topsView','hrTopsBuy','docs','บิลเงินสด'],
  ['topsView','hrTopsStock','box','สินค้าคงคลัง'],
- ['topsView','hrTopsLog','list','ประวัติรายการ'],
  ['การเงินและค่าใช้จ่าย'],
  ['expEdit','expense','money','เบิกค่าใช้จ่าย'],
  ['บุคลากร'],
@@ -3077,7 +3083,6 @@ const NAV=[
  ['งานและเอกสาร'],
  ['jobs','jobs','job','งานและโปรเจกต์'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
- ['docs','docs','list','ประวัติรายการ'],
  ['สินค้าและต้นทุน'],
  ['productEdit','costEditor','box','จัดการสินค้า'],
  ['pcView','costHistory','list','ประวัติต้นทุน'],
@@ -3636,7 +3641,8 @@ function viewAccessControl(){
 }
 /* one list: menu → the permissions it needs (base) + optional extra rights of that menu (subs) */
 const ACC_MAP={
- transfer:{base:['transfer']},scan:{base:['scan']},labels:{base:['labels']},hrTopsLog:{base:['topsView']},
+ transfer:{base:['transfer']},scan:{base:['scan']},labels:{base:['labels']},
+ reports:{base:['reports'],subs:[['auditView','ดูประวัติการทำงาน (ใครเพิ่ม / แก้ไขอะไร)']]},
  dashboard:{base:['dash']},
  warehouses:{base:['products'],subs:[['dataIO','นำเข้า / ส่งออก Excel']]},
  receiveCenter:{base:['in']},
@@ -3651,7 +3657,7 @@ const ACC_MAP={
  jobs:{base:['jobs']},
  stockValue:{base:['value']},
  costEditor:{base:['productEdit'],subs:[['pcView','ดูต้นทุนจริง / ต้นทุน TOP'],['pcEdit','แก้ไขต้นทุนจริง / ต้นทุน TOP'],['cost','ปรับต้นทุนสต็อก (ต้นทุนเฉลี่ย)']]},
- reports:{base:['reports']},
+
  hrEmployees:{base:['hr']},hrDispatch:{base:['hr']},hrPayroll:{base:['hrPay']},hrOrg:{base:['hr']},
  hrSales:{base:['salesView'],subs:[['salesEdit','บันทึกการขาย / ออกเอกสารขาย']]},
  hrTopsDash:{base:['topsView']},expense:{base:['expEdit'],subs:[['expApprove','อนุมัติ / บันทึกจ่ายเงิน']]},hrCard:{base:['hr']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
@@ -5832,7 +5838,7 @@ function showJob(id){const j=J(id);const u=jobUse(id);const sv=can('value');let 
 
 /* ---------- reports ---------- */
 const REPORTS=[['balance','Stock คงเหลือ'],['in','รับเข้า'],['out','เบิกออก'],['card','Stock Card'],['low','ต่ำกว่ากำหนด'],['move','Movement'],['value','มูลค่า Stock'],['dept','เบิกตามแผนก'],['job','ใช้วัสดุตาม Job']];
-function viewReports(a){
+function viewStockReports(a){
  if(a)S.rt=a;if(S.rt==='value'&&!can('value'))S.rt='balance';const rt=S.rt||'balance';
  const f=S.rf||(S.rf={from:addDays(ld(),-30),to:ld(),cat:'',loc:'',src:'',p:''});
  const needDate=['in','out','card','move','dept','job'].includes(rt);
@@ -8054,66 +8060,120 @@ async function tsPrint(all,btn){const f=tsState(),data=tsList(all?f:Object.assig
   setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
 HR_VIEWS.hrTopsBuy=viewHrTopsBuy;HR_VIEWS.hrTopsStock=viewHrTopsStock;
 
-/* ===================== TOPS · ประวัติรายการ (append-only log from the server) ===================== */
-const TL_KIND={topspo:'ใบ PO Tops',topsbuy:'บิลเงินสด',topsbranch:'สาขา'};
-const TL_ACT={create:['สร้าง','g'],update:['แก้ไข','b'],delete:['ลบ','r'],import:['มีอยู่ก่อนเริ่มเก็บประวัติ','n']};
-const TL_F={date:'วันที่',branch:'สาขา',orderNo:'เลขที่ PO',customer:'ชื่อลูกค้า',address:'ที่อยู่',note:'หมายเหตุ',name:'ชื่อสาขา',color:'สี',no:'เลขที่'};
-function tlState(){return S.tl=S.tl||{q:'',kind:'',act:'',from:'',to:'',rows:null,busy:false,err:''}}
-function tlLoad(){const f=tlState();f.busy=true;f.err='';tlPaint();
- return rpc('ly_tops_log',{p_token:token(),p_from:f.from||null,p_to:f.to||null}).then(r=>{f.rows=Array.isArray(r)?r:[]}).catch(e=>{f.rows=[];f.err=e.message||'โหลดประวัติไม่สำเร็จ'}).finally(()=>{f.busy=false;tlPaint()})}
-const tlPoTot=d=>((d&&d.items)||[]).reduce((s,it)=>s+hrN(it.qty)*hrN(it.unitPrice),0);
-const tlV=v=>v==null||v===''?'—':String(v);
-function tlDoc(r){const d=r.new_data||r.old_data||{};
- if(r.kind==='topspo')return `${d.orderNo?'PO-'+d.orderNo:'PO —'} · ${d.branch||'-'} · ${tpDate(d.date)}`;
- if(r.kind==='topsbuy')return 'บิลเงินสด '+tpDate(d.date);
- return d.name||'-'}
-/* human-readable lines of what changed */
-function tlChanges(r){const o=r.old_data||{},n=r.new_data||{},out=[];
+/* ===================== รายงานเชิงลึก: หัวข้อตามแถบซ้ายมือ + ประวัติการทำงาน (ใครเพิ่ม / แก้ไขอะไร) ===================== */
+/* what each menu records: stock documents, the stock audit trail, HR/TOPS log kinds, cost history */
+const ACT_SRC={
+ warehouses:{audit:['products','categories','locations']},
+ receiveCenter:{docs:'IN'},issueCenter:{docs:'OUT'},
+ reqApprove:{audit:['requests']},salesReq:{audit:['requests'],step:'รับทราบ'},
+ adjust:{docs:'ADJUST',audit:['counts']},transfer:{docs:'TRANSFER'},
+ suppliers:{audit:['suppliers']},purchaseOrders:{audit:['pos']},
+ hrTops:{hr:['topspo','topsbranch']},hrTopsBuy:{hr:['topsbuy']},
+ expense:{hr:['expense','expcat']},
+ hrEmployees:{hr:['employee']},hrDispatch:{hr:['dispatch']},hrPayroll:{hr:['payslip']},
+ jobs:{audit:['jobs']},hrDocs:{hr:['sale','customer']},
+ costEditor:{audit:['products'],pc:true},
+ accessControl:{audit:['users','departments','settings']}
+};
+const ACT_KIND={topspo:'ใบ PO Tops',topsbranch:'สาขา',topsbuy:'บิลเงินสด',expense:'ใบเบิกค่าใช้จ่าย',expcat:'หมวดค่าใช้จ่าย',employee:'พนักงาน',dispatch:'ใบส่งตัว',payslip:'สลิปเงินเดือน',sale:'เอกสารขาย',customer:'ลูกค้า',leave:'การลา',
+ products:'สินค้า',categories:'หมวดหมู่',locations:'คลัง',requests:'คำขอเบิก',counts:'ผลนับสต็อก',suppliers:'Supplier',pos:'ใบขอซื้อ PR',jobs:'Job',users:'ผู้ใช้งาน',departments:'แผนก',settings:'ตั้งค่าระบบ'};
+const ACT_ACT={create:['เพิ่ม','g'],update:['แก้ไข','b'],delete:['ลบ','r'],post:['บันทึก','g'],cancel:['ยกเลิก','r'],cost:['แก้ต้นทุน','o']};
+const ACT_F={name:'ชื่อ',sku:'SKU',cat:'หมวด',unit:'หน่วย',min:'Min',max:'Max',price:'ราคา',brand:'แบรนด์',active:'สถานะใช้งาน',phone:'โทรศัพท์',email:'อีเมล',address:'ที่อยู่',contact:'ผู้ติดต่อ',leadDays:'ระยะเวลาส่ง',
+ status:'สถานะ',note:'หมายเหตุ',date:'วันที่',no:'เลขที่',role:'ตำแหน่ง',dept:'แผนก',permissions:'สิทธิ์',menuAccess:'เมนูที่ใช้ได้',title:'หัวข้อ',amount:'จำนวนเงิน',total:'ยอดรวม',items:'รายการ',lines:'รายการ',
+ branch:'สาขา',orderNo:'เลขที่ PO',customer:'ลูกค้า',color:'สี',prices:'ราคา',sup:'ผู้ขาย',reason:'เหตุผล',
+ code:'รหัสพนักงาน',prefix:'คำนำหน้า',first:'ชื่อ',last:'นามสกุล',nick:'ชื่อเล่น',position:'ตำแหน่ง',start:'วันที่เริ่มงาน',end:'วันที่พ้นสภาพ',pay:'เงินเดือน / ค่าแรง',type:'ประเภท',sso:'ประกันสังคม',bank:'ธนาคาร',bankNo:'เลขบัญชี',idCard:'เลขบัตรประชาชน',birth:'วันเกิด',reportsTo:'หัวหน้า',
+ site:'สถานที่ปฏิบัติงาน',job:'ลักษณะงาน',from:'ตั้งแต่',to:'ถึง',timeIn:'เวลาเริ่มงาน',timeOut:'เวลาเลิกงาน',docType:'ประเภทเอกสาร',due:'ครบกำหนด',seller:'พนักงานขาย',ref:'อ้างอิง',attn:'เรียน',taxId:'เลขผู้เสียภาษี',
+ month:'เดือน',employee:'พนักงาน',empId:'พนักงาน',net:'ยอดสุทธิ',paidAt:'วันที่จ่าย',approvedBy:'ผู้อนุมัติ',order:'ลำดับ'};
+const ACT_SKIP=new Set(['id','_id','_rev','rev','updatedAt','updated_at','createdAt','at','by','avg','photo','img','image','receipt','pin','pinHash','sig']);
+const ACT_MASK=new Set(['bankNo','idCard']);
+const actSt=()=>S.ra=S.ra||{g:'',m:'',q:'',by:'',hr:{},hrKey:'',busy:false,err:'',pc:null};
+const actP=s=>{if(s==null||s==='')return null;if(typeof s==='object')return s;try{return JSON.parse(s)}catch(e){return null}};
+const actShort=v=>{if(v==null||v==='')return '—';if(typeof v==='boolean')return v?'ใช่':'ไม่ใช่';if(typeof v==='object')return Array.isArray(v)?v.length+' รายการ':'(ข้อมูลชุด)';const t=String(v);return t.length>60?t.slice(0,57)+'…':t};
+function actDiff(o,n){const out=[];if(!o||!n)return out;
+ Object.keys(Object.assign({},o,n)).forEach(k=>{if(ACT_SKIP.has(k))return;const a=o[k],b=n[k];if(JSON.stringify(a??'')===JSON.stringify(b??''))return;const l=ACT_F[k]||k;
+  if(ACT_MASK.has(k))out.push(`${l}: เปลี่ยนแล้ว`);else if((a&&typeof a==='object')||(b&&typeof b==='object'))out.push(`${l}: เปลี่ยนแปลง`);else out.push(`${l}: ${actShort(a)} → ${actShort(b)}`)});
+ return out}
+function actSum(o){if(!o)return [];const out=[];['no','sku','name','first','last','title','branch','orderNo','date','status','amount','total'].forEach(k=>{if(o[k]!=null&&o[k]!=='')out.push(`${ACT_F[k]}: ${actShort(o[k])}`)});return out.slice(0,4)}
+/* ---------- HR / TOPS log rows ---------- */
+const actPoTot=d=>((d&&d.items)||[]).reduce((s,it)=>s+hrN(it.qty)*hrN(it.unitPrice),0);
+function actHrDoc(k,d){d=d||{};
+ if(k==='topspo')return `${d.orderNo?'PO-'+d.orderNo:'PO —'} · ${d.branch||'-'} · ${tpDate(d.date)}`;
+ if(k==='topsbuy')return 'บิลเงินสด '+tpDate(d.date);
+ if(k==='employee')return [d.code,[d.prefix,d.first,d.last].filter(Boolean).join(' ')||d.name].filter(Boolean).join(' · ')||'-';
+ if(k==='payslip'){const e=(typeof hrRows==='function'?hrRows('employee'):[]).find(x=>x.id===d.empId||x.id===d.employee);return ['สลิป',d.month||d.period||'',e?[e.first,e.last].filter(Boolean).join(' '):''].filter(Boolean).join(' · ')}
+ return [d.no,d.title||d.name||d.customer,d.date&&k!=='expcat'?tpDate(d.date):''].filter(Boolean).join(' · ')||ACT_KIND[k]||k}
+function actHrLines(r){const o=r.old_data,n=r.new_data,k=r.kind;
  if(r.action!=='update'){const d=r.action==='delete'?o:n;
-  if(r.kind==='topspo'){const it=(d.items||[]).filter(x=>x.name);out.push(`${it.length} รายการ · ยอดรวม ${hrM(tlPoTot(d))} บาท`);it.forEach(x=>out.push(`${x.name}: ${hrM(x.qty)} × ${hrM(x.unitPrice)}`))}
-  else if(r.kind==='topsbuy'){const p=d.prices||{};out.push(`ราคาต้นทุนจริง ${Object.keys(p).length} รายการ`);Object.keys(p).forEach(k=>out.push(`${k}: ${hrM(p[k])}`))}
-  else out.push([d.customer,d.address].filter(Boolean).join(' · ')||'-');
-  return out}
- Object.keys(TL_F).forEach(k=>{if(r.kind==='topsbuy'&&k!=='date'&&k!=='note')return;if(tlV(o[k])!==tlV(n[k]))out.push(`${TL_F[k]}: ${tlV(r.kind==='topspo'&&k==='date'?tpDate(o[k]):o[k])} → ${tlV(r.kind==='topspo'&&k==='date'?tpDate(n[k]):n[k])}`)});
- if(r.kind==='topspo'){const m=a=>{const x={};(a||[]).forEach(it=>{if(it.name)x[it.name]=it});return x},a=m(o.items),b=m(n.items);
-  Object.keys(Object.assign({},a,b)).forEach(k=>{const p=a[k],q=b[k];
-   if(!p)out.push(`เพิ่ม ${k}: ${hrM(q.qty)} × ${hrM(q.unitPrice)}`);else if(!q)out.push(`ลบ ${k} (เดิม ${hrM(p.qty)} × ${hrM(p.unitPrice)})`);
-   else{if(hrN(p.qty)!==hrN(q.qty))out.push(`${k} จำนวน: ${hrM(p.qty)} → ${hrM(q.qty)}`);if(hrN(p.unitPrice)!==hrN(q.unitPrice))out.push(`${k} ราคา: ${hrM(p.unitPrice)} → ${hrM(q.unitPrice)}`)}});
-  const t0=tlPoTot(o),t1=tlPoTot(n);if(t0!==t1)out.unshift(`ยอดรวม: ${hrM(t0)} → ${hrM(t1)} บาท`)}
- if(r.kind==='topsbuy'){const a=o.prices||{},b=n.prices||{};Object.keys(Object.assign({},a,b)).forEach(k=>{if(hrN(a[k])!==hrN(b[k]))out.push(`${k} ราคา: ${a[k]==null?'—':hrM(a[k])} → ${b[k]==null?'—':hrM(b[k])}`)});
-  if(JSON.stringify(o.sup||null)!==JSON.stringify(n.sup||null))out.push('แก้ข้อมูลผู้ขาย')}
- return out.length?out:['แก้ไขข้อมูล']}
-const tlAt=s=>{const d=new Date(s);if(isNaN(d))return '-';return d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
-function tlFiltered(){const f=tlState(),q=f.q.trim().toLowerCase();
- return (f.rows||[]).filter(r=>(!f.kind||r.kind===f.kind)&&(!f.act||r.action===f.act)&&(!q||[r.by_name,TL_KIND[r.kind],tlDoc(r),...tlChanges(r)].join(' ').toLowerCase().includes(q)))}
-function viewHrTopsLog(){
- hrPage('hrTopsLog','ประวัติรายการ',['topsbranch'],()=>{const f=tlState();
-  if(!(can('topsView')||can('topsEdit')))return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูประวัติรายการ TOPS</p></div>';
-  return {after:()=>{if(!f.busy)tlLoad();else tlPaint()},body:`<div class="tp-ci"><div class="tp-listpanel">
-  <div class="tp-sechead tp-oneline"><h3>ประวัติรายการ TOPS</h3>
-   <div class="tp-flt tp-flt-in"><div class="tp-flt-q">${ic('search',18)}<input type="search" placeholder="ค้นหาเลข PO สาขา ผู้ทำรายการ สินค้า" value="${esc(f.q)}" oninput="tlState().q=this.value;tlPaint()" aria-label="ค้นหา"></div>
-    <select aria-label="เมนู" onchange="tlState().kind=this.value;tlPaint()"><option value="">ทุกเมนู</option>${Object.keys(TL_KIND).map(k=>`<option value="${k}" ${f.kind===k?'selected':''}>${TL_KIND[k]}</option>`).join('')}</select>
-    <select aria-label="การทำงาน" onchange="tlState().act=this.value;tlPaint()"><option value="">ทุกการทำงาน</option>${['create','update','delete','import'].map(k=>`<option value="${k}" ${f.act===k?'selected':''}>${TL_ACT[k][0]}</option>`).join('')}</select>
-    <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${f.from}" onchange="tlState().from=this.value;tlLoad()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${f.to}" onchange="tlState().to=this.value;tlLoad()"></label></div>
-   <div class="tp-secctl"><button class="btn sec" onclick="tlXlsx()">${ic('dl',15)} Excel</button></div></div>
-  <div class="tp-flt-sum" id="tlSum"></div><div id="tlList"></div></div></div>`}});
-}
-function tlPaint(){const el=document.getElementById('tlList');if(!el)return;const f=tlState();
- if(f.busy&&!f.rows){el.innerHTML='<div class="pc-loading"><span class="pc-spin"></span> กำลังโหลดประวัติ…</div>';return}
- if(f.err){el.innerHTML=`<p class="sub" style="color:var(--r)">${esc(f.err)}</p>`;return}
- const list=tlFiltered();const s=document.getElementById('tlSum');if(s)s.textContent=`${list.length.toLocaleString('th-TH')} รายการ${f.busy?' · กำลังโหลด…':''}`;
- el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl tl-tbl"><thead><tr><th>วันเวลา</th><th>ผู้ทำรายการ</th><th>เมนู</th><th>การทำงาน</th><th>เอกสาร</th><th>รายละเอียด</th><th class="r"></th></tr></thead><tbody>
- ${list.slice(0,500).map(r=>{const c=tlChanges(r),a=TL_ACT[r.action]||[r.action,'n'];return `<tr class="tp-click" tabindex="0" onclick="tlOpen(${r.id})" onkeydown="if(event.key==='Enter'){tlOpen(${r.id})}">
-  <td class="nw">${tlAt(r.at)}</td><td>${esc(r.by_name||'-')}</td><td class="nw">${TL_KIND[r.kind]||esc(r.kind)}</td><td><span class="pill ${a[1]}">${a[0]}</span></td>
-  <td>${esc(tlDoc(r))}</td><td class="tl-det">${c.slice(0,2).map(esc).join('<br>')}${c.length>2?`<small class="tb-sm">และอีก ${c.length-2} รายการ</small>`:''}</td><td class="r"><span class="tp-open">›</span></td></tr>`}).join('')}</tbody></table></div>${list.length>500?'<p class="sub">แสดง 500 รายการล่าสุด ใช้ตัวกรองวันที่เพื่อดูย้อนหลัง</p>':''}`
- :'<div class="tp-empty"><p class="sub">ยังไม่มีประวัติรายการตามตัวกรอง</p></div>'}
-function tlOpen(id){const r=(tlState().rows||[]).find(x=>x.id===id);if(!r)return;const a=TL_ACT[r.action]||[r.action,'n'];
- modal(`${TL_KIND[r.kind]||r.kind} · ${a[0]}`,`<div class="tl-info"><div><small>วันเวลา</small><b>${tlAt(r.at)}</b></div><div><small>ผู้ทำรายการ</small><b>${esc(r.by_name||'-')}</b></div><div><small>เอกสาร</small><b>${esc(tlDoc(r))}</b></div></div>
- <ul class="tl-lines">${tlChanges(r).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="btns"><button class="btn sec" onclick="closeModal()">ปิด</button></div>`,{center:true,cls:'tl-modal'})}
-function tlXlsx(){if(!window.XLSX)return toast('ตัวสร้างไฟล์ Excel ยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง','err');
- const rows=[['วันเวลา','ผู้ทำรายการ','เมนู','การทำงาน','เอกสาร','รายละเอียด']].concat(tlFiltered().map(r=>[tlAt(r.at),r.by_name||'',TL_KIND[r.kind]||r.kind,(TL_ACT[r.action]||[r.action])[0],tlDoc(r),tlChanges(r).join('\n')]));
- const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:16},{wch:12},{wch:12},{wch:36},{wch:70}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ประวัติรายการ TOPS');XLSX.writeFile(wb,'ประวัติรายการ-TOPS.xlsx')}
-HR_VIEWS.hrTopsLog=viewHrTopsLog;
+  if(k==='topspo'){const it=(d.items||[]).filter(x=>x.name);return [`${it.length} รายการ · ยอดรวม ${hrM(actPoTot(d))} บาท`,...it.map(x=>`${x.name}: ${hrM(x.qty)} × ${hrM(x.unitPrice)}`)]}
+  if(k==='topsbuy'){const p=d.prices||{};return [`ราคาต้นทุนจริง ${Object.keys(p).length} รายการ`,...Object.keys(p).map(x=>`${x}: ${hrM(p[x])}`)]}
+  if(k==='expense')return [...actSum(d),...((d.lines||[]).map(l=>`${l.item||l.name||l.cat||'-'}: ${hrM(l.amount)}`))];
+  return actSum(d).length?actSum(d):['—']}
+ const out=[];
+ if(k==='topspo'){const m=a=>{const x={};(a||[]).forEach(it=>{if(it.name)x[it.name]=it});return x},a=m(o.items),b=m(n.items);
+  const t0=actPoTot(o),t1=actPoTot(n);if(t0!==t1)out.push(`ยอดรวม: ${hrM(t0)} → ${hrM(t1)} บาท`);
+  Object.keys(Object.assign({},a,b)).forEach(x=>{const p=a[x],q=b[x];if(!p)out.push(`เพิ่ม ${x}: ${hrM(q.qty)} × ${hrM(q.unitPrice)}`);else if(!q)out.push(`ลบ ${x} (เดิม ${hrM(p.qty)} × ${hrM(p.unitPrice)})`);
+   else{if(hrN(p.qty)!==hrN(q.qty))out.push(`${x} จำนวน: ${hrM(p.qty)} → ${hrM(q.qty)}`);if(hrN(p.unitPrice)!==hrN(q.unitPrice))out.push(`${x} ราคา: ${hrM(p.unitPrice)} → ${hrM(q.unitPrice)}`)}});
+  out.push(...actDiff(Object.assign({},o,{items:0}),Object.assign({},n,{items:0})));return out.length?out:['แก้ไขข้อมูล']}
+ if(k==='topsbuy'){const a=o.prices||{},b=n.prices||{};Object.keys(Object.assign({},a,b)).forEach(x=>{if(hrN(a[x])!==hrN(b[x]))out.push(`${x} ราคา: ${a[x]==null?'—':hrM(a[x])} → ${b[x]==null?'—':hrM(b[x])}`)});
+  out.push(...actDiff(Object.assign({},o,{prices:0}),Object.assign({},n,{prices:0})));return out.length?out:['แก้ไขข้อมูล']}
+ const d=actDiff(o,n);return d.length?d:['แก้ไขข้อมูล']}
+/* ---------- rows of one menu ---------- */
+const actU=id=>{const u=typeof U==='function'?U(id):null;return u?u.name:(id||'-')};
+const actDay=s=>String(s||'').slice(0,10);
+function actRows(route){const src=ACT_SRC[route]||{},st=actSt(),f=S.rf,rows=[];const inR=s=>{const d=actDay(s);return(!f.from||d>=f.from)&&(!f.to||d<=f.to)};
+ if(src.docs)(S.db.docs||[]).filter(d=>d.type===src.docs).forEach(d=>{
+  if(inR(d.at))rows.push({at:d.at,by:actU(d.by),act:'post',what:(d.type==='IN'?'ใบรับสินค้า':TYPE[d.type]||d.type)+' '+(d.no||''),lines:[docSub(d),`${(d.lines||[]).length} รายการสินค้า`,...(d.lines||[]).slice(0,30).map(l=>{const p=P(l.p)||{};return `${p.sku||''} ${p.name||'?'}: ${fq(l.uq||l.q)} ${l.uu||p.unit||''}`}),d.note?'หมายเหตุ: '+d.note:''].filter(Boolean),open:`showDoc('${d.id}')`});
+  if(d.status==='cancelled'&&d.cancelAt&&inR(d.cancelAt))rows.push({at:d.cancelAt,by:actU(d.cancelBy),act:'cancel',what:'ยกเลิก '+(d.no||''),lines:['เหตุผล: '+(d.cancelReason||'-')],open:`showDoc('${d.id}')`})});
+ if(src.audit)(S.db.audit||[]).filter(a=>src.audit.includes(a.table)&&inR(a.at)).forEach(a=>{
+  const o=actP(a.old),n=actP(a.new),t=a.table;if(src.step&&!(n&&String(n.step||'').includes(src.step)))return;
+  const x=n||o||{};const label=x.no||x.sku&&(x.sku+' '+(x.name||''))||x.name||a.id||'';
+  let lines=n&&n.step?[n.step+(n.by?' · '+n.by:'')]:n&&n.status&&o&&Object.keys(o).length<=2?[`สถานะ: ${actShort(o.status)} → ${actShort(n.status)}`,n.reason?'เหตุผล: '+n.reason:''].filter(Boolean):o&&n?actDiff(o,n):actSum(n);
+  if(t==='users'&&n){lines=lines.filter(l=>!/^pin/i.test(l))}
+  if(a.reason)lines.unshift(a.reason);
+  rows.push({at:a.at,by:actU(a.by),act:a.old?'update':'create',what:`${ACT_KIND[t]||t} ${label}`.trim(),lines:lines.length?lines:[a.old?'แก้ไขข้อมูล':'เพิ่มข้อมูล']})});
+ if(src.hr){const k=st.hrKey,list=st.hr[route]||[];list.forEach(r=>rows.push({at:r.at_local||r.at,by:r.by_name||'-',act:r.action,what:`${ACT_KIND[r.kind]||r.kind} ${actHrDoc(r.kind,r.new_data||r.old_data)}`,lines:actHrLines(r)}))}
+ if(src.pc&&Array.isArray(st.pc))st.pc.forEach(h=>rows.push({at:h.changed_at,by:h.changed_by_name||'-',act:'cost',what:`ต้นทุน ${h.sku||''} ${h.product_name||''}`.trim(),lines:[`${h.cost_type==='top'?'ต้นทุน TOP':'ต้นทุนจริง'}: ${h.old_value==null?'—':hrM(h.old_value)} → ${hrM(h.new_value)} บาท`,h.note?'หมายเหตุ: '+h.note:''].filter(Boolean)}));
+ rows.sort((a,b)=>String(b.at).localeCompare(String(a.at)));return rows}
+/* server-side histories for the chosen menu */
+function actFetch(route){const src=ACT_SRC[route]||{},st=actSt(),f=S.rf,key=route+'|'+f.from+'|'+f.to;if(st.hrKey===key||st.busy)return;
+ const jobs=[];st.err='';
+ if(src.hr)jobs.push(rpc('ly_hr_log',{p_token:token(),p_kinds:src.hr,p_from:f.from||null,p_to:f.to||null}).then(r=>{st.hr[route]=Array.isArray(r)?r:[]}));
+ if(src.pc&&(can('pcView')||can('pcEdit')))jobs.push(rpc('ly_pc_history',{p_token:token(),p_filter:{from:f.from||'',to:f.to||'',limit:2000}}).then(r=>{st.pc=Array.isArray(r)?r:[]}));
+ if(!jobs.length){st.hrKey=key;return}
+ st.busy=true;Promise.all(jobs).catch(e=>{st.err=e.message||'โหลดประวัติไม่สำเร็จ'}).finally(()=>{st.busy=false;st.hrKey=key;actPaint()})}
+/* ---------- page ---------- */
+function actGroups(){const gs=[];let g=null;for(const n of NAV){if(n.length===1){g={t:n[0],items:[]};gs.push(g);continue}if(!g||n[1]==='reports')continue;g.items.push({r:n[1],t:n[3]})}
+ return gs.map(g=>Object.assign(g,{items:g.items.filter(i=>ACT_SRC[i.r]&&routeAllowed(i.r))})).filter(g=>g.items.length||g.t==='คลังสินค้า')}
+function actTabs(){const st=actSt(),gs=actGroups(),cur=st.g||'คลังสินค้า';
+ return `<div class="panel no-print ra-head"><div class="ra-tabs" role="tablist">${gs.map(g=>`<button role="tab" class="ra-tab ${cur===g.t?'on':''}" aria-selected="${cur===g.t}" onclick="actGo('${g.t}','')">${esc(g.t)}</button>`).join('')}</div>
+ <div class="chips ra-sub">${cur==='คลังสินค้า'?`<button class="chip ${!st.m?'on':''}" onclick="actGo('คลังสินค้า','')">${ic('rep',15)} รายงานสต็อก</button>`:''}${(gs.find(g=>g.t===cur)||{items:[]}).items.map(i=>`<button class="chip ${st.m===i.r?'on':''}" onclick="actGo('${cur}','${i.r}')">${esc(i.t)}</button>`).join('')}</div></div>`}
+function actGo(g,m){const st=actSt();st.g=g;if(!m&&g!=='คลังสินค้า'){const grp=actGroups().find(x=>x.t===g);m=grp&&grp.items[0]?grp.items[0].r:''}st.m=m;st.q='';st.by='';viewReports()}
+function viewReports(a){const st=actSt();
+ if(!st.g)st.g='คลังสินค้า';
+ if(st.g==='คลังสินค้า'&&!st.m){viewStockReports(a);const p=document.querySelector('#app .panel');if(p)p.insertAdjacentHTML('beforebegin',actTabs());return}
+ S.rf=S.rf||{from:addDays(ld(),-30),to:ld(),cat:'',loc:'',src:'',p:''};const f=S.rf;
+ const title=(NAV.find(n=>n[1]===st.m)||[])[3]||'';
+ $('#app').innerHTML=layout('reports','รายงาน',`${actTabs()}<div class="panel"><div class="ra-bar"><h2>${ic('docs')} ประวัติการทำงาน · ${esc(title)}</h2><button class="btn sec" onclick="actXlsx()">${ic('dl',15)} Excel</button></div>
+ <div class="rq-filters ra-flt"><div class="pv-search">${ic('search',17)}<input type="search" placeholder="ค้นหาเลขที่ ชื่อ รายละเอียด" value="${esc(st.q)}" oninput="actSt().q=this.value;actPaint()" aria-label="ค้นหา"></div>
+ <select id="raBy" aria-label="ผู้ทำรายการ" onchange="actSt().by=this.value;actPaint()"></select>
+ <label class="ts-date"><span>ตั้งแต่</span><input type="date" value="${f.from||''}" onchange="S.rf.from=this.value;actSt().hrKey='';viewReports()"></label><label class="ts-date"><span>ถึง</span><input type="date" value="${f.to||''}" onchange="S.rf.to=this.value;actSt().hrKey='';viewReports()"></label></div>
+ <div class="tp-flt-sum" id="raSum"></div><div id="raList"></div></div>`);
+ actFetch(st.m);actPaint()}
+function actFiltered(){const st=actSt(),q=st.q.trim().toLowerCase();return actRows(st.m).filter(r=>(!st.by||r.by===st.by)&&(!q||[r.by,r.what,...r.lines].join(' ').toLowerCase().includes(q)))}
+function actPaint(){const el=document.getElementById('raList');if(!el)return;const st=actSt();
+ const all=actRows(st.m),bys=[...new Set(all.map(r=>r.by))].sort((a,b)=>a.localeCompare(b,'th'));const sel=document.getElementById('raBy');
+ if(sel)sel.innerHTML=`<option value="">ทุกคน</option>${bys.map(b=>`<option ${st.by===b?'selected':''}>${esc(b)}</option>`).join('')}`;
+ const list=actFiltered();S._raList=list;const s=document.getElementById('raSum');if(s)s.textContent=`${list.length.toLocaleString('th-TH')} รายการ${st.busy?' · กำลังโหลด…':''}`;
+ const src=ACT_SRC[st.m]||{},noAudit=src.audit&&!src.docs&&!src.hr&&!(can('masters')||can('auditView'));
+ if(st.err){el.innerHTML=`<p class="sub" style="color:var(--r)">${esc(st.err)}</p>`;return}
+ el.innerHTML=list.length?`<div class="tw"><table class="t ra-tbl"><thead><tr><th>วันเวลา</th><th>ผู้ทำรายการ</th><th>การทำงาน</th><th>รายการ</th><th>รายละเอียด</th><th></th></tr></thead><tbody>
+ ${list.slice(0,500).map((r,i)=>{const a=ACT_ACT[r.act]||[r.act,'n'];return `<tr class="click" tabindex="0" onclick="actOpen(${i})" onkeydown="if(event.key==='Enter')actOpen(${i})"><td class="nw">${dtTH(String(r.at).replace(' ','T'))}</td><td class="nw">${esc(r.by)}</td><td><span class="pill ${a[1]}">${a[0]}</span></td><td>${esc(r.what)}</td>
+  <td class="ra-det">${r.lines.slice(0,2).map(esc).join('<br>')}${r.lines.length>2?`<small>และอีก ${r.lines.length-2} รายการ</small>`:''}</td><td class="ra-go">›</td></tr>`}).join('')}</tbody></table></div>${list.length>500?'<p class="sub">แสดง 500 รายการล่าสุด ใช้ตัวกรองวันที่เพื่อดูย้อนหลัง</p>':''}`
+ :`<p class="sub ra-empty">${st.busy?'กำลังโหลดประวัติ…':noAudit?'บัญชีนี้ไม่มีสิทธิ์ดูประวัติการแก้ไขข้อมูล (ให้ผู้ดูแลระบบเปิดสิทธิ์ "ดูประวัติการทำงาน")':'ไม่มีรายการในช่วงวันที่นี้'}</p>`}
+function actOpen(i){const r=(S._raList||[])[i];if(!r)return;const a=ACT_ACT[r.act]||[r.act,'n'];
+ modal(esc(r.what),`<div class="tl-info"><div><small>วันเวลา</small><b>${dtTH(String(r.at).replace(' ','T'))}</b></div><div><small>ผู้ทำรายการ</small><b>${esc(r.by)}</b></div><div><small>การทำงาน</small><b><span class="pill ${a[1]}">${a[0]}</span></b></div></div>
+ <ul class="tl-lines">${r.lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="btns">${r.open?`<button class="btn" onclick="closeModal();${r.open}">${ic('docs',15)} เปิดเอกสาร</button>`:''}<button class="btn sec" onclick="closeModal()">ปิด</button></div>`,{center:true,cls:'tl-modal'})}
+function actXlsx(){const st=actSt(),t=(NAV.find(n=>n[1]===st.m)||[])[3]||'';exportRows(actFiltered().map(r=>({'วันเวลา':dtTH(String(r.at).replace(' ','T')),'ผู้ทำรายการ':r.by,'การทำงาน':(ACT_ACT[r.act]||[r.act])[0],'รายการ':r.what,'รายละเอียด':r.lines.join('\n')})),('ประวัติการทำงาน-'+t).replace(/[\\/:*?"<>|]/g,'-').slice(0,60))}
 
 /* ===================== เบิกค่าใช้จ่าย + บัตรพนักงาน ===================== */
 /* ---------- เบิกค่าใช้จ่าย: claims (kind 'expense') with หมวด / รายการ managed in the app (kind 'expcat') ---------- */
