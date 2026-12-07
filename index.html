@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly32">
+<html lang="th" data-build="2026-12-07-ly33">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2281,6 +2281,24 @@ tr.ac-on td{background:#F1F8F5}
 .cf-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cf-sec{border:1px solid #E2EAE7;border-radius:12px;padding:10px 14px}.cf-sh{font-weight:700;margin-bottom:6px}.cf-tbl{width:100%;font-size:14px}.cf-tbl td{padding:4px 0;border-top:1px solid #EEF3F1}.cf-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
 .cf-total{margin:14px 0 4px;padding:12px 14px;background:#F4F8F7;border-radius:12px}.cf-net{color:#0E9E7A;font-size:20px}.cf-foot{margin-top:14px;display:flex;align-items:center}
 @media(max-width:640px){.cf-info,.cf-two{grid-template-columns:1fr}.cf-info .span2{grid-column:auto}}
+/* บันทึกค่าใช้จ่าย (เอกสาร A4, CI) */
+.ed-doc{width:1050px;height:1485px;box-sizing:border-box;padding:64px 64px 56px;background:#fff;color:#172B36;font-family:"Noto Sans Thai",Tahoma,sans-serif;font-size:15px;display:flex;flex-direction:column}
+.ed-h{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;line-height:1.55}
+.ed-co{display:flex;gap:16px;font-size:14px}.ed-logo{width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,#087660,#0E9E7A);color:#fff;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.ed-tt{text-align:right}.ed-tt small{color:#718096}.ed-tt h1{margin:2px 0 0;font-size:34px;color:#0E9E7A;font-weight:700;white-space:nowrap}
+.ed-top{display:flex;justify-content:space-between;gap:30px;margin:30px 0 26px;padding-top:22px;border-top:1px solid #E2EAE7}
+.ed-party{flex:1}.ed-box{width:380px;background:#EAF9D8;border-radius:10px;padding:16px 20px}
+.ed-kv{display:flex;gap:12px;padding:3px 0}.ed-kv span{flex:0 0 120px;font-weight:600}.ed-box .ed-kv span{flex-basis:130px}.ed-kv b{font-weight:400}
+.ed-tb{width:100%;border-collapse:collapse;font-size:14px}.ed-tb th{background:#EAF9D8;color:#087660;font-weight:700;padding:11px 8px;text-align:right}.ed-tb th.l,.ed-tb td.l{text-align:left}
+.ed-tb td{padding:10px 8px;text-align:right;border-bottom:1px solid #EEF3F1;vertical-align:top}.ed-sm{font-size:12px;color:#718096;margin-top:2px}.ed-blank td{border-bottom:1px solid #F4F8F7}
+.ed-sum{display:flex;justify-content:space-between;gap:30px;margin-top:22px;padding-top:16px;border-top:1px solid #D9E3DF}
+.ed-sl{flex:1;max-width:480px}.ed-sl .ed-kv span{flex:1;font-weight:400}.ed-sl .ed-kv b{text-align:right}.ed-grand{font-weight:700}.ed-grand span{font-weight:700!important}.ed-grand b{font-weight:700!important}.ed-words{color:#4A5568;font-size:13px}
+.ed-pay{width:380px;align-self:flex-start;background:#EAF9D8;border-radius:10px;padding:14px 20px}.ed-pay .ed-kv span{flex:1;font-weight:400}.ed-big{font-size:18px;color:#087660}.ed-big span{font-weight:700!important}.ed-big b{font-weight:700!important;font-size:20px}
+.ed-note{margin-top:18px;font-size:14px}
+.ed-sign{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;align-items:end;padding-top:24px;border-top:1px solid #E2EAE7}
+.ed-line{text-align:center}.ed-line i{display:block;font-style:normal;min-height:22px;border-bottom:1px solid #172B36;margin-bottom:8px}.ed-line span,.ed-stamp span{font-size:13px;color:#087660}
+.ed-stamp{text-align:center}.ed-stamp div{height:96px;border:1.5px dashed #9FB3AC;border-radius:6px;margin-bottom:8px}
+.ex-more{margin:4px 0 12px;border:1px solid #E2EAE7;border-radius:12px;padding:8px 14px}.ex-more summary{cursor:pointer;font-weight:600;color:#087660}.ex-more[open] summary{margin-bottom:8px}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -8292,7 +8310,7 @@ function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'&
  <div class="field"><label for="xq_who">${who}</label><input id="xq_who" maxlength="80" list="xq_people" value="${esc(S.user.name||'')}"></div></div>
  <datalist id="xq_people">${[...new Set([S.user.name,...hrRows('employee').filter(e=>e.status!=='resigned').map(e=>hrFullName(e))])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
  ${d==='out'&&!expCan.approve()?'<p class="xb-qnote">รายจ่ายจะรออนุมัติก่อน จึงจะตัดยอดเงินสดย่อย</p>':''}
- <div class="btns">${d==='out'?`<button class="btn ghost" style="margin-right:auto" onclick="closeModal();expEdit()">ใบเบิกหลายรายการ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="xq_save" onclick="xbQuickSave('${d}')">บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`,{center:true})}
+ <div class="btns">${d==='out'?`<button class="btn ghost" style="margin-right:auto" onclick="closeModal();expEdit()">บันทึกหลายรายการ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="xq_save" onclick="xbQuickSave('${d}')">บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`,{center:true})}
 function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.round(Number($('#xq_amt').value)*100)/100,who=$('#xq_who').value.trim(),date=$('#xq_date').value||ld();
  if(!v[0]||!v[1])return toast('กรุณาเลือกหมวด / รายการ','err');if(!isFinite(amt)||amt<=0)return toast('จำนวนเงินต้องมากกว่า 0','err');if(!who)return toast(d==='in'?'กรุณากรอกว่ารับเงินจากใคร':'กรุณากรอกชื่อผู้เบิก','err');
  const row={date,requester:who,lines:[{cat:v[0],item:v[1],desc:$('#xq_desc').value.trim(),amount:amt}],note:'',by:S.user.id};
@@ -8341,13 +8359,19 @@ function expPaint(){const el=document.getElementById('exList');if(!el)return;con
 function xbXlsx(){const f=xbState();const rows=xbLines().filter(r=>r.date.slice(0,7)===f.mon).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({'วันที่':expSD(r.date),'เลขที่':r.x.no||'','ประเภท':r.dir==='in'?'รายรับ':'รายจ่าย','หมวด':r.l.cat||'','รายการ':r.l.item||'','รายละเอียด':r.l.desc||'','ผู้เบิก / รับจาก':r.x.requester||'','รายรับ':r.dir==='in'?r.amt:'','รายจ่าย':r.dir==='out'?r.amt:'','สถานะ':r.dir==='in'?'รับเงินแล้ว':(EXP_ST[r.x.status||'pending']||EXP_ST.pending)[0]}));
  exportRows(rows,'เงินสดย่อย-'+xbMonL(f.mon))}
 /* claim form */
+const expCanEdit=x=>!!x&&((expCan.edit()&&(x.status||'pending')==='pending'&&x.dir!=='in')||expCan.approve());
 function expEdit(id){if(!expCan.edit())return;
  const x=id?JSON.parse(JSON.stringify(hrRows('expense').find(r=>r.id===id)||{})):{date:ld(),requester:S.user.name,lines:[{cat:'',item:'',desc:'',amount:''}],note:'',status:'pending'};
- if(id&&(x.status||'pending')!=='pending')return toast('แก้ไขได้เฉพาะรายการที่รออนุมัติ','err');
+ if(id&&!expCanEdit(x))return toast('แก้ไขได้เฉพาะรายการที่รออนุมัติ (ผู้อนุมัติแก้ไขได้ทุกสถานะ)','err');
  S.ex=x;if(!S.ex.lines||!S.ex.lines.length)S.ex.lines=[{cat:'',item:'',desc:'',amount:''}];
  const emps=hrRows('employee').filter(e=>e.status!=='resigned').map(e=>hrFullName(e));
- modal(id?'แก้ไขใบเบิก '+esc(x.no||''):'เบิกค่าใช้จ่าย',`<datalist id="ex_req">${[...new Set([S.user.name,...emps])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ modal(id?(x.dir==='in'?'แก้ไขรายรับ ':'แก้ไขบันทึกค่าใช้จ่าย ')+esc(x.no||''):'บันทึกค่าใช้จ่าย',`<datalist id="ex_req">${[...new Set([S.user.name,...emps])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="grid2"><div class="field"><label for="ex_date">วันที่</label><input id="ex_date" type="date" value="${esc(x.date||ld())}"></div><div class="field"><label for="ex_req_in">ผู้เบิก</label><input id="ex_req_in" list="ex_req" value="${esc(x.requester||'')}" maxlength="80"></div></div>
+  <details class="ex-more" ${x.vendor||x.ref||x.due?'open':''}><summary>ผู้ขาย / ผู้รับเงิน และเอกสารอ้างอิง (ไม่บังคับ)</summary>
+  <div class="grid2"><div class="field"><label for="ex_vendor">ผู้ขาย / ผู้รับเงิน</label><input id="ex_vendor" value="${esc(x.vendor||'')}" maxlength="120" placeholder="เช่น ร้าน / บริษัท / ชื่อบุคคล"></div><div class="field"><label for="ex_vtax">เลขที่ผู้เสียภาษี</label><input id="ex_vtax" value="${esc(x.vendorTax||'')}" maxlength="20" inputmode="numeric"></div>
+  <div class="field" style="grid-column:span 2"><label for="ex_vaddr">ที่อยู่</label><input id="ex_vaddr" value="${esc(x.vendorAddr||'')}" maxlength="250"></div>
+  <div class="field"><label for="ex_vcon">ผู้ติดต่อ / โทร</label><input id="ex_vcon" value="${esc(x.vendorContact||'')}" maxlength="80"></div><div class="field"><label for="ex_ref">อ้างอิง (เลขที่ใบเสร็จ / ใบแจ้งหนี้)</label><input id="ex_ref" value="${esc(x.ref||'')}" maxlength="60"></div>
+  <div class="field"><label for="ex_due">ครบกำหนด</label><input id="ex_due" type="date" value="${esc(x.due||'')}"></div></div></details>
   <div class="tp-tw"><table class="tp-tbl ex-etbl"><thead><tr><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน (บาท)</th><th></th></tr></thead><tbody id="exRows"></tbody>
   <tfoot><tr><td colspan="3"><button type="button" class="btn sm sec" onclick="S.ex.lines.push({cat:'',item:'',desc:'',amount:''});expRows()">${ic('plus',14)} เพิ่มรายการ</button></td><td class="r"><b id="exTot">0.00</b></td><td></td></tr></tfoot></table></div>
   <div class="field"><label for="ex_note">หมายเหตุ</label><textarea id="ex_note" rows="2" maxlength="500">${esc(x.note||'')}</textarea></div>
@@ -8364,35 +8388,40 @@ function expRows(){const el=document.getElementById('exRows');if(!el)return;cons
   <td>${S.ex.lines.length>1?`<button type="button" class="btn sm sec" onclick="S.ex.lines.splice(${i},1);expRows()" aria-label="ลบรายการ">✕</button>`:''}</td></tr>`}).join('');expTot()}
 function expTot(){const e=document.getElementById('exTot');if(e)e.textContent=hrM(expTotal(S.ex))}
 function expSave(){const x=S.ex;x.date=$('#ex_date').value||ld();x.requester=$('#ex_req_in').value.trim();x.note=$('#ex_note').value.trim();
+ ['vendor:ex_vendor','vendorTax:ex_vtax','vendorAddr:ex_vaddr','vendorContact:ex_vcon','ref:ex_ref','due:ex_due'].forEach(p=>{const [k,id]=p.split(':'),el=document.getElementById(id);if(el)x[k]=el.value.trim()});
  if(!x.requester)return toast('กรุณากรอกชื่อผู้เบิก','err');
  const ls=x.lines.filter(l=>l.cat||l.item||l.desc||hrN(l.amount));if(!ls.length)return toast('กรุณาเพิ่มอย่างน้อย 1 รายการ','err');
  for(const l of ls){if(!l.cat||!l.item)return toast('กรุณาเลือกหมวดและรายการให้ครบ','err');const a=Number(l.amount);if(!isFinite(a)||a<=0)return toast('จำนวนเงินของ '+l.item+' ต้องมากกว่า 0','err');l.amount=Math.round(a*100)/100}
  const row=Object.assign({},x,{lines:ls,status:x.status||'pending',by:x.by||S.user.id});if(!row.id)delete row.id;
- hrBusy($('#ex_save'),async()=>{const r=await hrSave('expense',row);closeModal();toast('บันทึกใบเบิก '+(r.no||'')+' แล้ว');hrRedraw()})}
+ hrBusy($('#ex_save'),async()=>{const r=await hrSave('expense',row);closeModal();toast('บันทึก '+(r.no||'')+' แล้ว');hrRedraw()})}
 /* view + approve / pay / reject / delete / print */
 function expView(id){const x=hrRows('expense').find(r=>r.id===id);if(!x)return;const st=x.status||'pending',inc=x.dir==='in',s=inc?['รับเงินแล้ว','st-paid']:(EXP_ST[st]||EXP_ST.pending);S.exView=id;
  const acts=[];if(expCan.approve()&&st==='pending')acts.push(`<button class="btn sec ex-no" onclick="expSet('rejected')">ไม่อนุมัติ</button><button class="btn" onclick="expSet('approved')">${ic('check',15)} อนุมัติ</button>`);
  if(expCan.approve()&&st==='approved')acts.push(`<button class="btn" onclick="expSet('paid')">${ic('money',15)} บันทึกจ่ายเงินแล้ว</button>`);
- if(expCan.edit()&&st==='pending')acts.push(`<button class="btn sec" onclick="expEdit('${id}')">${ic('edit',15)} แก้ไข</button>`);
+ if(expCanEdit(x))acts.unshift(`<button class="btn sec" onclick="expEdit('${id}')">${ic('edit',15)} แก้ไข</button>`);
  const del=(expCan.edit()&&st==='pending')||can('masters')?`<button class="btn sec tp-del" onclick="expDel('${id}')">${ic('trash',15)} ลบ</button>`:'';
- modal((inc?'รายรับเงินสดย่อย ':'ใบเบิกค่าใช้จ่าย ')+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#0E9E7A"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ${inc?'รับจาก':'ผู้เบิก'} ${esc(x.requester||'-')}</small></div><div class="tpd-sum"><small>${inc?'ยอดรับรวม':'ยอดเบิกรวม'}</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
+ modal((inc?'รายรับเงินสดย่อย ':'บันทึกค่าใช้จ่าย ')+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#0E9E7A"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ${inc?'รับจาก':'ผู้เบิก'} ${esc(x.requester||'-')}${x.vendor?' · ผู้ขาย '+esc(x.vendor):''}${x.ref?' · อ้างอิง '+esc(x.ref):''}</small></div><div class="tpd-sum"><small>${inc?'ยอดรับรวม':'ยอดเบิกรวม'}</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
   <div class="tp-tw"><table class="tp-tbl"><thead><tr><th>#</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน</th></tr></thead><tbody>${(x.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`).join('')}</tbody></table></div>
   ${x.note?`<p class="ex-note"><b>หมายเหตุ:</b> ${esc(x.note)}</p>`:''}${x.receipt?`<div class="ex-rcv"><img src="${x.receipt}" alt="ใบเสร็จ"></div>`:''}
   <p class="sub ex-log">${x.approvedBy?`${st==='rejected'?'ไม่อนุมัติ':'อนุมัติ'}โดย ${esc(x.approvedBy)} · ${expSD(x.approvedAt)}`:''}${x.paidAt?` · จ่ายเงิน ${expSD(x.paidAt)}${x.paidBy?' โดย '+esc(x.paidBy):''}`:''}</p>
-  <div class="tp-factions">${del}<span style="flex:1"></span><button class="btn sec" onclick="expPrint('${id}',this)">${ic('print',15)} ${inc?'พิมพ์ใบรับเงิน':'พิมพ์ใบเบิก'}</button>${acts.join('')}</div></div>`,{wide:true,center:true,cls:'tpd-modal'})}
+  <div class="tp-factions">${del}<span style="flex:1"></span><button class="btn sec" onclick="expPrint('${id}',this)">${ic('print',15)} ${inc?'พิมพ์ใบรับเงิน':'พิมพ์'}</button>${acts.join('')}</div></div>`,{wide:true,center:true,cls:'tpd-modal'})}
 function expSet(st){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!expCan.approve())return;
- if(st==='rejected'&&!confirm('ยืนยันไม่อนุมัติใบเบิกนี้?'))return;
+ if(st==='rejected'&&!confirm('ยืนยันไม่อนุมัติรายการนี้?'))return;
  const row=Object.assign({},x,{status:st});if(st==='approved'||st==='rejected'){row.approvedBy=S.user.name;row.approvedAt=ld()}if(st==='paid'){row.paidAt=ld();row.paidBy=S.user.name}
  hrBusy(null,async()=>{await hrSave('expense',row);toast(EXP_ST[st][0]);hrRedraw();expView(x.id)})}
 function expDel(id){if(!confirm('ลบใบเบิกนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบใบเบิกแล้ว');hrRedraw()})}
-function expPaper(x){const ls=x.lines||[],rows=Math.max(8,ls.length),inc=x.dir==='in',s=inc?['รับเงินแล้ว']:EXP_ST[x.status||'pending'];
- return `<article class="ex-doc"><div class="ex-dh"><div><b>ห้างหุ้นส่วนจำกัด คุณลำยอง</b><div>83 ซ.ประชานุกูล 3 ซอย 1 แขวงวงศ์สว่าง เขตบางซื่อ กรุงเทพ 10800</div></div><div class="ex-dt">${inc?'ใบรับเงิน (เงินสดย่อย)':'ใบเบิกค่าใช้จ่าย'}</div></div>
- <div class="ex-dm"><div><span>${inc?'รับจาก':'ผู้เบิก'}</span>${esc(x.requester||'-')}</div><div><span>เลขที่</span>${esc(x.no||'-')}</div><div><span>สถานะ</span>${s[0]}</div><div><span>วันที่</span>${expSD(x.date)}</div></div>
- <table class="ex-dtb"><thead><tr><th>ลำดับ</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th>จำนวนเงิน</th></tr></thead><tbody>
- ${Array.from({length:rows},(_,i)=>{const l=ls[i];return l?`<tr><td class="c">${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`:'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'}).join('')}
- <tr class="ex-dsum"><td colspan="4">( ${esc(tpBahtText(expTotal(x)))} ) <b style="float:right">รวมเงิน</b></td><td class="r"><b>${hrM(expTotal(x))}</b></td></tr></tbody></table>
- ${x.note?`<div class="ex-dn">หมายเหตุ: ${esc(x.note)}</div>`:''}
- <div class="ex-sign">${(inc?['ผู้นำเงินเข้า','ผู้ตรวจสอบ','ผู้รับเงิน']:['ผู้เบิก','ผู้อนุมัติ','ผู้จ่ายเงิน']).map((t,i)=>`<div><span class="ex-sl">${i===0?esc(x.requester||''):i===1?esc(x.approvedBy||''):esc(x.paidBy||'')}</span><b>${t}</b><small>วันที่ ${i===0?expSD(x.date):i===1?(x.approvedAt?expSD(x.approvedAt):'....../....../......'):(x.paidAt?expSD(x.paidAt):'....../....../......')}</small></div>`).join('')}</div></article>`}
+function expPaper(x){const ls=x.lines||[],inc=x.dir==='in',tot=expTotal(x),C=TB_CUST,rows=Math.max(6,ls.length);
+ const kv=(k,v)=>`<div class="ed-kv"><span>${k}</span><b>${v||'-'}</b></div>`;
+ return `<article class="ed-doc"><header class="ed-h"><div class="ed-co"><div class="ed-logo">ล</div><div><div><b>ผู้${inc?'รับเงิน':'ซื้อ'} :</b> ${esc(C.name)}</div><div>${esc(C.addr)}</div><div><b>เลขที่ภาษี :</b> ${esc(C.tax)}</div><div><b>ผู้บันทึก :</b> ${esc(x.requester||'-')}</div></div></div>
+  <div class="ed-tt"><small>(ต้นฉบับ)</small><h1>${inc?'ใบรับเงิน':'บันทึกค่าใช้จ่าย'}</h1></div></header>
+ <section class="ed-top"><div class="ed-party">${kv(inc?'รับจาก :':'ผู้ขาย :',esc(x.vendor||x.requester||''))}${kv('ที่อยู่ :',esc(x.vendorAddr||''))}${kv('เลขที่ภาษี :',esc(x.vendorTax||''))}${kv('ติดต่อ :',esc(x.vendorContact||''))}</div>
+  <div class="ed-box">${kv('เลขที่เอกสาร :',esc(x.no||''))}${kv('วันที่ออก :',expSD(x.date))}${kv('อ้างอิง :',esc(x.ref||''))}${kv('ครบกำหนด :',x.due?expSD(x.due):'')}${kv('สถานะ :',inc?'รับเงินแล้ว':(EXP_ST[x.status||'pending']||EXP_ST.pending)[0])}</div></section>
+ <table class="ed-tb"><thead><tr><th class="l">คำอธิบาย</th><th>จำนวน</th><th>หน่วย</th><th>ราคา</th><th>ส่วนลด</th><th>VAT</th><th>มูลค่าก่อนภาษี</th><th>WHT</th></tr></thead><tbody>
+ ${Array.from({length:rows},(_,i)=>{const l=ls[i];return l?`<tr><td class="l"><b>${i+1}. ${esc(l.item||'')}</b><div class="ed-sm">${esc(l.cat||'')}${l.desc?' · '+esc(l.desc):''}</div></td><td>1.00</td><td>รายการ</td><td>${hrM(l.amount)}</td><td>0.00%</td><td>-</td><td>${hrM(l.amount)}</td><td>-</td></tr>`:'<tr class="ed-blank"><td colspan="8">&nbsp;</td></tr>'}).join('')}</tbody></table>
+ <section class="ed-sum"><div class="ed-sl">${kv('มูลค่าที่ไม่มีภาษี',hrM(tot)+' บาท')}${kv('มูลค่าที่มีภาษี','0.00 บาท')}${kv('ภาษีมูลค่าเพิ่ม','0.00 บาท')}<div class="ed-kv ed-grand"><span>จำนวนเงินทั้งสิ้น</span><b>${hrM(tot)} บาท</b></div><div class="ed-words">(${esc(tpBahtText(tot))})</div></div>
+  <div class="ed-pay"><div class="ed-kv ed-big"><span>จำนวนเงินที่${inc?'รับ':'ชำระ'}</span><b>${hrM(tot)}</b></div><div class="ed-kv"><span>จำนวนเงินที่ถูกหัก ณ ที่จ่าย</span><b>0.00</b></div></div></section>
+ ${x.note?`<div class="ed-note"><b>หมายเหตุ :</b> ${esc(x.note)}</div>`:''}
+ <footer class="ed-sign">${[[inc?'ผู้นำเงินเข้า':'ผู้บันทึก / ผู้เบิก',x.requester],['ตราประทับ'],[inc?'ผู้รับเงิน':'ผู้อนุมัติเอกสาร',inc?x.paidBy:x.approvedBy],['ตราประทับ']].map(t=>t[0]==='ตราประทับ'?`<div class="ed-stamp"><div></div><span>ตราประทับ</span></div>`:`<div class="ed-line"><i>${esc(t[1]||'')}</i><span>${t[0]}</span></div>`).join('')}</footer></article>`}
 async function expPdf(pages,name,fmt){
  await Promise.all([tpLib('h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas),tpLib('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF)]);
  const box=document.createElement('div');box.className='tp-pdfbox tb-pdfbox';box.innerHTML=pages.join('');document.body.appendChild(box);
@@ -8401,7 +8430,7 @@ async function expPdf(pages,name,fmt){
   pdf.setProperties({title:name});return pdf.output('blob')}finally{box.remove()}}
 async function expOpenPdf(btn,pages,name){const w=window.open('','_blank');if(w){try{w.document.write('<title>กำลังสร้างไฟล์…</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF สำหรับพิมพ์…</p>')}catch(e){}}
  await hrBusy(btn,async()=>{try{const url=URL.createObjectURL(await expPdf(pages,name));if(w&&!w.closed){w.location.href=url;toast('เปิดไฟล์ PDF แล้ว — กดไอคอนเครื่องพิมพ์เพื่อพิมพ์')}else{const a=document.createElement('a');a.href=url;a.download=name+'.pdf';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(url),600000)}catch(e){if(w&&!w.closed)w.close();throw e}})}
-function expPrint(id,btn){const x=hrRows('expense').find(r=>r.id===id);if(x)expOpenPdf(btn,[expPaper(x)],'ใบเบิก_'+(x.no||x.date))}
+function expPrint(id,btn){const x=hrRows('expense').find(r=>r.id===id);if(x)expOpenPdf(btn,[expPaper(x)],(x.dir==='in'?'ใบรับเงิน_':'บันทึกค่าใช้จ่าย_')+(x.no||x.date))}
 /* หมวด / รายการ manager */
 function expCatManage(){if(!expCan.edit())return;const all=hrRows('expcat').slice().sort((a,b)=>hrN(a.order)-hrN(b.order)),grp=(t,cats)=>`<h4 class="xb-cg">${t}</h4><div class="ex-cats">${cats.map(
 c=>`<div class="ex-catc ${c.active===false?'off':''}"><div class="ex-cath"><b>${esc(c.name)}</b><span class="sub">${(c.items||[]).length} รายการ</span><span style="flex:1"></span>
