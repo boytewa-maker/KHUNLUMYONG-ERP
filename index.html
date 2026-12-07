@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly34">
+<html lang="th" data-build="2026-12-07-ly35">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2305,6 +2305,8 @@ tr.ac-on td{background:#F1F8F5}
 .cf-ro .sf-foot,.cf-ro .tp-factions,.cf-ro .btns:not(.cf-rofoot){display:none!important}.cf-ro input[type=file],.cf-ro .req{display:none}
 .cf-rofoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #EEF3F1}
 .cf-ro ::placeholder{color:transparent!important}
+.ex-newcat{align-items:center}.ex-newcat select{flex:0 0 170px;width:170px!important}.ex-newcat input{flex:1 1 auto;min-width:200px;width:auto!important}.ex-newcat .btn{flex:none}
+.cf-rofoot .cf-del{color:#C03935}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2408,6 +2410,11 @@ tr.ch-me td{background:#FFF9E8}
 .pmg-table input.pmg-sku{width:108px}
 .pmg-table .pmg-n:not(.pmg-cin .pmg-n){width:54px}
 .seg:empty,.cat-source:empty{display:none!important}
+/* จัดการสินค้า: compact columns, name fills the row */
+.pmg-table{table-layout:auto;width:100%}
+.pmg-table th:nth-child(2),.pmg-table td.pmg-namecell{width:100%}
+.pmg-table .pmg-name{width:100%!important;min-width:220px;max-width:none}
+.pmg-table th:nth-child(3),.pmg-table th:nth-child(4),.pmg-table th:nth-child(5),.pmg-table th:nth-child(6),.pmg-table th:last-child{white-space:nowrap;width:1%}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  /* ===== LUMYONG ERP · CI 2026 — Fresh • Smart • Simple (edit here to re-brand) ===== */
@@ -5412,7 +5419,6 @@ function viewCostEditor(){
   ${(()=>{const cid=g('cat'),gid=catGroup(CAT(cid)),inG=cats.filter(c=>catGroup(c)===gid),extra=cid&&!inG.some(c=>c.id===cid)?`<option value="${esc(cid)}" selected>${esc(nm(CAT(cid))||'—')}</option>`:'';
    return `<td><select class="pmg-in pmg-grp ${chg('cat')}" ${ro} aria-label="หมวด" onchange="pmgGrp('${p.id}',this.value)">${gid?'':'<option value="" selected>— ยังไม่จัดหมวด —</option>'}${WH_GROUPS.map(x=>`<option value="${x.id}" ${x.id===gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
 `})()}
-  <td class="num nw">${fq(tot[p.id]||0)} <span class="dt-muted">${esc(p.unit)}</span></td>
   ${pcCan.view()?pmgCostCells(p,e):''}
   <td class="nw">${canEd?`<button class="btn sm sec" onclick="openProductModal('${p.id}')" title="แก้ไขรายละเอียดทั้งหมด" aria-label="แก้ไขรายละเอียดทั้งหมด">${ic('edit',14)}</button>`:''}${pcCan.view()?` <button class="btn sm sec" onclick="pcDetail('${p.id}')" title="ต้นทุนและประวัติต้นทุน" aria-label="ต้นทุนและประวัติต้นทุน">฿</button>`:''}</td></tr>`};
  const n=Object.keys(f.edits).length;
@@ -5424,7 +5430,7 @@ function viewCostEditor(){
  <div class="rq-filters"><div class="pv-search">${ic('search',17)}<input id="pmg_q" type="search" placeholder="ค้นหาชื่อสินค้า / SKU / หมวด" value="${esc(f.q)}" oninput="clearTimeout(S._pmgT);S._pmgT=setTimeout(()=>{S.pmg.q=this.value;S.pmg.page=1;viewCostEditor();const i=$('#pmg_q');if(!i)return;i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div>
  <select onchange="S.pmg.gid=this.value||'*';S.pmg.cat='*';S.pmg.page=1;viewCostEditor()"><option value="">ทุกหมวด</option>${WH_GROUPS.map(x=>`<option value="${x.id}" ${f.gid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
  ${pcBrandSel(f.brand,"S.pmg.brand=this.value;S.pmg.page=1;viewCostEditor()")}<span class="dt-muted">${fq(ps.length)} รายการ</span></div>
- <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>หมวด</th><th class="num">คงเหลือ</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
+ <div class="tw"><table class="t pmg-table no-dtf"><thead><tr><th class="c-no">ลำดับ</th><th>ชื่อสินค้า</th><th>SKU</th><th>หมวด</th>${pcCan.view()?`<th class="num pmg-cth">ต้นทุนจริง<small>บาท / หน่วยสินค้า</small></th><th class="num pmg-cth">ต้นทุน TOP<small>บาท / หน่วยสินค้า</small></th>`:''}<th>จัดการ</th></tr></thead><tbody>${page.map(row).join('')||`<tr><td colspan="12" class="empty">ไม่พบสินค้าตามตัวกรอง</td></tr>`}</tbody></table></div>
  ${pages>1?`<div class="tf-pager"><button class="btn sec sm" ${f.page<=1?'disabled':''} onclick="S.pmg.page--;viewCostEditor()">‹ ก่อนหน้า</button><span>หน้า ${f.page} / ${pages}</span><button class="btn sec sm" ${f.page>=pages?'disabled':''} onclick="S.pmg.page++;viewCostEditor()">ถัดไป ›</button></div>`:''}
  ${canEd||pcCan.cost()?`<div class="cost-savebar"><div><small>รายการที่แก้ไข</small><b id="pmg_n">${n?fq(n)+' สินค้า':'ยังไม่มีการแก้ไข'}</b></div><div class="btns"><button class="btn sec" id="pmg_undo" onclick="S.pmg.edits={};viewCostEditor()" ${n?'':'disabled'}>ยกเลิกการแก้ไข</button><button id="pmg_save" class="btn" onclick="savePmg()" ${n?'':'disabled'}>${ic('check',16)} บันทึกการแก้ไข</button></div></div>`:''}</div>`;
  $('#app').innerHTML=layout('costEditor','จัดการสินค้า',body);
@@ -7190,17 +7196,21 @@ function hrSaleNew(type){if(!hrCan.salesEdit())return toast('บัญชีน�
 const HR_VIEWS={hrEmployees:viewHrEmployees,hrDispatch:viewHrDispatch,hrPayroll:viewHrPayroll,hrOrg:viewHrOrg,hrDocs:viewHrDocs,hrSales:viewHrSales};
 
 /* CF: the form opens read-only; "แก้ไข" unlocks the same form (no separate view screen) */
-function cfView(open,canEdit,title){const before=$('#modal').innerHTML;open();let n=0;
+function cfView(open,canEdit,title,del){const before=$('#modal').innerHTML;open();let n=0;
  const lock=()=>{const m=document.querySelector('#modal .modal');if(!m||($('#modal').innerHTML===before&&n<60)){if(n++<60)return setTimeout(lock,30);return}
   const h=m.querySelector('h3');m.dataset.cfTitle=h?h.innerHTML:'';if(h)h.innerHTML=title||h.innerHTML.replace(/^(แก้ไข|เพิ่ม)\s*/,'');
   m.classList.add('cf-ro');m.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.disabled){el.disabled=true;el.dataset.cfLock='1'}});
-  m.insertAdjacentHTML('beforeend',`<div class="cf-rofoot"><button class="btn sec cf-keep" onclick="closeModal()">ปิด</button>${canEdit?`<button class="btn cf-keep" onclick="cfUnlock()">${ic('edit',15)} แก้ไข</button>`:''}</div>`)};
+  m.insertAdjacentHTML('beforeend',`<div class="cf-rofoot">${del?`<button class="btn sec cf-keep cf-del" onclick="${del}">${ic('trash',15)} ลบ</button><span style="flex:1"></span>`:''}<button class="btn sec cf-keep" onclick="closeModal()">ปิด</button>${canEdit?`<button class="btn cf-keep" onclick="cfUnlock()">${ic('edit',15)} แก้ไข</button>`:''}</div>`)};
  lock()}
 function cfUnlock(){const m=document.querySelector('#modal .modal.cf-ro');if(!m)return;m.classList.remove('cf-ro');m.querySelectorAll('[data-cf-lock]').forEach(el=>{el.disabled=false;delete el.dataset.cfLock});
  const f=m.querySelector('.cf-rofoot');if(f)f.remove();const h=m.querySelector('h3');if(h&&m.dataset.cfTitle)h.innerHTML=m.dataset.cfTitle;const i=m.querySelector('input:not([type=hidden]),select,textarea');if(i)i.focus()}
-function hrSlipView(id){cfView(()=>hrSlipEdit(id),hrCan.pay())}
-function supView(id){cfView(()=>editMaster('suppliers',id),canSup(),'ข้อมูล Supplier')}
-function hrDpView(id){cfView(()=>hrDpEdit(id),hrCan.hr())}
+function hrSlipView(id){cfView(()=>hrSlipEdit(id),hrCan.pay(),'',hrCan.pay()?`hrSlipDel('${id}')`:'')}
+function supView(id){cfView(()=>editMaster('suppliers',id),canSup(),'ข้อมูล Supplier',canSup()?`supDel('${id}')`:'')}
+function supDel(id){const x=SUP(id);if(!x)return;const n=S.db.products.filter(p=>p.sup===id||p.sup2===id).length;
+ if(n)return toast('ลบไม่ได้: มีสินค้า '+n+' รายการผูกกับ Supplier นี้ — ให้กดแก้ไขแล้วเลือก "ปิดใช้งาน" แทน','err');
+ if(!confirm('ลบ Supplier "'+(x.name||'')+'" ถาวร?\nระบบจะเก็บประวัติการลบไว้ในรายงานเชิงลึก'))return;
+ hrBusy(null,async()=>{await rpc('ly_supplier_delete',{p_token:token(),p_id:id});S.db.suppliers=(S.db.suppliers||[]).filter(s=>s.id!==id);closeModal();toast('ลบ Supplier แล้ว');viewSuppliers()})}
+function hrDpView(id){cfView(()=>hrDpEdit(id),hrCan.hr(),'',hrCan.hr()?`hrDpDel('${id}')`:'')}
 
 /* ===================== ใบ PO Tops (บิลเงินสดส่ง Tops / เซ็นทรัลฟู้ดรีเทล) ===================== */
 const TOPS_CO={name:'ห้างหุ้นส่วนจำกัด คุณลำยอง (สำนักงานใหญ่)',addr1:'83 ซ.ประชานุกูล 3 ซอย 1',addr2:'แขวงวงศ์ส่วาง เขตบางซื่อ กรุงเทพ 10800'};
@@ -8440,7 +8450,7 @@ function expPrint(id,btn){const x=hrRows('expense').find(r=>r.id===id);if(x)expO
 /* หมวด / รายการ manager */
 function expCatManage(){if(!expCan.edit())return;const all=hrRows('expcat').slice().sort((a,b)=>hrN(a.order)-hrN(b.order)),grp=(t,cats)=>`<h4 class="xb-cg">${t}</h4><div class="ex-cats">${cats.map(
 c=>`<div class="ex-catc ${c.active===false?'off':''}"><div class="ex-cath"><b>${esc(c.name)}</b><span class="sub">${(c.items||[]).length} รายการ</span><span style="flex:1"></span>
-  <button class="btn sm sec" onclick="expCatRename('${c.id}')">เปลี่ยนชื่อ</button><button class="btn sm sec" onclick="expCatToggle('${c.id}')">${c.active===false?'เปิดใช้':'ปิดใช้'}</button></div>
+  <button class="btn sm sec" onclick="expCatRename('${c.id}')">เปลี่ยนชื่อ</button><button class="btn sm sec" onclick="expCatToggle('${c.id}')">${c.active===false?'เปิดใช้':'ปิดใช้'}</button><button class="btn sm sec tp-del" title="ลบหมวด" aria-label="ลบหมวด ${esc(c.name)}" onclick="expCatDel('${c.id}')">${ic('trash',14)}</button></div>
   <div class="ex-chips">${(c.items||[]).map((n,i)=>`<span class="ex-chip">${esc(n)}<button type="button" onclick="expItemDel('${c.id}',${i})" aria-label="ลบ ${esc(n)}">✕</button></span>`).join('')}
   <span class="ex-add"><input placeholder="+ เพิ่มรายการ" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();expItemAdd('${c.id}',this.value)}"><button type="button" class="btn sm" onclick="expItemAdd('${c.id}',this.previousElementSibling.value)">เพิ่ม</button></span></div></div>`).join('')}</div>`;
  modal('จัดการหมวดและรายการ',`${grp('หมวดรายจ่าย',all.filter(c=>c.dir!=='in'))}${grp('หมวดรายรับ',all.filter(c=>c.dir==='in'))}
@@ -8452,6 +8462,9 @@ function expCatAdd(){const n=($('#ex_newcat').value||'').trim();if(!n)return;if(
 function expItemAdd(id,v){v=String(v||'').trim();const c=hrRows('expcat').find(x=>x.id===id);if(!c||!v)return;if((c.items||[]).includes(v))return toast('มีรายการนี้แล้ว','err');
  hrBusy(null,()=>expCatPut(Object.assign({},c,{items:[...(c.items||[]),v]})))}
 function expItemDel(id,i){const c=hrRows('expcat').find(x=>x.id===id);if(!c)return;const items=(c.items||[]).slice();items.splice(i,1);hrBusy(null,()=>expCatPut(Object.assign({},c,{items})))}
+function expCatDel(id){const c=hrRows('expcat').find(x=>x.id===id);if(!c)return;const used=hrRows('expense').filter(x=>(x.lines||[]).some(l=>l.cat===c.name)).length;
+ if(!confirm(`ลบหมวด "${c.name}" และรายการในหมวดทั้งหมด?`+(used?`\n(มีบันทึก ${used} รายการที่ใช้หมวดนี้ — บันทึกเดิมยังอยู่และแสดงชื่อหมวดเดิม)`:'')))return;
+ hrBusy(null,async()=>{await hrDelete('expcat',id);toast('ลบหมวดแล้ว');expCatManage()})}
 function expCatToggle(id){const c=hrRows('expcat').find(x=>x.id===id);if(c)hrBusy(null,()=>expCatPut(Object.assign({},c,{active:c.active===false})))}
 function expCatRename(id){const c=hrRows('expcat').find(x=>x.id===id);if(!c)return;const n=(prompt('ชื่อหมวดใหม่',c.name)||'').trim();if(!n||n===c.name)return;hrBusy(null,()=>expCatPut(Object.assign({},c,{name:n}),'เปลี่ยนชื่อหมวดแล้ว'))}
 /* image → small JPEG data URL (receipts and staff photos are stored with the record) */
