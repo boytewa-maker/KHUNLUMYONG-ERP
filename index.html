@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly31">
+<html lang="th" data-build="2026-12-07-ly32">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2276,6 +2276,11 @@ tr.ac-on td{background:#F1F8F5}
 @media (max-width:1560px){.xb-mvh.tp-oneline{flex-wrap:nowrap}.xb-mvh.tp-oneline .tp-flt-in{order:0;flex-basis:auto}.xb-mvh.tp-oneline .tp-secctl{margin-left:0}}
 .xb-mvh.tp-oneline .tp-flt-in .tp-flt-q{min-width:100px}.xb-mvh .xb-tabs button{padding:6px 10px}.xb-mvh .tp-secctl .btn{padding-left:12px;padding-right:12px}
 @media (max-width:1250px){.xb-mvh.tp-oneline{flex-wrap:wrap}.xb-mvh.tp-oneline .tp-flt-in{order:3;flex-basis:100%}.xb-mvh.tp-oneline .tp-secctl{margin-left:auto}}
+/* CF: view-first detail */
+.cf-modal{max-width:720px}.cf-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:14px}.cf-info small{display:block;color:#718096;font-size:12px;margin-bottom:2px}.cf-info b{font-weight:600;color:#172B36;word-break:break-word}.cf-info .span2{grid-column:span 2}
+.cf-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cf-sec{border:1px solid #E2EAE7;border-radius:12px;padding:10px 14px}.cf-sh{font-weight:700;margin-bottom:6px}.cf-tbl{width:100%;font-size:14px}.cf-tbl td{padding:4px 0;border-top:1px solid #EEF3F1}.cf-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.cf-total{margin:14px 0 4px;padding:12px 14px;background:#F4F8F7;border-radius:12px}.cf-net{color:#0E9E7A;font-size:20px}.cf-foot{margin-top:14px;display:flex;align-items:center}
+@media(max-width:640px){.cf-info,.cf-two{grid-template-columns:1fr}.cf-info .span2{grid-column:auto}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -6038,7 +6043,7 @@ function viewSuppliers(){
  const rows=(S.db.suppliers||[]).filter(x=>(!f.src||x.country===f.src)&&(f.status==='all'||(f.status==='active'?x.active!==false:x.active===false))&&(!qs||[x.code,x.name,x.contact,x.phone,x.email,x.address,x.taxId].join(' ').toLocaleLowerCase().includes(qs)));
  const nCN=rows.filter(x=>x.country==='CN').length,nTH=rows.filter(x=>x.country==='TH').length;
  const count=x=>S.db.products.filter(p=>p.sup===x.id||p.sup2===x.id).length;
- const tb=rows.map((x,i)=>`<tr class="tp-click" tabindex="0" title="${canSup()?'คลิกเพื่อดู / แก้ไข':'คลิกเพื่อดูสินค้า'}" onclick="if(!event.target.closest('button'))${canSup()?`editMaster('suppliers','${x.id}')`:`supProducts('${x.id}')`}" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"><td class="catalog-no">${i+1}</td><td><b>${esc(x.name||'—')}</b><div class="sub">${esc(x.code||'')}</div></td><td>${esc(x.contact||'—')}<div class="sub">${esc([x.phone,x.line?'LINE/WeChat: '+x.line:''].filter(Boolean).join(' · '))}</div></td><td>${esc(x.email||'—')}</td><td class="num">${count(x)}</td><td>${x.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td class="nw"><div class="btns"><button class="btn sm sec" onclick="supProducts('${x.id}')">ดูสินค้า</button></div></td></tr>`).join('');
+ const tb=rows.map((x,i)=>`<tr class="tp-click" tabindex="0" title="คลิกเพื่อดูรายละเอียด" onclick="if(!event.target.closest('button'))supView('${x.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"><td class="catalog-no">${i+1}</td><td><b>${esc(x.name||'—')}</b><div class="sub">${esc(x.code||'')}</div></td><td>${esc(x.contact||'—')}<div class="sub">${esc([x.phone,x.line?'LINE/WeChat: '+x.line:''].filter(Boolean).join(' · '))}</div></td><td>${esc(x.email||'—')}</td><td class="num">${count(x)}</td><td>${x.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'}</td><td class="nw"><div class="btns"><button class="btn sm sec" onclick="supProducts('${x.id}')">ดูสินค้า</button></div></td></tr>`).join('');
  const toolbar=`<div class="panel"><div class="supplier-head"><div><h2 style="margin:0">${ic('truck')} รายชื่อ Supplier</h2></div><div class="btns">${ioExportAllowed('suppliers')?`<button class="btn sec" onclick="openDataIO('suppliers')">${ic('dl',16)} ${dataIOAllowed('suppliers')?'นำเข้า / ส่งออก':'ส่งออก'}</button>`:''}${canSup()?`<button class="btn" onclick="editMaster('suppliers')">${ic('plus')} เพิ่ม Supplier</button>`:''}</div></div><div class="supplier-filters"><div class="field"><label>ค้นหาชื่อ / รหัส / ผู้ติดต่อ / โทรศัพท์</label><input id="sf_q" value="${esc(f.q)}" placeholder="ค้นหา Supplier..." oninput="S.supplierFilter.q=this.value;updateSupplierTable()"></div><div class="field"><label>สถานะ</label><select id="sf_status" onchange="supplierFilter('status',this.value)"><option value="all" ${f.status==='all'?'selected':''}>ทั้งหมด</option><option value="active" ${f.status==='active'?'selected':''}>ใช้งาน</option><option value="inactive" ${f.status==='inactive'?'selected':''}>ปิดใช้งาน</option></select></div></div><div class="btns"><button class="btn sec sm" onclick="S.supplierFilter={q:'',src:'',status:'active'};viewSuppliers()">ล้างตัวกรอง</button><span class="sub" id="supplier_count" style="align-self:center">พบ ${rows.length} ราย</span></div></div>`;
  $('#app').innerHTML=layout('suppliers','ข้อมูล Supplier',toolbar+`<div class="panel" id="supplier_results"><div class="tw"><table class="t"><thead><tr><th class="catalog-no">ลำดับ</th><th>ชื่อบริษัท / รหัส</th><th>ผู้ติดต่อ</th><th>อีเมล</th><th class="num">สินค้า</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${tb||'<tr><td colspan="7" class="empty">ไม่พบ Supplier ที่ตรงกับเงื่อนไข</td></tr>'}</tbody></table></div></div>`);
 }
@@ -6929,7 +6934,7 @@ function viewHrPayroll(){
   const rows=hrRows('payslip').filter(p=>p.month===ym).sort((a,b)=>String((hrEmp(a.empId)||{}).code||'').localeCompare(String((hrEmp(b.empId)||{}).code||''),'th',{numeric:true}));
   const T=rows.reduce((a,p)=>{const t=slipTot(p);a.inc+=t.inc;a.ded+=t.ded;a.net+=t.net;return a},{inc:0,ded:0,net:0});
   const missing=hrActive().filter(e=>!rows.some(p=>p.empId===e.id)).length;
-  const tr=rows.map(p=>{const t=slipTot(p),e=hrEmp(p.empId)||p.snap||{};return `<tr class="tp-click" tabindex="0" title="คลิกเพื่อดู / แก้ไขสลิป" onclick="if(!event.target.closest('button'))hrSlipEdit('${p.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrSlipEdit('${p.id}')"><td><b>${esc(e.code||'-')}</b></td><td>${esc(hrFullName(e))}<br><small class="sub">${esc(e.position||'')}</small></td><td class="num">${hrM(t.inc)}</td><td class="num">${hrM(t.ded)}</td><td class="num"><b>${hrM(t.net)}</b></td><td>${p.status==='paid'?hrPill('จ่ายแล้ว '+dTH(p.payDate),'g'):hrPill('ร่าง','y')}</td>
+  const tr=rows.map(p=>{const t=slipTot(p),e=hrEmp(p.empId)||p.snap||{};return `<tr class="tp-click" tabindex="0" title="คลิกเพื่อดูรายละเอียด" onclick="if(!event.target.closest('button'))hrSlipView('${p.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrSlipView('${p.id}')"><td><b>${esc(e.code||'-')}</b></td><td>${esc(hrFullName(e))}<br><small class="sub">${esc(e.position||'')}</small></td><td class="num">${hrM(t.inc)}</td><td class="num">${hrM(t.ded)}</td><td class="num"><b>${hrM(t.net)}</b></td><td>${p.status==='paid'?hrPill('จ่ายแล้ว '+dTH(p.payDate),'g'):hrPill('ร่าง','y')}</td>
    <td class="hr-act"><button class="btn sm sec" title="พิมพ์สลิป" aria-label="พิมพ์สลิป" onclick="hrSlipPrint('${p.id}')">${ic('print',15)}</button></td></tr>`}).join('');
   return `<div class="grid4"><div class="kpi blu"><div class="h"><span class="ico">${ic('list')}</span>สลิปเดือน ${esc(monthTH(ym))}</div><div class="n">${rows.length}</div><div class="s">ใบ${missing?` · ยังไม่ออก ${missing} คน`:''}</div></div>
   <div class="kpi grn"><div class="h"><span class="ico">${ic('money')}</span>รายได้รวม</div><div class="n money">${fm(T.inc)}</div></div>
@@ -7159,6 +7164,19 @@ function hrPickEmp(kind){
 function hrSaleNew(type){if(!hrCan.salesEdit())return toast('บัญชีนี้ไม่มีสิทธิ์สร้างเอกสารการขาย','err');location.hash='hrSales';setTimeout(()=>{hrSaleEdit();setTimeout(()=>{const el=$('#hf_docType');if(el)el.value=type},60)},400)}
 
 const HR_VIEWS={hrEmployees:viewHrEmployees,hrDispatch:viewHrDispatch,hrPayroll:viewHrPayroll,hrOrg:viewHrOrg,hrDocs:viewHrDocs,hrSales:viewHrSales};
+
+/* CF: details first, "แก้ไข" switches to the form */
+function cfInfo(rows){return `<div class="cf-info">${rows.filter(r=>r).map(r=>`<div class="${r[2]?'span2':''}"><small>${r[0]}</small><b>${r[1]==null||r[1]===''?'—':r[1]}</b></div>`).join('')}</div>`}
+function hrSlipView(id){const p=hrRows('payslip').find(x=>x.id===id);if(!p)return;const e=hrEmp(p.empId)||p.snap||{},t=slipTot(p);
+ const tbl=(t1,a)=>`<div class="cf-sec"><div class="cf-sh">${t1}</div>${(a||[]).length?`<table class="cf-tbl">${a.map(x=>`<tr><td>${esc(x.n||'-')}</td><td class="num">${hrM(x.amt)}</td></tr>`).join('')}</table>`:'<p class="sub">ไม่มีรายการ</p>'}</div>`;
+ modal('สลิปเงินเดือน · '+esc(hrFullName(e)),`${cfInfo([['รหัสพนักงาน',esc(e.code||'')],['ตำแหน่ง',esc(e.position||'')],['เดือน',esc(monthTH(p.month))],['สถานะ',p.status==='paid'?hrPill('จ่ายแล้ว '+dTH(p.payDate),'g'):hrPill('ร่าง','y')],
+  p.days||p.rate?['วันทำงาน × อัตรา',`${esc(String(p.days||0))} วัน × ${hrM(p.rate)} บาท`]:null,p.note?['หมายเหตุ',esc(p.note),1]:null])}
+ <div class="cf-two">${tbl('รายได้',p.inc)}${tbl('รายการหัก',p.ded)}</div>
+ <div class="cf-total">รายได้ <b>${hrM(t.inc)}</b> − หัก <b>${hrM(t.ded)}</b> = จ่ายสุทธิ <b class="cf-net">${hrM(t.net)}</b> บาท</div>
+ <div class="btns cf-foot"><button class="btn sec" onclick="hrSlipPrint('${id}')">${ic('print',15)} พิมพ์</button><span style="flex:1"></span><button class="btn sec" onclick="closeModal()">ปิด</button>${hrCan.pay()?`<button class="btn" onclick="hrSlipEdit('${id}')">${ic('edit',15)} แก้ไข</button>`:''}</div>`,{cls:'cf-modal'})}
+function supView(id){const x=SUP(id);if(!x)return;const n=S.db.products.filter(p=>p.sup===id||p.sup2===id).length;
+ modal(esc(x.name||'Supplier'),`${cfInfo([['รหัส Supplier',esc(x.code||'')],['สถานะ',x.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'],['ผู้ติดต่อ',esc(x.contact||'')],['โทรศัพท์',esc(x.phone||'')],['LINE',esc(x.line||'')],['อีเมล',esc(x.email||'')],['เลขผู้เสียภาษี',esc(x.taxId||'')],['ระยะเวลาส่งของ',x.leadDays?esc(String(x.leadDays))+' วัน':''],['ที่อยู่',esc(x.address||''),1],['สินค้าที่ผูกไว้',n+' รายการ']])}
+ <div class="btns cf-foot"><button class="btn sec" onclick="closeModal();supProducts('${id}')">ดูสินค้า</button><span style="flex:1"></span><button class="btn sec" onclick="closeModal()">ปิด</button>${canSup()?`<button class="btn" onclick="editMaster('suppliers','${id}')">${ic('edit',15)} แก้ไข</button>`:''}</div>`,{cls:'cf-modal'})}
 
 /* ===================== ใบ PO Tops (บิลเงินสดส่ง Tops / เซ็นทรัลฟู้ดรีเทล) ===================== */
 const TOPS_CO={name:'ห้างหุ้นส่วนจำกัด คุณลำยอง (สำนักงานใหญ่)',addr1:'83 ซ.ประชานุกูล 3 ซอย 1',addr2:'แขวงวงศ์ส่วาง เขตบางซื่อ กรุงเทพ 10800'};
