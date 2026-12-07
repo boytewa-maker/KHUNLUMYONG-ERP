@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly37">
+<html lang="th" data-build="2026-12-07-ly38">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2311,6 +2311,7 @@ tr.ac-on td{background:#F1F8F5}
 .cf-ro ::placeholder{color:transparent!important}
 .ex-newcat{align-items:center}.ex-newcat select{flex:0 0 170px;width:170px!important}.ex-newcat input{flex:1 1 auto;min-width:200px;width:auto!important}.ex-newcat .btn{flex:none}
 .cf-rofoot .cf-del{color:#C03935}
+.xb-com{background:#EAF9D8;border:1px solid #D3F2B4;border-radius:12px;padding:10px 12px 6px;margin-bottom:10px}.xb-com[hidden]{display:none}.xb-comr{font-size:13px;color:#087660;margin:-2px 0 6px}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -8331,8 +8332,11 @@ function viewExpense(){
 function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'?'in':'out',cats=expCats(d),who=d==='in'?'รับจาก':'ผู้เบิก';
  modal(d==='in'?'บันทึกรายรับ':'บันทึกรายจ่าย',`${`<div class="seg xb-qseg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';xbQuickOpen()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';xbQuickOpen()">รายรับ</button></div>`}
  <div class="grid2"><div class="field"><label for="xq_date">วันที่</label><input type="date" id="xq_date" value="${ld()}"></div>
- <div class="field"><label for="xq_item">หมวด / รายการ</label><select id="xq_item" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r}"><option value="">— เลือก —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
+ <div class="field"><label for="xq_item">หมวด / รายการ</label><select id="xq_item" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r;xbComToggle()}"><option value="">— เลือก —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
  <div class="field"><label for="xq_desc">รายละเอียด</label><input id="xq_desc" maxlength="200" placeholder="เช่น ค่าน้ำมันไปส่งของสาขาลาดพร้าว"></div>
+ <div class="xb-com" id="xq_com" hidden><div class="grid2"><div class="field"><label for="xq_base">ยอดขาย / รายได้ที่ใช้คิดค่าคอม (บาท)</label><input id="xq_base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="xbComCalc()"></div>
+ <div class="field"><label for="xq_pct">อัตราค่าคอม (%)</label><input id="xq_pct" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="เช่น 3" oninput="xbComCalc()"></div></div>
+ <div class="xb-comr" id="xq_comr">กรอกยอดและเปอร์เซ็นต์ ระบบคำนวณค่าคอมให้ในช่องจำนวนเงิน</div></div>
  <div class="grid2"><div class="field"><label for="xq_amt">จำนวนเงิน (บาท)</label><input id="xq_amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
  <div class="field"><label for="xq_who">${who}</label><input id="xq_who" maxlength="80" list="xq_people" value="${esc(S.user.name||'')}"></div></div>
  <datalist id="xq_people">${[...new Set([S.user.name,...hrRows('employee').filter(e=>e.status!=='resigned').map(e=>hrFullName(e))])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
@@ -8340,7 +8344,9 @@ function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'?
  <div class="btns">${d==='out'?`<button class="btn ghost" style="margin-right:auto" onclick="closeModal();expEdit()">บันทึกหลายรายการ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="xq_save" onclick="xbQuickSave('${d}')">บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`,{center:true})}
 function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.round(Number($('#xq_amt').value)*100)/100,who=$('#xq_who').value.trim(),date=$('#xq_date').value||ld();
  if(!v[0]||!v[1])return toast('กรุณาเลือกหมวด / รายการ','err');if(!isFinite(amt)||amt<=0)return toast('จำนวนเงินต้องมากกว่า 0','err');if(!who)return toast(d==='in'?'กรุณากรอกว่ารับเงินจากใคร':'กรุณากรอกชื่อผู้เบิก','err');
- const row={date,requester:who,lines:[{cat:v[0],item:v[1],desc:$('#xq_desc').value.trim(),amount:amt}],note:'',by:S.user.id};
+ const com=xbIsCom(v[1])?{base:hrN($('#xq_base').value),pct:hrN($('#xq_pct').value)}:null;
+ let desc=$('#xq_desc').value.trim();if(com&&com.base&&com.pct){const t=`ยอด ${hrM(com.base)} × ${com.pct}%`;desc=desc?desc+' · '+t:t}
+ const row={date,requester:who,lines:[Object.assign({cat:v[0],item:v[1],desc,amount:amt},com&&com.base&&com.pct?com:{})],note:'',by:S.user.id};
  if(d==='in'){Object.assign(row,{dir:'in',status:'paid',paidAt:date,paidBy:S.user.name})}
  else if(expCan.approve())Object.assign(row,{status:'paid',approvedBy:S.user.name,approvedAt:date,paidAt:date,paidBy:S.user.name});else row.status='pending';
  hrBusy($('#xq_save'),async()=>{const r=await hrSave('expense',row);toast('บันทึก '+(r.no||'')+' แล้ว');closeModal();S.exf.mon=date.slice(0,7);hrRedraw()})}
@@ -8509,6 +8515,12 @@ function ecPrint(id,btn){const list=id?[hrRows('employee').find(x=>x.id===id)].f
  if(!list.length)return toast('ไม่มีบัตรให้พิมพ์','err');const pages=[];for(let i=0;i<list.length;i+=9)pages.push(`<div class="ec-page">${list.slice(i,i+9).map(empCardHtml).join('')}</div>`);
  expOpenPdf(btn,pages,id?'บัตรพนักงาน_'+(list[0].code||''):'บัตรพนักงาน')}
 HR_VIEWS.expense=viewExpense;HR_VIEWS.hrCard=viewHrCard;
+
+/* ค่าคอม: amount = ยอด × % */
+const xbIsCom=n=>/ค่าคอม|คอมมิชชั่น|commission/i.test(String(n||''));
+function xbComToggle(){const it=($('#xq_item')||{}).value||'',box=$('#xq_com');if(!box)return;const on=xbIsCom(it.split('||')[1]);box.hidden=!on;if(on)xbComCalc()}
+function xbComCalc(){const b=hrN(($('#xq_base')||{}).value),p=hrN(($('#xq_pct')||{}).value),r=$('#xq_comr');
+ if(b>0&&p>0){const v=Math.round(b*p)/100;$('#xq_amt').value=v.toFixed(2);if(r)r.innerHTML=`ค่าคอม = ${hrM(b)} × ${p}% = <b>${hrM(v)}</b> บาท`}else if(r)r.textContent='กรอกยอดและเปอร์เซ็นต์ ระบบคำนวณค่าคอมให้ในช่องจำนวนเงิน'}
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
 function acMembersHtml(chosen){
