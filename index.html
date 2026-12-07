@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly33">
+<html lang="th" data-build="2026-12-07-ly34">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2299,6 +2299,12 @@ tr.ac-on td{background:#F1F8F5}
 .ed-line{text-align:center}.ed-line i{display:block;font-style:normal;min-height:22px;border-bottom:1px solid #172B36;margin-bottom:8px}.ed-line span,.ed-stamp span{font-size:13px;color:#087660}
 .ed-stamp{text-align:center}.ed-stamp div{height:96px;border:1.5px dashed #9FB3AC;border-radius:6px;margin-bottom:8px}
 .ex-more{margin:4px 0 12px;border:1px solid #E2EAE7;border-radius:12px;padding:8px 14px}.ex-more summary{cursor:pointer;font-weight:600;color:#087660}.ex-more[open] summary{margin-bottom:8px}
+/* CF read-only form (view first, แก้ไข unlocks) */
+.cf-ro input:disabled,.cf-ro select:disabled,.cf-ro textarea:disabled{background:#F8FBFA!important;color:#172B36!important;opacity:1!important;-webkit-text-fill-color:#172B36;cursor:default;border-color:#EEF3F1!important}
+.cf-ro button:not(.x):not(.cf-keep){display:none!important}.modal.cf-ro .seg button:not(.x):not(.cf-keep),.modal.cf-ro [role=radiogroup] button:not(.x):not(.cf-keep){display:inline-flex!important;pointer-events:none}
+.cf-ro .sf-foot,.cf-ro .tp-factions,.cf-ro .btns:not(.cf-rofoot){display:none!important}.cf-ro input[type=file],.cf-ro .req{display:none}
+.cf-rofoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #EEF3F1}
+.cf-ro ::placeholder{color:transparent!important}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -3145,7 +3151,7 @@ const NAV=[
  ['topsView','hrTopsBuy','docs','บิลเงินสด'],
  ['topsView','hrTopsStock','box','สินค้าคงคลัง'],
  ['การเงินและค่าใช้จ่าย'],
- ['expEdit','expense','money','เบิกค่าใช้จ่าย'],
+ ['expEdit','expense','money','บันทึกค่าใช้จ่าย'],
  ['บุคลากร'],
  ['hr','hrEmployees','job','ข้อมูลพนักงาน'],
  ['hr','hrDispatch','truck','ใบส่งตัวพนักงาน'],
@@ -3170,7 +3176,7 @@ const NAV=[
 ];
 /* ---------- Admin: user access control ---------- */
 const EXTRA_OPERATIONS=[
- ['expEdit','เบิกค่าใช้จ่าย (สร้าง / แก้ไข / จัดการหมวด)'],['expApprove','อนุมัติ / บันทึกจ่ายค่าใช้จ่าย'],['hr','ข้อมูลพนักงาน / ใบส่งตัว / ผังองค์กร'],['hrPay','ดู / ทำสลิปเงินเดือน'],['salesView','ดูยอดขาย'],['salesEdit','บันทึกการขาย / ออกเอกสารขาย'],['topsView','ดูใบ PO Tops'],['pcView','ดูสินค้าและต้นทุน'],['pcEdit','แก้ไขต้นทุนสินค้า'],['topsEdit','บันทึก / แก้ไข / ลบบิล ใบ PO Tops'],
+ ['expEdit','บันทึกค่าใช้จ่าย (สร้าง / แก้ไข / จัดการหมวด)'],['expApprove','อนุมัติ / บันทึกจ่ายค่าใช้จ่าย'],['hr','ข้อมูลพนักงาน / ใบส่งตัว / ผังองค์กร'],['hrPay','ดู / ทำสลิปเงินเดือน'],['salesView','ดูยอดขาย'],['salesEdit','บันทึกการขาย / ออกเอกสารขาย'],['topsView','ดูใบ PO Tops'],['pcView','ดูสินค้าและต้นทุน'],['pcEdit','แก้ไขต้นทุนสินค้า'],['topsEdit','บันทึก / แก้ไข / ลบบิล ใบ PO Tops'],
  ['value','ดูมูลค่าสต็อกและต้นทุน'],['productEdit','เพิ่ม / แก้ไขสินค้าและหมวด'],
  ['in','รับสินค้าเข้าคลัง'],['out','เบิกสินค้าออก'],['request','ส่งคำขอเบิก'],
  ['approve','อนุมัติคำขอเบิก'],['reqAck','รับทราบ / ประสานคำขอเบิกวัสดุ (ฝ่ายผลิต)'],['supEdit','แก้ไขข้อมูล Supplier'],['transfer','โอนสินค้าระหว่างคลัง'],
@@ -6882,8 +6888,8 @@ function viewHrDispatch(){
   if(!hrCan.hr())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูใบส่งตัว</p></div>';
   const q=(S.dpq||'').toLowerCase(),st=S.dpst||'';
   const rows=hrRows('dispatch').filter(d=>(!st||d.status===st)&&(!q||((d.no||'')+(d.customer||'')+(d.site||'')).toLowerCase().includes(q))).sort((a,b)=>String(b.date||'').localeCompare(a.date||'')||String(b.no||'').localeCompare(a.no||''));
-  const tr=rows.map(d=>{const s=DP_ST[d.status]||DP_ST.draft;return `<tr><td><b>${esc(d.no||'-')}</b></td><td>${dTH(d.date)}</td><td><b>${esc(d.customer||'-')}</b><br><small class="sub">${esc(d.site||'')}</small></td><td>${dTH(d.from)}${d.to?' – '+dTH(d.to):''}</td><td class="num">${(d.staff||[]).length}</td><td>${hrPill(s[0],s[1])}</td>
-   <td class="hr-act"><button class="btn sm sec" onclick="hrDpPrint('${d.id}')">${ic('print',15)} พิมพ์</button><button class="btn sm sec" onclick="hrDpEdit('${d.id}')">${ic('edit',15)} แก้ไข</button></td></tr>`}).join('');
+  const tr=rows.map(d=>{const s=DP_ST[d.status]||DP_ST.draft;return `<tr class="tp-click" tabindex="0" title="คลิกเพื่อดูรายละเอียด" onclick="if(!event.target.closest('button'))hrDpView('${d.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrDpView('${d.id}')"><td><b>${esc(d.no||'-')}</b></td><td>${dTH(d.date)}</td><td><b>${esc(d.customer||'-')}</b><br><small class="sub">${esc(d.site||'')}</small></td><td>${dTH(d.from)}${d.to?' – '+dTH(d.to):''}</td><td class="num">${(d.staff||[]).length}</td><td>${hrPill(s[0],s[1])}</td>
+   <td class="hr-act"><button class="btn sm sec" onclick="hrDpPrint('${d.id}')">${ic('print',15)} พิมพ์</button></td></tr>`}).join('');
   const cnt=k=>hrRows('dispatch').filter(d=>d.status===k).length;
   return `<datalist id="hr_cus_list">${[...new Set(hrRows('dispatch').map(d=>d.customer).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <div class="grid3"><div class="kpi blu"><div class="h"><span class="ico">${ic('truck')}</span>ส่งตัวอยู่ระหว่างงาน</div><div class="n">${cnt('sent')}</div><div class="s">ใบ</div></div>
@@ -7183,18 +7189,18 @@ function hrSaleNew(type){if(!hrCan.salesEdit())return toast('บัญชีน�
 
 const HR_VIEWS={hrEmployees:viewHrEmployees,hrDispatch:viewHrDispatch,hrPayroll:viewHrPayroll,hrOrg:viewHrOrg,hrDocs:viewHrDocs,hrSales:viewHrSales};
 
-/* CF: details first, "แก้ไข" switches to the form */
-function cfInfo(rows){return `<div class="cf-info">${rows.filter(r=>r).map(r=>`<div class="${r[2]?'span2':''}"><small>${r[0]}</small><b>${r[1]==null||r[1]===''?'—':r[1]}</b></div>`).join('')}</div>`}
-function hrSlipView(id){const p=hrRows('payslip').find(x=>x.id===id);if(!p)return;const e=hrEmp(p.empId)||p.snap||{},t=slipTot(p);
- const tbl=(t1,a)=>`<div class="cf-sec"><div class="cf-sh">${t1}</div>${(a||[]).length?`<table class="cf-tbl">${a.map(x=>`<tr><td>${esc(x.n||'-')}</td><td class="num">${hrM(x.amt)}</td></tr>`).join('')}</table>`:'<p class="sub">ไม่มีรายการ</p>'}</div>`;
- modal('สลิปเงินเดือน · '+esc(hrFullName(e)),`${cfInfo([['รหัสพนักงาน',esc(e.code||'')],['ตำแหน่ง',esc(e.position||'')],['เดือน',esc(monthTH(p.month))],['สถานะ',p.status==='paid'?hrPill('จ่ายแล้ว '+dTH(p.payDate),'g'):hrPill('ร่าง','y')],
-  p.days||p.rate?['วันทำงาน × อัตรา',`${esc(String(p.days||0))} วัน × ${hrM(p.rate)} บาท`]:null,p.note?['หมายเหตุ',esc(p.note),1]:null])}
- <div class="cf-two">${tbl('รายได้',p.inc)}${tbl('รายการหัก',p.ded)}</div>
- <div class="cf-total">รายได้ <b>${hrM(t.inc)}</b> − หัก <b>${hrM(t.ded)}</b> = จ่ายสุทธิ <b class="cf-net">${hrM(t.net)}</b> บาท</div>
- <div class="btns cf-foot"><button class="btn sec" onclick="hrSlipPrint('${id}')">${ic('print',15)} พิมพ์</button><span style="flex:1"></span><button class="btn sec" onclick="closeModal()">ปิด</button>${hrCan.pay()?`<button class="btn" onclick="hrSlipEdit('${id}')">${ic('edit',15)} แก้ไข</button>`:''}</div>`,{cls:'cf-modal'})}
-function supView(id){const x=SUP(id);if(!x)return;const n=S.db.products.filter(p=>p.sup===id||p.sup2===id).length;
- modal(esc(x.name||'Supplier'),`${cfInfo([['รหัส Supplier',esc(x.code||'')],['สถานะ',x.active===false?'<span class="pill n">ปิดใช้งาน</span>':'<span class="pill g">ใช้งาน</span>'],['ผู้ติดต่อ',esc(x.contact||'')],['โทรศัพท์',esc(x.phone||'')],['LINE',esc(x.line||'')],['อีเมล',esc(x.email||'')],['เลขผู้เสียภาษี',esc(x.taxId||'')],['ระยะเวลาส่งของ',x.leadDays?esc(String(x.leadDays))+' วัน':''],['ที่อยู่',esc(x.address||''),1],['สินค้าที่ผูกไว้',n+' รายการ']])}
- <div class="btns cf-foot"><button class="btn sec" onclick="closeModal();supProducts('${id}')">ดูสินค้า</button><span style="flex:1"></span><button class="btn sec" onclick="closeModal()">ปิด</button>${canSup()?`<button class="btn" onclick="editMaster('suppliers','${id}')">${ic('edit',15)} แก้ไข</button>`:''}</div>`,{cls:'cf-modal'})}
+/* CF: the form opens read-only; "แก้ไข" unlocks the same form (no separate view screen) */
+function cfView(open,canEdit,title){const before=$('#modal').innerHTML;open();let n=0;
+ const lock=()=>{const m=document.querySelector('#modal .modal');if(!m||($('#modal').innerHTML===before&&n<60)){if(n++<60)return setTimeout(lock,30);return}
+  const h=m.querySelector('h3');m.dataset.cfTitle=h?h.innerHTML:'';if(h)h.innerHTML=title||h.innerHTML.replace(/^(แก้ไข|เพิ่ม)\s*/,'');
+  m.classList.add('cf-ro');m.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.disabled){el.disabled=true;el.dataset.cfLock='1'}});
+  m.insertAdjacentHTML('beforeend',`<div class="cf-rofoot"><button class="btn sec cf-keep" onclick="closeModal()">ปิด</button>${canEdit?`<button class="btn cf-keep" onclick="cfUnlock()">${ic('edit',15)} แก้ไข</button>`:''}</div>`)};
+ lock()}
+function cfUnlock(){const m=document.querySelector('#modal .modal.cf-ro');if(!m)return;m.classList.remove('cf-ro');m.querySelectorAll('[data-cf-lock]').forEach(el=>{el.disabled=false;delete el.dataset.cfLock});
+ const f=m.querySelector('.cf-rofoot');if(f)f.remove();const h=m.querySelector('h3');if(h&&m.dataset.cfTitle)h.innerHTML=m.dataset.cfTitle;const i=m.querySelector('input:not([type=hidden]),select,textarea');if(i)i.focus()}
+function hrSlipView(id){cfView(()=>hrSlipEdit(id),hrCan.pay())}
+function supView(id){cfView(()=>editMaster('suppliers',id),canSup(),'ข้อมูล Supplier')}
+function hrDpView(id){cfView(()=>hrDpEdit(id),hrCan.hr())}
 
 /* ===================== ใบ PO Tops (บิลเงินสดส่ง Tops / เซ็นทรัลฟู้ดรีเทล) ===================== */
 const TOPS_CO={name:'ห้างหุ้นส่วนจำกัด คุณลำยอง (สำนักงานใหญ่)',addr1:'83 ซ.ประชานุกูล 3 ซอย 1',addr2:'แขวงวงศ์ส่วาง เขตบางซื่อ กรุงเทพ 10800'};
@@ -8158,7 +8164,7 @@ const ACT_SRC={
  costEditor:{audit:['products'],pc:true},
  accessControl:{audit:['users','departments','settings']}
 };
-const ACT_KIND={topspo:'ใบ PO Tops',topsbranch:'สาขา',topsbuy:'บิลเงินสด',expense:'ใบเบิกค่าใช้จ่าย',expcat:'หมวดค่าใช้จ่าย',employee:'พนักงาน',dispatch:'ใบส่งตัว',payslip:'สลิปเงินเดือน',sale:'เอกสารขาย',customer:'ลูกค้า',leave:'การลา',
+const ACT_KIND={topspo:'ใบ PO Tops',topsbranch:'สาขา',topsbuy:'บิลเงินสด',expense:'บันทึกค่าใช้จ่าย',expcat:'หมวดค่าใช้จ่าย',employee:'พนักงาน',dispatch:'ใบส่งตัว',payslip:'สลิปเงินเดือน',sale:'เอกสารขาย',customer:'ลูกค้า',leave:'การลา',
  products:'สินค้า',categories:'หมวดหมู่',locations:'คลัง',requests:'คำขอเบิก',counts:'ผลนับสต็อก',suppliers:'Supplier',pos:'ใบขอซื้อ PR',jobs:'Job',users:'ผู้ใช้งาน',departments:'แผนก',settings:'ตั้งค่าระบบ'};
 const ACT_ACT={create:['เพิ่ม','g'],update:['แก้ไข','b'],delete:['ลบ','r'],post:['บันทึก','g'],cancel:['ยกเลิก','r'],cost:['แก้ต้นทุน','o']};
 const ACT_F={name:'ชื่อ',sku:'SKU',cat:'หมวด',unit:'หน่วย',price:'ราคา',brand:'แบรนด์',active:'สถานะใช้งาน',phone:'โทรศัพท์',email:'อีเมล',address:'ที่อยู่',contact:'ผู้ติดต่อ',leadDays:'ระยะเวลาส่ง',
@@ -8285,8 +8291,8 @@ const xbCounts=x=>xbIn(x)||(x.status||'pending')==='paid';
 function xbLines(){const out=[];hrRows('expense').forEach(x=>(x.lines||[]).forEach((l,i)=>out.push({x,l,i,dir:xbIn(x)?'in':'out',date:x.date||'',amt:hrN(l.amount),ok:xbCounts(x)})));return out}
 function xbState(){return S.exf=S.exf&&S.exf.mon?S.exf:{mon:ld().slice(0,7),cat:'',q:'',tab:'sum',qd:'out'}}
 function viewExpense(){
- hrPage('expense','เบิกค่าใช้จ่าย',['expense','expcat','employee'],()=>{
-  if(!expCan.use())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เมนูเบิกค่าใช้จ่าย</p></div>';
+ hrPage('expense','บันทึกค่าใช้จ่าย',['expense','expcat','employee'],()=>{
+  if(!expCan.use())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เมนูบันทึกค่าใช้จ่าย</p></div>';
   const f=xbState(),mons=[...new Set([ld().slice(0,7),f.mon,...hrRows('expense').map(x=>String(x.date||'').slice(0,7)).filter(Boolean)])].sort().reverse();
   const cats=hrRows('expcat').filter(c=>c.active!==false);
   return {after:()=>{expPaint();xbSeed()},body:`<div class="tp-ci xb">
@@ -8359,7 +8365,7 @@ function expPaint(){const el=document.getElementById('exList');if(!el)return;con
 function xbXlsx(){const f=xbState();const rows=xbLines().filter(r=>r.date.slice(0,7)===f.mon).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({'วันที่':expSD(r.date),'เลขที่':r.x.no||'','ประเภท':r.dir==='in'?'รายรับ':'รายจ่าย','หมวด':r.l.cat||'','รายการ':r.l.item||'','รายละเอียด':r.l.desc||'','ผู้เบิก / รับจาก':r.x.requester||'','รายรับ':r.dir==='in'?r.amt:'','รายจ่าย':r.dir==='out'?r.amt:'','สถานะ':r.dir==='in'?'รับเงินแล้ว':(EXP_ST[r.x.status||'pending']||EXP_ST.pending)[0]}));
  exportRows(rows,'เงินสดย่อย-'+xbMonL(f.mon))}
 /* claim form */
-const expCanEdit=x=>!!x&&((expCan.edit()&&(x.status||'pending')==='pending'&&x.dir!=='in')||expCan.approve());
+const expCanEdit=x=>!!x&&((expCan.edit()&&(x.status||'pending')==='pending'&&x.dir!=='in')||expCan.approve()||can('masters'));
 function expEdit(id){if(!expCan.edit())return;
  const x=id?JSON.parse(JSON.stringify(hrRows('expense').find(r=>r.id===id)||{})):{date:ld(),requester:S.user.name,lines:[{cat:'',item:'',desc:'',amount:''}],note:'',status:'pending'};
  if(id&&!expCanEdit(x))return toast('แก้ไขได้เฉพาะรายการที่รออนุมัติ (ผู้อนุมัติแก้ไขได้ทุกสถานะ)','err');
@@ -8400,7 +8406,7 @@ function expView(id){const x=hrRows('expense').find(r=>r.id===id);if(!x)return;c
  if(expCan.approve()&&st==='approved')acts.push(`<button class="btn" onclick="expSet('paid')">${ic('money',15)} บันทึกจ่ายเงินแล้ว</button>`);
  if(expCanEdit(x))acts.unshift(`<button class="btn sec" onclick="expEdit('${id}')">${ic('edit',15)} แก้ไข</button>`);
  const del=(expCan.edit()&&st==='pending')||can('masters')?`<button class="btn sec tp-del" onclick="expDel('${id}')">${ic('trash',15)} ลบ</button>`:'';
- modal((inc?'รายรับเงินสดย่อย ':'บันทึกค่าใช้จ่าย ')+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#0E9E7A"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ${inc?'รับจาก':'ผู้เบิก'} ${esc(x.requester||'-')}${x.vendor?' · ผู้ขาย '+esc(x.vendor):''}${x.ref?' · อ้างอิง '+esc(x.ref):''}</small></div><div class="tpd-sum"><small>${inc?'ยอดรับรวม':'ยอดเบิกรวม'}</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
+ modal((inc?'รายรับเงินสดย่อย ':'บันทึกค่าใช้จ่าย ')+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#0E9E7A"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ${inc?'รับจาก':'ผู้เบิก'} ${esc(x.requester||'-')}${x.vendor?' · ผู้ขาย '+esc(x.vendor):''}${x.ref?' · อ้างอิง '+esc(x.ref):''}</small></div><div class="tpd-sum"><small>${inc?'ยอดรับรวม':'ยอดรวม'}</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
   <div class="tp-tw"><table class="tp-tbl"><thead><tr><th>#</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน</th></tr></thead><tbody>${(x.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`).join('')}</tbody></table></div>
   ${x.note?`<p class="ex-note"><b>หมายเหตุ:</b> ${esc(x.note)}</p>`:''}${x.receipt?`<div class="ex-rcv"><img src="${x.receipt}" alt="ใบเสร็จ"></div>`:''}
   <p class="sub ex-log">${x.approvedBy?`${st==='rejected'?'ไม่อนุมัติ':'อนุมัติ'}โดย ${esc(x.approvedBy)} · ${expSD(x.approvedAt)}`:''}${x.paidAt?` · จ่ายเงิน ${expSD(x.paidAt)}${x.paidBy?' โดย '+esc(x.paidBy):''}`:''}</p>
@@ -8409,7 +8415,7 @@ function expSet(st){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!e
  if(st==='rejected'&&!confirm('ยืนยันไม่อนุมัติรายการนี้?'))return;
  const row=Object.assign({},x,{status:st});if(st==='approved'||st==='rejected'){row.approvedBy=S.user.name;row.approvedAt=ld()}if(st==='paid'){row.paidAt=ld();row.paidBy=S.user.name}
  hrBusy(null,async()=>{await hrSave('expense',row);toast(EXP_ST[st][0]);hrRedraw();expView(x.id)})}
-function expDel(id){if(!confirm('ลบใบเบิกนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบใบเบิกแล้ว');hrRedraw()})}
+function expDel(id){if(!confirm('ลบรายการนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบใบเบิกแล้ว');hrRedraw()})}
 function expPaper(x){const ls=x.lines||[],inc=x.dir==='in',tot=expTotal(x),C=TB_CUST,rows=Math.max(6,ls.length);
  const kv=(k,v)=>`<div class="ed-kv"><span>${k}</span><b>${v||'-'}</b></div>`;
  return `<article class="ed-doc"><header class="ed-h"><div class="ed-co"><div class="ed-logo">ล</div><div><div><b>ผู้${inc?'รับเงิน':'ซื้อ'} :</b> ${esc(C.name)}</div><div>${esc(C.addr)}</div><div><b>เลขที่ภาษี :</b> ${esc(C.tax)}</div><div><b>ผู้บันทึก :</b> ${esc(x.requester||'-')}</div></div></div>
