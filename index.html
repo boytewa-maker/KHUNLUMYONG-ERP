@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly35">
+<html lang="th" data-build="2026-12-07-ly36">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2410,11 +2410,10 @@ tr.ch-me td{background:#FFF9E8}
 .pmg-table input.pmg-sku{width:108px}
 .pmg-table .pmg-n:not(.pmg-cin .pmg-n){width:54px}
 .seg:empty,.cat-source:empty{display:none!important}
-/* จัดการสินค้า: compact columns, name fills the row */
+/* จัดการสินค้า: name column = longest name (set by pmgFitNames), the rest share the width */
 .pmg-table{table-layout:auto;width:100%}
-.pmg-table th:nth-child(2),.pmg-table td.pmg-namecell{width:100%}
-.pmg-table .pmg-name{width:100%!important;min-width:220px;max-width:none}
-.pmg-table th:nth-child(3),.pmg-table th:nth-child(4),.pmg-table th:nth-child(5),.pmg-table th:nth-child(6),.pmg-table th:last-child{white-space:nowrap;width:1%}
+.pmg-table .pmg-name{max-width:none}
+.pmg-table thead th:nth-child(n+3){width:15%}.pmg-table thead th:last-child{width:10%}
 /* ===================== CI: Premium Forest Green — design tokens (edit here to re-brand) ===================== */
 :root{
  /* ===== LUMYONG ERP · CI 2026 — Fresh • Smart • Simple (edit here to re-brand) ===== */
@@ -6757,7 +6756,7 @@ async function hrPage(route,title,kinds,draw,extra){
  $('#app').innerHTML=layout(route,title,out.body||out,out.extra||extra);
  if(out.after)out.after();
 }
-function hrRedraw(){render()}
+function hrRedraw(){const y=window.scrollY;render();if(y){const back=()=>window.scrollTo(0,Math.min(y,document.documentElement.scrollHeight));requestAnimationFrame(back);setTimeout(back,120)}}
 function hrField(f,v){
  const id='hf_'+f.k,val=v==null?'':v,req=f.req?' <span class="req">*</span>':'';
  let inp;
@@ -7890,6 +7889,14 @@ async function pcSyncTops(silent){
  finally{const b=document.getElementById('pcSyncBtn');if(b&&b.dataset.t){b.disabled=false;b.innerHTML=b.dataset.t}}}
 HR_VIEWS.prodCost=viewProdCost;HR_VIEWS.costHistory=viewCostHistory;
 
+/* จัดการสินค้า: size the name boxes to the longest product name */
+function pmgFitNames(){const ts=[...document.querySelectorAll('.pmg-table textarea.pmg-name')];if(!ts.length)return;
+ const cs=getComputedStyle(ts[0]),cv=pmgFitNames.c||(pmgFitNames.c=document.createElement('canvas')),cx=cv.getContext('2d');cx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+ const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+8;
+ const w=Math.min(420,Math.max(160,Math.ceil(Math.max(...ts.map(t=>cx.measureText(t.value).width))+pad)));
+ const tb=ts[0].closest('table');if(tb)tb.style.setProperty('--pmgw',w+'px')}
+if(typeof viewCostEditor==='function'){const _vce=viewCostEditor;viewCostEditor=function(){const r=_vce.apply(this,arguments);try{pmgFitNames()}catch(e){}return r}}
+
 /* ===================== TOPS: บิลเงินสด + สินค้าคงคลัง — linked to ใบ PO Tops =====================
    A purchase bill (บิลซื้อ) is one per delivery date. Its quantities are the sum of every ใบ PO Tops
    of that date (all branches), so a PO that is added / edited / deleted shows up here immediately.
@@ -8425,7 +8432,7 @@ function expSet(st){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!e
  if(st==='rejected'&&!confirm('ยืนยันไม่อนุมัติรายการนี้?'))return;
  const row=Object.assign({},x,{status:st});if(st==='approved'||st==='rejected'){row.approvedBy=S.user.name;row.approvedAt=ld()}if(st==='paid'){row.paidAt=ld();row.paidBy=S.user.name}
  hrBusy(null,async()=>{await hrSave('expense',row);toast(EXP_ST[st][0]);hrRedraw();expView(x.id)})}
-function expDel(id){if(!confirm('ลบรายการนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบใบเบิกแล้ว');hrRedraw()})}
+function expDel(id){if(!confirm('ลบรายการนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบแล้ว');hrRedraw()})}
 function expPaper(x){const ls=x.lines||[],inc=x.dir==='in',tot=expTotal(x),C=TB_CUST,rows=Math.max(6,ls.length);
  const kv=(k,v)=>`<div class="ed-kv"><span>${k}</span><b>${v||'-'}</b></div>`;
  return `<article class="ed-doc"><header class="ed-h"><div class="ed-co"><div class="ed-logo">ล</div><div><div><b>ผู้${inc?'รับเงิน':'ซื้อ'} :</b> ${esc(C.name)}</div><div>${esc(C.addr)}</div><div><b>เลขที่ภาษี :</b> ${esc(C.tax)}</div><div><b>ผู้บันทึก :</b> ${esc(x.requester||'-')}</div></div></div>
