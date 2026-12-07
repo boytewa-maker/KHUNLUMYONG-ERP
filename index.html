@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly36">
+<html lang="th" data-build="2026-12-07-ly37">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1794,6 +1794,10 @@ input[type=date]{min-width:0;max-width:100%}
 tr.ac-on td{background:#F1F8F5}
 #modal .no-list li.moved{background:#F1F8F5;transition:background 1s}
 .ac-eye{width:28px;height:28px;font-size:14px;vertical-align:middle;margin-left:4px}.ac-eye.on{background:#F1F8F5}.ac-pin b{font-family:ui-monospace,monospace;letter-spacing:.12em}
+/* ข้อมูลพนักงาน: whole form fits the screen (4 columns on wide screens) */
+.hr-emp-modal{max-width:1180px!important}
+@media(min-width:1000px){.hr-emp-modal .hr-form{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}.hr-emp-modal .hr-form .hr-span2{grid-column:span 2}
+ .hr-emp-modal .hr-form .field{margin-bottom:8px}.hr-emp-modal .hr-form textarea{min-height:42px;height:42px;resize:vertical}.hr-emp-modal h3{margin-bottom:10px}}
 /* ---------- ใบ PO Tops (layout mirrors the original สมุดบิลเงินสด page) ---------- */
 .tp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .tp-stat{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--ui-line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(23,43,54,.04),0 6px 20px rgba(23,43,54,.05);min-width:0}
@@ -6840,7 +6844,7 @@ function hrEmpEdit(id){
  S.hrEmpId=id||null;S.hrEmpRev=e._rev;
  const fs=EMP_FIELDS.map(f=>f.k==='reportsTo'?Object.assign({},f,{opts:[['','— ไม่มี (ผู้บริหารสูงสุด) —']].concat(hrRows('employee').filter(x=>x.id!==id&&x.status!=='resigned').map(x=>[x.id,hrFullName(x)+' · '+(x.position||'')]))}):f);
  S.hrEmpFields=fs;
- modal(id?'แก้ไขข้อมูลพนักงาน':'เพิ่มพนักงานใหม่',`${hrFields(fs,e)}<div class="sf-foot"><div class="btns" style="margin-left:auto">${id?`<button class="btn sec" style="color:var(--r)" onclick="hrEmpDel('${id}')">${ic('trash',15)} ลบ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="hrEmpSave" onclick="hrEmpSave()">บันทึก</button></div></div>`,{wide:true});
+ modal(id?'แก้ไขข้อมูลพนักงาน':'เพิ่มพนักงานใหม่',`${hrFields(fs,e)}<div class="sf-foot"><div class="btns" style="margin-left:auto">${id?`<button class="btn sec" style="color:var(--r)" onclick="hrEmpDel('${id}')">${ic('trash',15)} ลบ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="hrEmpSave" onclick="hrEmpSave()">บันทึก</button></div></div>`,{wide:true,cls:'hr-emp-modal'});
 }
 function hrEmpSave(){
  const o=hrCollect(S.hrEmpFields);if(hrMissing(S.hrEmpFields,o))return;
@@ -6852,8 +6856,8 @@ function hrEmpSave(){
 }
 function hrEmpDel(id){
  const e=hrEmp(id);if(!e)return;
- if(hrRows('payslip').some(p=>p.empId===id))return toast('พนักงานนี้มีสลิปเงินเดือนแล้ว ลบไม่ได้ — ให้เปลี่ยนสถานะเป็น "ลาออก" แทน','err');
- if(!confirm('ลบพนักงาน '+hrFullName(e)+' ?'))return;
+ const ns=hrRows('payslip').filter(p=>p.empId===id).length;
+ if(!confirm('ลบพนักงาน '+hrFullName(e)+' ?'+(ns?`\n\nพนักงานคนนี้มีสลิปเงินเดือน ${ns} ใบ — สลิปเดิมยังเก็บไว้ (ใช้ชื่อ/ตำแหน่งที่บันทึกในสลิป)`:'')+'\nถ้ายังต้องการเก็บประวัติพนักงาน แนะนำเปลี่ยนสถานะเป็น "ลาออก" แทน'))return;
  hrBusy(null,async()=>{await hrDelete('employee',id);closeModal();toast('ลบแล้ว');hrRedraw()});
 }
 async function hrEmpDocs(id){
@@ -8290,7 +8294,7 @@ const EXP_DEFAULT=[['ค่าแรงพนักงาน',['พนักง�
  ['ค่าอาหาร / รับรอง',['ค่าอาหาร','ค่าเครื่องดื่ม']],['ค่าสาธารณูปโภค',['ค่าไฟฟ้า','ค่าน้ำประปา','ค่าโทรศัพท์ / อินเทอร์เน็ต']],['อื่น ๆ',['เบ็ดเตล็ด']]];
 /* an item named "… วันละ 500 …" fills its daily rate when the amount is still empty */
 const expRate=n=>{const m=/วันละ\s*([\d,]+(?:\.\d+)?)/.exec(String(n||''));return m?+m[1].replace(/,/g,''):0};
-const expCan={use:()=>can('expEdit')||can('expApprove'),edit:()=>can('expEdit')||can('expApprove'),approve:()=>can('expApprove')};
+const expCan={use:()=>can('expEdit')||can('expApprove'),edit:()=>can('expEdit')||can('expApprove'),approve:()=>can('expApprove')||can('masters')};
 const expCats=d=>hrRows('expcat').filter(c=>c.active!==false&&(c.dir==='in')===(d==='in')).sort((a,b)=>hrN(a.order)-hrN(b.order)||String(a.name).localeCompare(String(b.name),'th'));
 const expTotal=x=>Math.round((x.lines||[]).reduce((s,l)=>s+hrN(l.amount),0)*100)/100;
 const expSD=d=>{if(!d)return '-';const [y,m,dd]=String(d).slice(0,10).split('-');return dd+'/'+m+'/'+(+y+543)};
@@ -8324,8 +8328,8 @@ function viewExpense(){
   <div class="xb-chips" id="exSum"></div><div id="exList"></div></section></div>`};
  });
 }
-function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'&&expCan.approve()?'in':'out',cats=expCats(d),who=d==='in'?'รับจาก':'ผู้เบิก';
- modal(d==='in'?'บันทึกรายรับ':'บันทึกรายจ่าย',`${expCan.approve()?`<div class="seg xb-qseg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';xbQuickOpen()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';xbQuickOpen()">รายรับ</button></div>`:''}
+function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'?'in':'out',cats=expCats(d),who=d==='in'?'รับจาก':'ผู้เบิก';
+ modal(d==='in'?'บันทึกรายรับ':'บันทึกรายจ่าย',`${`<div class="seg xb-qseg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';xbQuickOpen()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';xbQuickOpen()">รายรับ</button></div>`}
  <div class="grid2"><div class="field"><label for="xq_date">วันที่</label><input type="date" id="xq_date" value="${ld()}"></div>
  <div class="field"><label for="xq_item">หมวด / รายการ</label><select id="xq_item" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r}"><option value="">— เลือก —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
  <div class="field"><label for="xq_desc">รายละเอียด</label><input id="xq_desc" maxlength="200" placeholder="เช่น ค่าน้ำมันไปส่งของสาขาลาดพร้าว"></div>
@@ -8337,7 +8341,7 @@ function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'&
 function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.round(Number($('#xq_amt').value)*100)/100,who=$('#xq_who').value.trim(),date=$('#xq_date').value||ld();
  if(!v[0]||!v[1])return toast('กรุณาเลือกหมวด / รายการ','err');if(!isFinite(amt)||amt<=0)return toast('จำนวนเงินต้องมากกว่า 0','err');if(!who)return toast(d==='in'?'กรุณากรอกว่ารับเงินจากใคร':'กรุณากรอกชื่อผู้เบิก','err');
  const row={date,requester:who,lines:[{cat:v[0],item:v[1],desc:$('#xq_desc').value.trim(),amount:amt}],note:'',by:S.user.id};
- if(d==='in'){if(!expCan.approve())return;Object.assign(row,{dir:'in',status:'paid',paidAt:date,paidBy:S.user.name})}
+ if(d==='in'){Object.assign(row,{dir:'in',status:'paid',paidAt:date,paidBy:S.user.name})}
  else if(expCan.approve())Object.assign(row,{status:'paid',approvedBy:S.user.name,approvedAt:date,paidAt:date,paidBy:S.user.name});else row.status='pending';
  hrBusy($('#xq_save'),async()=>{const r=await hrSave('expense',row);toast('บันทึก '+(r.no||'')+' แล้ว');closeModal();S.exf.mon=date.slice(0,7);hrRedraw()})}
 /* income category is created once, for accounts that can approve */
@@ -8461,7 +8465,7 @@ c=>`<div class="ex-catc ${c.active===false?'off':''}"><div class="ex-cath"><b>${
   <div class="ex-chips">${(c.items||[]).map((n,i)=>`<span class="ex-chip">${esc(n)}<button type="button" onclick="expItemDel('${c.id}',${i})" aria-label="ลบ ${esc(n)}">✕</button></span>`).join('')}
   <span class="ex-add"><input placeholder="+ เพิ่มรายการ" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();expItemAdd('${c.id}',this.value)}"><button type="button" class="btn sm" onclick="expItemAdd('${c.id}',this.previousElementSibling.value)">เพิ่ม</button></span></div></div>`).join('')}</div>`;
  modal('จัดการหมวดและรายการ',`${grp('หมวดรายจ่าย',all.filter(c=>c.dir!=='in'))}${grp('หมวดรายรับ',all.filter(c=>c.dir==='in'))}
- <div class="ex-newcat"><select id="ex_newdir" aria-label="ประเภทหมวด"><option value="out">หมวดรายจ่าย</option>${expCan.approve()?'<option value="in">หมวดรายรับ</option>':''}</select><input id="ex_newcat" placeholder="ชื่อหมวดใหม่ เช่น ค่าซ่อมบำรุง" maxlength="60" onkeydown="if(event.key==='Enter')expCatAdd()"><button class="btn" onclick="expCatAdd()">${ic('plus',15)} เพิ่มหมวด</button></div>
+ <div class="ex-newcat"><select id="ex_newdir" aria-label="ประเภทหมวด"><option value="out">หมวดรายจ่าย</option><option value="in">หมวดรายรับ</option></select><input id="ex_newcat" placeholder="ชื่อหมวดใหม่ เช่น ค่าซ่อมบำรุง" maxlength="60" onkeydown="if(event.key==='Enter')expCatAdd()"><button class="btn" onclick="expCatAdd()">${ic('plus',15)} เพิ่มหมวด</button></div>
  <div class="tp-factions"><button class="btn sec" onclick="closeModal();hrRedraw()">เสร็จสิ้น</button></div>`,{wide:true,center:true,cls:'tpd-modal'})}
 async function expCatPut(c,msg){await hrSave('expcat',c);if(msg)toast(msg);expCatManage()}
 function expCatAdd(){const n=($('#ex_newcat').value||'').trim();if(!n)return;if(hrRows('expcat').some(c=>c.name===n))return toast('มีหมวดนี้แล้ว','err');
