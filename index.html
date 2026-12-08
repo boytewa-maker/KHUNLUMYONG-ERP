@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-08-ly39">
+<html lang="th" data-build="2026-12-08-ly40">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1798,10 +1798,8 @@ tr.ac-on td{background:#F1F8F5}
 .hr-emp-modal{max-width:1180px!important}
 @media(min-width:1000px){.hr-emp-modal .hr-form{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}.hr-emp-modal .hr-form .hr-span2{grid-column:span 2}
  .hr-emp-modal .hr-form .field{margin-bottom:8px}.hr-emp-modal .hr-form textarea{min-height:42px;height:42px;resize:vertical}.hr-emp-modal h3{margin-bottom:10px}}
-/* ข้อมูลพนักงาน + ผังองค์กร ซ้าย-ขวา */
-.hr-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-.hr-split>.panel{margin:0;min-width:0}.hr-orgh{margin:0 8px 0 0;font-size:16px}.hr-split-r .hr-orgwrap{overflow:auto;max-height:calc(100vh - 260px)}
-@media(min-width:1280px){.hr-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.hr-split .hr-copt{display:none}}
+/* ข้อมูลพนักงาน: สลับ รายชื่อ / ผังองค์กร */
+.hr-vseg{flex:none}.hr-vseg button{white-space:nowrap}
 /* Dashboard องค์กร */
 .od-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.od-head h2{margin:0;font-size:22px}
 .od-nav{display:flex;gap:8px;flex-wrap:wrap}.od-arr{min-width:42px;justify-content:center;font-size:18px}
@@ -1822,7 +1820,6 @@ tr.ac-on td{background:#F1F8F5}
 .od-dt.hol{background:#FBE9E8;color:#C03935}.od-dt.lv{background:#E8921B;color:#fff}.od-dt.lvp{background:#FFF8EC;color:#9A5B0C;border:1.5px solid #E8921B}
 .od-ix b{display:block}.od-ix small{color:#718096;font-size:12.5px}.od-none{text-align:center;padding:18px}
 @media(max-width:1000px){.od-body{grid-template-columns:1fr}.od-c{min-height:52px}.od-t{display:none}}
-.hr-split-l td:first-child{white-space:nowrap}
 /* ---------- ใบ PO Tops (layout mirrors the original สมุดบิลเงินสด page) ---------- */
 .tp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .tp-stat{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--ui-line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(23,43,54,.04),0 6px 20px rgba(23,43,54,.05);min-width:0}
@@ -6857,12 +6854,11 @@ function viewHrEmployees(){
   <div class="grid3"><div class="kpi blu"><div class="h"><span class="ico">${ic('job')}</span>พนักงานที่ทำงานอยู่</div><div class="n">${act.length}</div><div class="s">ทั้งหมด ${hrRows('employee').length} คน (รวมลาออก)</div></div>
   <div class="kpi grn"><div class="h"><span class="ico">${ic('money')}</span>เงินเดือนรายเดือนรวม</div><div class="n money">${fm(monthly)}</div><div class="s">เฉพาะพนักงานรายเดือนที่ทำงานอยู่</div></div>
   <div class="kpi yel"><div class="h"><span class="ico">${ic('truck')}</span>พนักงานรายวัน</div><div class="n">${act.filter(e=>e.type==='daily').length}</div><div class="s">คน</div></div></div>
-  <div class="hr-split"><div class="panel hr-split-l"><div class="hr-bar"><input class="hr-search" placeholder="ค้นหา ชื่อ / รหัส / ตำแหน่ง / แผนก" value="${esc(S.hrq||'')}" oninput="S.hrq=this.value;clearTimeout(S._hrT);S._hrT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.hr-search');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)">
+  ${S.hrView==='org'?hrOrgPanel(hrVSeg()):`<div class="panel"><div class="hr-bar">${hrVSeg()}<input class="hr-search" placeholder="ค้นหา ชื่อ / รหัส / ตำแหน่ง / แผนก" value="${esc(S.hrq||'')}" oninput="S.hrq=this.value;clearTimeout(S._hrT);S._hrT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.hr-search');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)">
    <div class="hr-chips">${[['active','ทำงานอยู่'],['resigned','ลาออก'],['all','ทั้งหมด']].map(c=>`<button class="chip ${st===c[0]?'on':''}" onclick="S.hrst='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
    <button class="btn" onclick="hrEmpEdit()">${ic('plus')} เพิ่มพนักงาน</button></div>
    <div class="tw"><table class="t" id="hrEmpTable"><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th class="hr-copt">แผนก</th><th class="hr-copt">โทร</th><th class="hr-copt">เริ่มงาน</th><th class="num">ค่าจ้าง</th><th>สถานะ</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="9" class="sub" style="text-align:center;padding:26px">ยังไม่มีพนักงาน — กด "เพิ่มพนักงาน"</td></tr>'}</tbody></table></div>
-   <div class="btns" style="margin-top:10px"><button class="btn sm sec" onclick="exportTable('hrEmpTable','พนักงาน')">${ic('dl',15)} Excel</button></div></div>
-  ${hrOrgPanel()}</div>`;
+   <div class="btns" style="margin-top:10px"><button class="btn sm sec" onclick="exportTable('hrEmpTable','พนักงาน')">${ic('dl',15)} Excel</button></div></div>`}`;
  });
 }
 function hrEmpEdit(id){
@@ -7069,8 +7065,9 @@ function hrSlipPrintAll(){const ym=S.hrym,rows=hrRows('payslip').filter(p=>p.mon
  if(!rows.length)return;hrPreview('สลิปเงินเดือน '+monthTH(ym)+' ('+rows.length+' ใบ)','<div class="hr-slip-grid">'+rows.map(hrSlipPaper).join('')+'</div>',{title:'Payslips-'+ym})}
 
 /* ===================== ผังองค์กร (ในหน้าข้อมูลพนักงาน) + Dashboard องค์กร ===================== */
-function hrOrgPanel(){const mode=S.hrOrgMode||'line',emps=hrActive();
- return `<div class="panel hr-split-r"><div class="hr-bar"><h3 class="hr-orgh">ผังองค์กร</h3><div class="hr-chips">${[['line','ตามสายบังคับบัญชา'],['dept','ตามแผนก']].map(c=>`<button class="chip ${mode===c[0]?'on':''}" onclick="S.hrOrgMode='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
+const hrVSeg=()=>`<div class="seg hr-vseg" role="tablist"><button role="tab" class="${(S.hrView||'list')==='list'?'on':''}" onclick="S.hrView='list';hrRedraw()">รายชื่อพนักงาน</button><button role="tab" class="${S.hrView==='org'?'on':''}" onclick="S.hrView='org';hrRedraw()">ผังองค์กร</button></div>`;
+function hrOrgPanel(head){const mode=S.hrOrgMode||'line',emps=hrActive();
+ return `<div class="panel"><div class="hr-bar">${head||''}<div class="hr-chips">${[['line','ตามสายบังคับบัญชา'],['dept','ตามแผนก']].map(c=>`<button class="chip ${mode===c[0]?'on':''}" onclick="S.hrOrgMode='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
   <button class="btn sec sm" onclick="hrOrgPrint()">${ic('print',15)} พิมพ์</button></div>
   ${emps.length?`<div class="hr-orgwrap" id="hrOrgBox">${hrOrgHtml(mode,emps)}</div>`:'<p class="sub" style="padding:24px;text-align:center">ยังไม่มีพนักงาน — เพิ่มพนักงานก่อน</p>'}</div>`}
 /* ---------- Dashboard องค์กร: ปฏิทินวันหยุดบริษัท + วันลาพนักงาน ---------- */
