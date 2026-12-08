@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-07-ly38">
+<html lang="th" data-build="2026-12-08-ly39">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1798,6 +1798,31 @@ tr.ac-on td{background:#F1F8F5}
 .hr-emp-modal{max-width:1180px!important}
 @media(min-width:1000px){.hr-emp-modal .hr-form{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}.hr-emp-modal .hr-form .hr-span2{grid-column:span 2}
  .hr-emp-modal .hr-form .field{margin-bottom:8px}.hr-emp-modal .hr-form textarea{min-height:42px;height:42px;resize:vertical}.hr-emp-modal h3{margin-bottom:10px}}
+/* ข้อมูลพนักงาน + ผังองค์กร ซ้าย-ขวา */
+.hr-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.hr-split>.panel{margin:0;min-width:0}.hr-orgh{margin:0 8px 0 0;font-size:16px}.hr-split-r .hr-orgwrap{overflow:auto;max-height:calc(100vh - 260px)}
+@media(min-width:1280px){.hr-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.hr-split .hr-copt{display:none}}
+/* Dashboard องค์กร */
+.od-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.od-head h2{margin:0;font-size:22px}
+.od-nav{display:flex;gap:8px;flex-wrap:wrap}.od-arr{min-width:42px;justify-content:center;font-size:18px}
+.od-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:20px}
+.od-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.od-dow div{text-align:center;font-weight:700;font-size:13px;color:#4A5568;padding:4px 0 6px}.od-dow .od-we{color:#C03935}
+.od-c{position:relative;min-height:62px;border:1.5px solid transparent;border-radius:12px;background:#F4F8F7;font:inherit;color:#172B36;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;gap:2px}
+.od-c:hover{border-color:#BDE8DA}.od-c b{font-size:17px}.od-c.od-we:not(.od-hol) b{color:#718096}.od-empty{background:transparent;cursor:default}
+.od-t{font-size:11px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-hol{background:#FBE9E8;border-color:#F2B8B5}.od-hol b,.od-hol .od-t{color:#C03935}
+.od-lv{background:#FDF1DE}.od-lv .od-t{color:#9A5B0C}.od-lvp{background:#FFF8EC;border-color:#E9B35F}.od-lvp .od-t{color:#9A5B0C}
+.od-today{border-color:#172B36!important;box-shadow:0 0 0 1px #172B36 inset}.od-tag{position:absolute;top:3px;right:6px;font-size:10px;color:#4A5568}
+.od-leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}.od-leg span{display:flex;align-items:center;gap:6px;background:#F4F8F7;border-radius:999px;padding:4px 10px}
+.od-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}.l-hol{border:1.5px solid #C03935}.l-lv{background:#E8921B}.l-lvp{border:1.5px solid #E8921B}.l-today{border:2px solid #172B36}
+.od-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.od-kpi div{background:#F4F8F7;border-radius:12px;padding:12px 14px}.od-kpi b{display:block;font-size:24px}.od-kpi span{font-size:13px;color:#4A5568}
+.od-lh{margin:16px 0 8px}.od-list{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 360px);overflow:auto}
+.od-it{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #E2EAE7;border-radius:12px;background:#fff;padding:10px 12px;font:inherit;cursor:pointer}.od-it:hover{border-color:#0E9E7A}
+.od-dt{width:46px;height:46px;flex:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.od-dt b{font-size:18px}.od-dt small{font-size:11px}
+.od-dt.hol{background:#FBE9E8;color:#C03935}.od-dt.lv{background:#E8921B;color:#fff}.od-dt.lvp{background:#FFF8EC;color:#9A5B0C;border:1.5px solid #E8921B}
+.od-ix b{display:block}.od-ix small{color:#718096;font-size:12.5px}.od-none{text-align:center;padding:18px}
+@media(max-width:1000px){.od-body{grid-template-columns:1fr}.od-c{min-height:52px}.od-t{display:none}}
+.hr-split-l td:first-child{white-space:nowrap}
 /* ---------- ใบ PO Tops (layout mirrors the original สมุดบิลเงินสด page) ---------- */
 .tp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .tp-stat{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--ui-line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(23,43,54,.04),0 6px 20px rgba(23,43,54,.05);min-width:0}
@@ -3164,10 +3189,10 @@ const NAV=[
  ['การเงินและค่าใช้จ่าย'],
  ['expEdit','expense','money','บันทึกค่าใช้จ่าย'],
  ['บุคลากร'],
+ ['hr','hrOrg','dash','Dashboard องค์กร'],
  ['hr','hrEmployees','job','ข้อมูลพนักงาน'],
  ['hr','hrDispatch','truck','ใบส่งตัวพนักงาน'],
  ['hrPay','hrPayroll','money','สลิปเงินเดือน'],
- ['hr','hrOrg','layers','ผังองค์กร'],
  ['งานและเอกสาร'],
  ['jobs','jobs','job','งานและโปรเจกต์'],
  ['hr','hrDocs','docs','ทำเอกสาร'],
@@ -6824,7 +6849,7 @@ function viewHrEmployees(){
   let rows=hrRows('employee').filter(e=>(st==='all'||(st==='active')===(e.status!=='resigned'))&&(!q||(hrFullName(e)+' '+(e.code||'')+' '+(e.position||'')+' '+(e.dept||'')+' '+(e.nick||'')).toLowerCase().includes(q)));
   rows.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
   const act=hrActive(),monthly=act.filter(e=>e.type!=='daily').reduce((s,e)=>s+hrN(e.pay),0);
-  const tr=rows.map(e=>`<tr class="tp-click" tabindex="0" title="คลิกเพื่อแก้ไข" onclick="if(!event.target.closest('button'))hrEmpEdit('${e.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrEmpEdit('${e.id}')"><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td>${esc(e.dept||'-')}</td><td>${esc(e.phone||'-')}</td><td>${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
+  const tr=rows.map(e=>`<tr class="tp-click" tabindex="0" title="คลิกเพื่อแก้ไข" onclick="if(!event.target.closest('button'))hrEmpEdit('${e.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrEmpEdit('${e.id}')"><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td class="hr-copt">${esc(e.dept||'-')}</td><td class="hr-copt">${esc(e.phone||'-')}</td><td class="hr-copt">${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
    <td class="hr-act"><button class="btn sm sec" onclick="hrEmpDocs('${e.id}')">${ic('docs',15)} เอกสาร</button></td></tr>`).join('');
   return `<datalist id="hr_pos_list">${[...new Set(hrRows('employee').map(e=>e.position).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="hr_dept_list">${[...new Set(hrRows('employee').map(e=>e.dept).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -6832,11 +6857,12 @@ function viewHrEmployees(){
   <div class="grid3"><div class="kpi blu"><div class="h"><span class="ico">${ic('job')}</span>พนักงานที่ทำงานอยู่</div><div class="n">${act.length}</div><div class="s">ทั้งหมด ${hrRows('employee').length} คน (รวมลาออก)</div></div>
   <div class="kpi grn"><div class="h"><span class="ico">${ic('money')}</span>เงินเดือนรายเดือนรวม</div><div class="n money">${fm(monthly)}</div><div class="s">เฉพาะพนักงานรายเดือนที่ทำงานอยู่</div></div>
   <div class="kpi yel"><div class="h"><span class="ico">${ic('truck')}</span>พนักงานรายวัน</div><div class="n">${act.filter(e=>e.type==='daily').length}</div><div class="s">คน</div></div></div>
-  <div class="panel"><div class="hr-bar"><input class="hr-search" placeholder="ค้นหา ชื่อ / รหัส / ตำแหน่ง / แผนก" value="${esc(S.hrq||'')}" oninput="S.hrq=this.value;clearTimeout(S._hrT);S._hrT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.hr-search');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)">
+  <div class="hr-split"><div class="panel hr-split-l"><div class="hr-bar"><input class="hr-search" placeholder="ค้นหา ชื่อ / รหัส / ตำแหน่ง / แผนก" value="${esc(S.hrq||'')}" oninput="S.hrq=this.value;clearTimeout(S._hrT);S._hrT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.hr-search');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)">
    <div class="hr-chips">${[['active','ทำงานอยู่'],['resigned','ลาออก'],['all','ทั้งหมด']].map(c=>`<button class="chip ${st===c[0]?'on':''}" onclick="S.hrst='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
    <button class="btn" onclick="hrEmpEdit()">${ic('plus')} เพิ่มพนักงาน</button></div>
-   <div class="tw"><table class="t" id="hrEmpTable"><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>แผนก</th><th>โทร</th><th>เริ่มงาน</th><th class="num">ค่าจ้าง</th><th>สถานะ</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="9" class="sub" style="text-align:center;padding:26px">ยังไม่มีพนักงาน — กด "เพิ่มพนักงาน"</td></tr>'}</tbody></table></div>
-   <div class="btns" style="margin-top:10px"><button class="btn sm sec" onclick="exportTable('hrEmpTable','พนักงาน')">${ic('dl',15)} Excel</button></div></div>`;
+   <div class="tw"><table class="t" id="hrEmpTable"><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th class="hr-copt">แผนก</th><th class="hr-copt">โทร</th><th class="hr-copt">เริ่มงาน</th><th class="num">ค่าจ้าง</th><th>สถานะ</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="9" class="sub" style="text-align:center;padding:26px">ยังไม่มีพนักงาน — กด "เพิ่มพนักงาน"</td></tr>'}</tbody></table></div>
+   <div class="btns" style="margin-top:10px"><button class="btn sm sec" onclick="exportTable('hrEmpTable','พนักงาน')">${ic('dl',15)} Excel</button></div></div>
+  ${hrOrgPanel()}</div>`;
  });
 }
 function hrEmpEdit(id){
@@ -7042,16 +7068,62 @@ function hrSlipPrint(id){const p=hrRows('payslip').find(x=>x.id===id);if(p)hrPre
 function hrSlipPrintAll(){const ym=S.hrym,rows=hrRows('payslip').filter(p=>p.month===ym).sort((a,b)=>String((hrEmp(a.empId)||{}).code||'').localeCompare(String((hrEmp(b.empId)||{}).code||''),'th',{numeric:true}));
  if(!rows.length)return;hrPreview('สลิปเงินเดือน '+monthTH(ym)+' ('+rows.length+' ใบ)','<div class="hr-slip-grid">'+rows.map(hrSlipPaper).join('')+'</div>',{title:'Payslips-'+ym})}
 
-/* ===================== ผังองค์กร ===================== */
+/* ===================== ผังองค์กร (ในหน้าข้อมูลพนักงาน) + Dashboard องค์กร ===================== */
+function hrOrgPanel(){const mode=S.hrOrgMode||'line',emps=hrActive();
+ return `<div class="panel hr-split-r"><div class="hr-bar"><h3 class="hr-orgh">ผังองค์กร</h3><div class="hr-chips">${[['line','ตามสายบังคับบัญชา'],['dept','ตามแผนก']].map(c=>`<button class="chip ${mode===c[0]?'on':''}" onclick="S.hrOrgMode='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
+  <button class="btn sec sm" onclick="hrOrgPrint()">${ic('print',15)} พิมพ์</button></div>
+  ${emps.length?`<div class="hr-orgwrap" id="hrOrgBox">${hrOrgHtml(mode,emps)}</div>`:'<p class="sub" style="padding:24px;text-align:center">ยังไม่มีพนักงาน — เพิ่มพนักงานก่อน</p>'}</div>`}
+/* ---------- Dashboard องค์กร: ปฏิทินวันหยุดบริษัท + วันลาพนักงาน ---------- */
+const LV_TYPES=['ลาป่วย','ลากิจ','ลาพักร้อน','ลาคลอด','ลาบวช','อื่น ๆ'];
+const LV_ST={pending:['รออนุมัติ','y'],approved:['อนุมัติแล้ว','g'],rejected:['ไม่อนุมัติ','r']};
+const OD_DOW=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const odIso=d=>d.toISOString().slice(0,10);
+function odDays(a,b){const out=[];if(!a)return out;let d=new Date(a+'T00:00:00Z');const e=new Date((b&&b>=a?b:a)+'T00:00:00Z');for(let i=0;d<=e&&i<370;i++){out.push(odIso(d));d.setUTCDate(d.getUTCDate()+1)}return out}
+function odEvents(mon){const ev={},add=(d,x)=>{if(d.slice(0,7)===mon)(ev[d]=ev[d]||[]).push(x)};
+ hrRows('holiday').forEach(h=>add(String(h.date||''),{k:'hol',id:h.id,t:h.name||'วันหยุดบริษัท'}));
+ hrRows('leave').filter(l=>l.status!=='rejected').forEach(l=>{const e=hrEmp(l.empId),n=e?(e.nick||e.first||hrFullName(e)):(l.empName||'?');odDays(l.from,l.to).forEach(d=>add(d,{k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${n} · ${l.type||'ลา'}`,l}))});
+ return ev}
 function viewHrOrg(){
- hrPage('hrOrg','ผังองค์กร',['employee'],()=>{
+ hrPage('hrOrg','Dashboard องค์กร',['employee','holiday','leave'],()=>{
   if(!hrCan.hr())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ดูข้อมูลพนักงาน</p></div>';
-  const mode=S.hrOrgMode||'line',emps=hrActive();
-  return {body:`<div class="panel"><div class="hr-bar"><div class="hr-chips">${[['line','ตามสายบังคับบัญชา'],['dept','ตามแผนก']].map(c=>`<button class="chip ${mode===c[0]?'on':''}" onclick="S.hrOrgMode='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
-   <button class="btn sec" onclick="hrOrgPrint()">${ic('print',16)} พิมพ์ผังองค์กร</button></div>
-   ${emps.length?`<div class="hr-orgwrap" id="hrOrgBox">${hrOrgHtml(mode,emps)}</div>`:'<p class="sub" style="padding:24px;text-align:center">ยังไม่มีพนักงาน — เพิ่มพนักงานก่อน</p>'}</div>`};
+  const mon=S.odMon||ld().slice(0,7),[y,m]=mon.split('-').map(Number),dim=new Date(Date.UTC(y,m,0)).getUTCDate(),start=new Date(Date.UTC(y,m-1,1)).getUTCDay(),today=ld();
+  const ev=odEvents(mon),hol=hrRows('holiday').filter(x=>String(x.date||'').slice(0,7)===mon),
+   lvs=hrRows('leave').filter(l=>l.status!=='rejected'&&odDays(l.from,l.to).some(d=>d.slice(0,7)===mon)),lvDays=Object.values(ev).reduce((s,a)=>s+a.filter(x=>x.k!=='hol').length,0);
+  let cells='';for(let i=0;i<start;i++)cells+='<div class="od-c od-empty"></div>';
+  for(let d=1;d<=dim;d++){const iso=`${mon}-${String(d).padStart(2,'0')}`,es=ev[iso]||[],h=es.find(x=>x.k==='hol'),lv=es.filter(x=>x.k!=='hol'),dow=(start+d-1)%7;
+   cells+=`<button class="od-c ${h?'od-hol':''} ${lv.length?(lv.some(x=>x.k==='lv')?'od-lv':'od-lvp'):''} ${iso===today?'od-today':''} ${dow===0||dow===6?'od-we':''}" onclick="odDay('${iso}')">${iso===today?'<small class="od-tag">วันนี้</small>':''}<b>${d}</b>${h?`<span class="od-t">${esc(h.t)}</span>`:''}${lv.length?`<span class="od-t">${esc(lv[0].t)}${lv.length>1?` +${lv.length-1}`:''}</span>`:''}</button>`}
+  const items=[...hol.map(x=>({d:x.date,k:'hol',id:x.id,t:x.name||'วันหยุดบริษัท',s:'วันหยุดบริษัท'})),
+   ...lvs.map(l=>{const e=hrEmp(l.empId);return {d:l.from<`${mon}-01`?`${mon}-01`:l.from,k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${l.type||'ลา'} · ${e?hrFullName(e):(l.empName||'-')}`,s:`วันลาพนักงาน${l.to&&l.to!==l.from?` · ${dTH(l.from)} – ${dTH(l.to)}`:''} (${(LV_ST[l.status]||LV_ST.pending)[0]})`}})].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+  const mL=new Date(Date.UTC(y,m-1,1)).toLocaleDateString('th-TH',{month:'long',year:'numeric',timeZone:'UTC'});
+  const it=x=>{const dt=new Date(x.d+'T00:00:00Z');return `<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${dt.getUTCDate()}</b><small>${OD_DOW[dt.getUTCDay()]}</small></span><span class="od-ix"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`};
+  return {body:`<div class="panel od"><div class="od-head"><div><h2>${mL}</h2><p class="sub">ปฏิทินวันหยุดบริษัทและวันลาพนักงาน</p></div>
+   <div class="od-nav"><button class="btn sec" onclick="odAdd('hol')">${ic('plus',15)} วันหยุดบริษัท</button><button class="btn" onclick="odAdd('lv')">${ic('plus',15)} บันทึกวันลา</button><button class="btn sec" onclick="S.odMon='';hrRedraw()">วันนี้</button><button class="btn sec od-arr" aria-label="เดือนก่อน" onclick="odMove(-1)">‹</button><button class="btn sec od-arr" aria-label="เดือนถัดไป" onclick="odMove(1)">›</button></div></div>
+   <div class="od-body"><div><div class="od-grid od-dow">${OD_DOW.map((x,i)=>`<div class="${i===0||i===6?'od-we':''}">${x}</div>`).join('')}</div><div class="od-grid">${cells}</div>
+    <div class="od-leg"><span><i class="l-hol"></i>วันหยุดบริษัท</span><span><i class="l-lv"></i>ลา (อนุมัติแล้ว)</span><span><i class="l-lvp"></i>ลา (รออนุมัติ)</span><span><i class="l-today"></i>วันนี้</span></div></div>
+   <div><div class="od-kpi"><div><b>${hol.length}</b><span>วันหยุดบริษัท</span></div><div><b>${lvDays}</b><span>วันลาพนักงาน</span></div></div>
+    <h4 class="od-lh">รายการในเดือนนี้</h4><div class="od-list">${items.length?items.map(it).join(''):'<p class="sub od-none">ยังไม่มีวันหยุดหรือวันลาในเดือนนี้</p>'}</div></div></div></div>`};
  });
 }
+function odMove(k){const [y,m]=(S.odMon||ld().slice(0,7)).split('-').map(Number);S.odMon=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7);hrRedraw()}
+function odDay(iso){const es=odEvents(iso.slice(0,7))[iso]||[];
+ modal(new Date(iso+'T00:00:00Z').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),`${es.length?`<div class="od-list">${es.map(x=>`<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${+iso.slice(8)}</b></span><span class="od-ix"><b>${esc(x.t)}</b><small>${x.k==='hol'?'วันหยุดบริษัท':(LV_ST[x.l.status]||LV_ST.pending)[0]}</small></span></button>`).join('')}</div>`:'<p class="sub">ยังไม่มีรายการในวันนี้</p>'}
+ ${hrCan.hr()?`<div class="btns" style="margin-top:14px"><button class="btn sec" onclick="odAdd('hol','${iso}')">${ic('plus',15)} วันหยุดบริษัท</button><button class="btn" onclick="odAdd('lv','${iso}')">${ic('plus',15)} บันทึกวันลา</button></div>`:''}`,{center:true})}
+const OD_HOL_F=[{k:'date',l:'วันที่',t:'date',req:1},{k:'name',l:'ชื่อวันหยุด',req:1,ph:'เช่น วันพ่อแห่งชาติ',max:80}];
+const odLvF=()=>[{k:'empId',l:'พนักงาน',t:'select',req:1,opts:[['','— เลือกพนักงาน —'],...hrActive().map(e=>[e.id,`${e.code||''} ${hrFullName(e)}`])]},{k:'type',l:'ประเภทการลา',t:'select',opts:LV_TYPES},
+ {k:'from',l:'ตั้งแต่วันที่',t:'date',req:1},{k:'to',l:'ถึงวันที่',t:'date'},{k:'status',l:'สถานะ',t:'select',opts:Object.entries(LV_ST).map(([k,v])=>[k,v[0]])},{k:'note',l:'หมายเหตุ',max:200}];
+const odBtns=kind=>`<div class="btns"><button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="od_save" onclick="odSave('${kind}')">บันทึก</button></div>`;
+function odAdd(k,iso){if(!hrCan.hr())return;S.odId=null;S.odRev=null;const d=iso||ld();
+ if(k==='hol')modal('เพิ่มวันหยุดบริษัท',hrFields(OD_HOL_F,{date:d})+odBtns('holiday'),{center:true});
+ else modal('บันทึกวันลา',hrFields(odLvF(),{from:d,to:d,type:'ลาป่วย',status:'pending'})+odBtns('leave'),{center:true})}
+function odHol(id){const x=hrRows('holiday').find(r=>r.id===id);if(!x)return;S.odId=id;S.odRev=x._rev;
+ cfView(()=>modal('แก้ไขวันหยุดบริษัท',hrFields(OD_HOL_F,x)+odBtns('holiday'),{center:true}),hrCan.hr(),'วันหยุดบริษัท',hrCan.hr()?`odDel('holiday','${id}')`:'')}
+function odLeave(id){const x=hrRows('leave').find(r=>r.id===id);if(!x)return;S.odId=id;S.odRev=x._rev;
+ cfView(()=>modal('แก้ไขวันลา',hrFields(odLvF(),x)+odBtns('leave'),{center:true}),hrCan.hr(),'วันลาพนักงาน',hrCan.hr()?`odDel('leave','${id}')`:'')}
+function odSave(kind){const fs=kind==='holiday'?OD_HOL_F:odLvF(),o=hrCollect(fs);if(hrMissing(fs,o))return;
+ if(kind==='leave'){if(!o.to||o.to<o.from)o.to=o.from;const e=hrEmp(o.empId);o.empName=e?hrFullName(e):''}
+ if(S.odId){o.id=S.odId;o._rev=S.odRev}
+ hrBusy($('#od_save'),async()=>{await hrSave(kind,o);closeModal();toast('บันทึกแล้ว');S.odMon=String(o.date||o.from).slice(0,7);hrRedraw()})}
+function odDel(kind,id){if(!confirm(kind==='holiday'?'ลบวันหยุดนี้?':'ลบรายการวันลานี้?'))return;hrBusy(null,async()=>{await hrDelete(kind,id);closeModal();toast('ลบแล้ว');hrRedraw()})}
 const HR_TONES=['#0E9E7A','#1e5fa8','#16845B','#7c3aed','#0d9488','#db2777','#ca8a04','#475569'];
 function hrOrgCard(e,tone){return `<div class="hr-oc" style="--tone:${tone}" role="button" tabindex="0" onclick="ecOpen('${e.id}')" onkeydown="if(event.key==='Enter')ecOpen('${e.id}')" title="ดูบัตรพนักงาน"><b>${esc(hrFullName(e))}</b><span>${esc(e.position||'-')}</span>${e.dept?`<small>${esc(e.dept)}</small>`:''}</div>`}
 function hrOrgHtml(mode,emps){
@@ -8181,12 +8253,12 @@ const ACT_SRC={
  suppliers:{audit:['suppliers']},purchaseOrders:{audit:['pos']},
  hrTops:{hr:['topspo','topsbranch']},hrTopsBuy:{hr:['topsbuy']},
  expense:{hr:['expense','expcat']},
- hrEmployees:{hr:['employee']},hrDispatch:{hr:['dispatch']},hrPayroll:{hr:['payslip']},
+ hrEmployees:{hr:['employee']},hrOrg:{hr:['holiday','leave']},hrDispatch:{hr:['dispatch']},hrPayroll:{hr:['payslip']},
  jobs:{audit:['jobs']},hrDocs:{hr:['sale','customer']},
  costEditor:{audit:['products'],pc:true},
  accessControl:{audit:['users','departments','settings']}
 };
-const ACT_KIND={topspo:'ใบ PO Tops',topsbranch:'สาขา',topsbuy:'บิลเงินสด',expense:'บันทึกค่าใช้จ่าย',expcat:'หมวดค่าใช้จ่าย',employee:'พนักงาน',dispatch:'ใบส่งตัว',payslip:'สลิปเงินเดือน',sale:'เอกสารขาย',customer:'ลูกค้า',leave:'การลา',
+const ACT_KIND={topspo:'ใบ PO Tops',topsbranch:'สาขา',topsbuy:'บิลเงินสด',expense:'บันทึกค่าใช้จ่าย',expcat:'หมวดค่าใช้จ่าย',employee:'พนักงาน',dispatch:'ใบส่งตัว',payslip:'สลิปเงินเดือน',sale:'เอกสารขาย',customer:'ลูกค้า',leave:'วันลา',holiday:'วันหยุดบริษัท',
  products:'สินค้า',categories:'หมวดหมู่',locations:'คลัง',requests:'คำขอเบิก',counts:'ผลนับสต็อก',suppliers:'Supplier',pos:'ใบขอซื้อ PR',jobs:'Job',users:'ผู้ใช้งาน',departments:'แผนก',settings:'ตั้งค่าระบบ'};
 const ACT_ACT={create:['เพิ่ม','g'],update:['แก้ไข','b'],delete:['ลบ','r'],post:['บันทึก','g'],cancel:['ยกเลิก','r'],cost:['แก้ต้นทุน','o']};
 const ACT_F={name:'ชื่อ',sku:'SKU',cat:'หมวด',unit:'หน่วย',price:'ราคา',brand:'แบรนด์',active:'สถานะใช้งาน',phone:'โทรศัพท์',email:'อีเมล',address:'ที่อยู่',contact:'ผู้ติดต่อ',leadDays:'ระยะเวลาส่ง',
