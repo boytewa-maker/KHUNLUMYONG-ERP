@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-08-ly40">
+<html lang="th" data-build="2026-12-08-ly41">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2334,6 +2334,29 @@ tr.ac-on td{background:#F1F8F5}
 .ex-newcat{align-items:center}.ex-newcat select{flex:0 0 170px;width:170px!important}.ex-newcat input{flex:1 1 auto;min-width:200px;width:auto!important}.ex-newcat .btn{flex:none}
 .cf-rofoot .cf-del{color:#C03935}
 .xb-com{background:#EAF9D8;border:1px solid #D3F2B4;border-radius:12px;padding:10px 12px 6px;margin-bottom:10px}.xb-com[hidden]{display:none}.xb-comr{font-size:13px;color:#087660;margin:-2px 0 6px}
+/* ปฏิทินค่าใช้จ่าย */
+.xc-flt{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.xc-flt .field{margin:0}.xc-flt select{min-width:180px}
+.xc-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.xc-main>.panel,.xc-side>.panel{margin-bottom:14px}
+.xc .xb-k.k-p .tp-stat-v{color:#C47A13}.xc .xb-k.k-bal .tp-stat-v{color:#087660}.xc-bar{height:6px;border-radius:999px;background:#EEF3F1;margin-top:8px;overflow:hidden}.xc-bar span{display:block;height:100%;background:#C03935}
+.xc-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.xc-nav b{font-size:17px;min-width:140px;text-align:center}
+.xc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid #E2EAE7}.xc-dow{border-top:1px solid #E2EAE7}
+.xc-dow div{text-align:center;font-size:13px;font-weight:700;color:#4A5568;padding:8px 0;border-right:1px solid #E2EAE7;border-bottom:1px solid #E2EAE7}.xc-dow .od-we{color:#C03935}
+.xc-c{min-height:96px;border:0;border-right:1px solid #E2EAE7;border-bottom:1px solid #E2EAE7;background:#fff;font:inherit;text-align:left;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:#172B36}
+.xc-c:hover{background:#F4F8F7}.xc-empty{background:#FBFCFC;cursor:default}.xc-c.od-we .xc-d{color:#C03935}
+.xc-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px}.xc-d{font-size:13px;color:#4A5568;font-weight:600}
+.xc-top b{font-size:14px;font-variant-numeric:tabular-nums}.pos{color:#16845B}.neg{color:#C03935}.pend{color:#C47A13}
+.xc-today .xc-d{background:#0E9E7A;color:#fff!important;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.xc-sel{box-shadow:inset 0 0 0 2px #0E9E7A}
+.xc-r{display:flex;justify-content:space-between;font-size:12.5px;font-variant-numeric:tabular-nums}.xc-r i{font-style:normal;font-weight:700}.xc-r.in i{color:#16845B}.xc-r.out i{color:#C03935}
+.xc-r em{font-style:normal;font-size:10.5px;background:#FDF1DE;color:#9A5B0C;border-radius:4px;padding:0 5px}.xc-r.pend span{color:#C47A13;font-weight:600}
+.xc-wt{width:100%;font-size:13px;border-collapse:collapse}.xc-wt th{text-align:right;color:#4A5568;font-weight:600;padding:6px 4px;border-bottom:1px solid #E2EAE7}.xc-wt th:first-child,.xc-wt td:first-child{text-align:left}
+.xc-wt td{text-align:right;padding:7px 4px;border-bottom:1px solid #EEF3F1;font-variant-numeric:tabular-nums}.xc-wsum td{font-weight:700;border-bottom:0}
+.xc-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.xc-dh .xb-h{margin:0}
+.xc-it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #E2EAE7;border-radius:12px;background:#fff;padding:9px 10px;margin-bottom:8px;font:inherit;cursor:pointer}.xc-it:hover{border-color:#0E9E7A}
+.xc-ia{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.xc-ia.in{background:#E6F4EC;color:#16845B}.xc-ia.out{background:#FBE9E8;color:#C03935}
+.xc-ix{flex:1;min-width:0}.xc-ix b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xc-ix small{color:#718096;font-size:12px}.xc-none{text-align:center;padding:16px 0}
+@media(max-width:1200px){.xc-wrap{grid-template-columns:1fr}}
+@media(max-width:700px){.xc-c{min-height:64px;padding:5px}.xc-r{display:none}.xc-top b{font-size:11px}}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2741,7 +2764,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],expCal:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -3185,6 +3208,7 @@ const NAV=[
  ['topsView','hrTopsStock','box','สินค้าคงคลัง'],
  ['การเงินและค่าใช้จ่าย'],
  ['expEdit','expense','money','บันทึกค่าใช้จ่าย'],
+ ['expEdit','expCal','list','ปฏิทินค่าใช้จ่าย'],
  ['บุคลากร'],
  ['hr','hrOrg','dash','Dashboard องค์กร'],
  ['hr','hrEmployees','job','ข้อมูลพนักงาน'],
@@ -3770,7 +3794,7 @@ const ACC_MAP={
 
  hrEmployees:{base:['hr']},hrDispatch:{base:['hr']},hrPayroll:{base:['hrPay']},hrOrg:{base:['hr']},
  hrSales:{base:['salesView'],subs:[['salesEdit','บันทึกการขาย / ออกเอกสารขาย']]},
- hrTopsDash:{base:['topsView']},expense:{base:['expEdit'],subs:[['expApprove','อนุมัติ / บันทึกจ่ายเงิน']]},hrCard:{base:['hr']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
+ hrTopsDash:{base:['topsView']},expense:{base:['expEdit'],subs:[['expApprove','อนุมัติ / บันทึกจ่ายเงิน']]},expCal:{base:['expEdit']},hrCard:{base:['hr']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
  costHistory:{base:['pcView']},
  hrTops:{base:['topsView'],subs:[['topsEdit','บันทึก / แก้ไข / ลบบิล']]},
  hrDocs:{base:['hr']}};
@@ -8590,6 +8614,48 @@ const xbIsCom=n=>/ค่าคอม|คอมมิชชั่น|commission/i
 function xbComToggle(){const it=($('#xq_item')||{}).value||'',box=$('#xq_com');if(!box)return;const on=xbIsCom(it.split('||')[1]);box.hidden=!on;if(on)xbComCalc()}
 function xbComCalc(){const b=hrN(($('#xq_base')||{}).value),p=hrN(($('#xq_pct')||{}).value),r=$('#xq_comr');
  if(b>0&&p>0){const v=Math.round(b*p)/100;$('#xq_amt').value=v.toFixed(2);if(r)r.innerHTML=`ค่าคอม = ${hrM(b)} × ${p}% = <b>${hrM(v)}</b> บาท`}else if(r)r.textContent='กรอกยอดและเปอร์เซ็นต์ ระบบคำนวณค่าคอมให้ในช่องจำนวนเงิน'}
+/* ===================== ปฏิทินค่าใช้จ่าย ===================== */
+function ecState(){return S.ecal=S.ecal||{mon:ld().slice(0,7),mode:'all',cat:'',who:'',day:''}}
+function ecLines(){const f=ecState();return xbLines().filter(r=>(f.mode==='all'||r.dir===f.mode)&&(!f.cat||r.l.cat===f.cat)&&(!f.who||(r.x.requester||'')===f.who)&&(r.x.status||'pending')!=='rejected')}
+function viewExpCal(){
+ hrPage('expCal','ปฏิทินค่าใช้จ่าย',['expense','expcat','employee'],()=>{
+  if(!expCan.use())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เมนูบันทึกค่าใช้จ่าย</p></div>';
+  const f=ecState(),all=xbLines(),cats=[...new Set(hrRows('expcat').map(c=>c.name).concat(all.map(r=>r.l.cat)).filter(Boolean))],whos=[...new Set(all.map(r=>r.x.requester).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+  return {after:ecPaint,body:`<div class="tp-ci xc">
+  <div class="panel xc-flt"><div class="field"><label>โหมดปฏิทิน</label><div class="seg">${[['all','ทั้งหมด'],['in','รายรับ'],['out','รายจ่าย']].map(m=>`<button class="${f.mode===m[0]?'on':''}" onclick="S.ecal.mode='${m[0]}';hrRedraw()">${m[1]}</button>`).join('')}</div></div>
+   <div class="field"><label for="ec_cat">หมวด</label><select id="ec_cat" onchange="S.ecal.cat=this.value;ecPaint()"><option value="">ทุกหมวด</option>${cats.map(c=>`<option ${f.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+   <div class="field"><label for="ec_who">ผู้เบิก / รับจาก</label><select id="ec_who" onchange="S.ecal.who=this.value;ecPaint()"><option value="">ทุกคน</option>${whos.map(c=>`<option ${f.who===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+   <span style="flex:1"></span><button class="btn sec" onclick="S.ecal=null;hrRedraw()">ล้างตัวกรอง</button>${expCan.edit()?`<button class="btn" onclick="xbQuickOpen()">${ic('plus',15)} บันทึกรายการ</button>`:''}</div>
+  <div class="xc-wrap"><div class="xc-main"><div class="panel"><div class="xc-sumh"><h3 class="xb-h" id="ecTitle"></h3></div><div class="tp-stats tp-stats4" id="ecKpi"></div></div>
+   <div class="panel xc-calp"><div class="xc-nav"><button class="btn sec od-arr" aria-label="เดือนก่อน" onclick="ecMove(-1)">‹</button><b id="ecMon"></b><button class="btn sec od-arr" aria-label="เดือนถัดไป" onclick="ecMove(1)">›</button><button class="btn sec" onclick="S.ecal.mon=ld().slice(0,7);S.ecal.day='';ecPaint()">เดือนนี้</button></div>
+    <div class="xc-grid xc-dow">${OD_DOW.map((x,i)=>`<div class="${i===0||i===6?'od-we':''}">${x}</div>`).join('')}</div><div class="xc-grid" id="ecCal"></div></div></div>
+  <aside class="xc-side"><div class="panel"><h3 class="xb-h" id="ecWkT"></h3><div id="ecWeek"></div></div><div class="panel" id="ecDay"></div></aside></div></div>`};
+ });
+}
+function ecMove(k){const f=ecState();f.mon=xbAddM(f.mon,k);f.day='';ecPaint()}
+function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;const f=ecState(),m=f.mon,[y,mm]=m.split('-').map(Number),dim=new Date(Date.UTC(y,mm,0)).getUTCDate(),start=new Date(Date.UTC(y,mm-1,1)).getUTCDay(),today=ld(),ml=xbMonL(m);
+ const ls=ecLines().filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100,by={};ls.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
+ const inn=ls.filter(r=>r.dir==='in'),out=ls.filter(r=>r.dir==='out'&&r.ok),pend=ls.filter(r=>r.dir==='out'&&!r.ok);
+ $('#ecTitle').innerHTML=`สรุปยอดทั้งเดือน ${ml}`;$('#ecMon').textContent=ml;
+ const card=(c,l,v,s,bar)=>`<div class="tp-stat xb-k ${c}"><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v} <small>บาท</small></div><div class="tp-stat-s">${s}</div>${bar!=null?`<div class="xc-bar"><span style="width:${Math.min(100,bar)}%"></span></div>`:''}</div></div>`;
+ const tIn=sum(inn),tOut=sum(out),tP=sum(pend);
+ $('#ecKpi').innerHTML=card('k-in','รายรับ',hrM(tIn),`${inn.length} รายการ`)+card('k-out','รายจ่าย (จ่ายแล้ว)',hrM(tOut),`${out.length} รายการ`,tIn?tOut/tIn*100:null)+card('k-p','รออนุมัติ / รอจ่าย',hrM(tP),`${pend.length} รายการ · ยังไม่ตัดยอด`)+card('k-bal',tIn-tOut>=0?'รับ − จ่าย':'รับ − จ่าย (ติดลบ)',(tIn-tOut>=0?'+':'')+hrM(tIn-tOut),'สุทธิของเดือนนี้ (เฉพาะที่เกิดขึ้นจริง)');
+ let h='';for(let i=0;i<start;i++)h+='<div class="xc-c xc-empty"></div>';
+ for(let d=1;d<=dim;d++){const iso=`${m}-${String(d).padStart(2,'0')}`,a=by[iso]||[],i1=sum(a.filter(r=>r.dir==='in')),o1=sum(a.filter(r=>r.dir==='out'&&r.ok)),p1=sum(a.filter(r=>r.dir==='out'&&!r.ok)),net=i1-o1,dow=(start+d-1)%7;
+  h+=`<div role="button" tabindex="0" class="xc-c ${iso===today?'xc-today':''} ${f.day===iso?'xc-sel':''} ${dow===0||dow===6?'od-we':''}" onclick="S.ecal.day='${iso}';ecPaint()" onkeydown="if(event.key==='Enter'){S.ecal.day='${iso}';ecPaint()}"><div class="xc-top"><span class="xc-d">${d}</span>${i1||o1?`<b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${hrM(net)}</b>`:''}</div>
+   ${i1?`<div class="xc-r in"><i>↗</i><span>${hrM(i1)}</span></div>`:''}${o1?`<div class="xc-r out"><i>↘</i><span>${hrM(o1)}</span></div>`:''}${p1?`<div class="xc-r pend"><em>รออนุมัติ</em><span>${hrM(p1)}</span></div>`:''}</div>`}
+ cal.innerHTML=h;
+ /* weekly table */
+ $('#ecWkT').innerHTML=`ยอดรายสัปดาห์ · ${ml}`;const wk=[];let s0=1;while(s0<=dim){const e0=Math.min(dim,s0+(6-((start+s0-1)%7)));wk.push([s0,e0]);s0=e0+1}
+ const inR=(a,b)=>ls.filter(r=>{const d=+r.date.slice(8);return d>=a&&d<=b});
+ $('#ecWeek').innerHTML=`<table class="xc-wt"><thead><tr><th>ช่วงวันที่</th><th>รายรับ</th><th>จ่ายแล้ว</th><th>รออนุมัติ</th></tr></thead><tbody>${wk.map(([a,b])=>{const r=inR(a,b),v=[sum(r.filter(x=>x.dir==='in')),sum(r.filter(x=>x.dir==='out'&&x.ok)),sum(r.filter(x=>x.dir==='out'&&!x.ok))];return `<tr><td>${a===b?a:a+'–'+b} ${TH_MS[mm-1]}</td>${v.map((x,i)=>`<td class="${['pos','neg','pend'][i]}">${x?hrM(x):'–'}</td>`).join('')}</tr>`}).join('')}
+  <tr class="xc-wsum"><td>รวมทั้งเดือน</td><td class="pos">${hrM(tIn)}</td><td class="neg">${hrM(tOut)}</td><td class="pend">${hrM(tP)}</td></tr></tbody></table>`;
+ /* selected day */
+ const dl=f.day&&f.day.slice(0,7)===m?(by[f.day]||[]):null;
+ $('#ecDay').innerHTML=dl?`<div class="xc-dh"><h3 class="xb-h">${expSD(f.day)}</h3>${expCan.edit()?`<button class="btn sm" onclick="xbQuickOpen();setTimeout(()=>{const d=document.getElementById('xq_date');if(d)d.value='${f.day}'},30)">${ic('plus',14)} เพิ่ม</button>`:''}</div>
+  ${dl.length?dl.map(r=>{const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<button class="xc-it" onclick="expView('${r.x.id}')"><span class="xc-ia ${r.dir}">${r.dir==='in'?'↗':'↘'}</span><span class="xc-ix"><b>${esc(r.l.item||r.l.cat||'-')}</b><small>${esc(r.x.no||'')} · ${esc(r.x.requester||'-')} · <span class="ex-st ${st[1]}">${st[0]}</span></small></span><b class="${r.dir==='in'?'pos':(r.ok?'neg':'pend')}">${r.dir==='in'?'+':'−'}${hrM(r.amt)}</b></button>`}).join(''):'<p class="sub xc-none">ไม่มีรายการในวันนี้</p>'}`
+  :'<h3 class="xb-h">เลือกวันในปฏิทิน</h3><p class="sub xc-none">กดที่วันในปฏิทิน เพื่อดูรายการของวันนั้น</p>'}
+HR_VIEWS.expCal=viewExpCal;
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
 function acMembersHtml(chosen){
