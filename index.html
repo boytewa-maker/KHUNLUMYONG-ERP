@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-12-ly42">
+<html lang="th" data-build="2026-12-15-ly43">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -6804,7 +6804,8 @@ const hrCo=()=>{const c=poCompany();return Object.assign({},c,{name:(!c.name||/^
 /* ---------- shared page shell + form helpers ---------- */
 async function hrPage(route,title,kinds,draw,extra){
  $('#app').innerHTML=layout(route,title,'<div class="panel"><p class="sub">กำลังโหลดข้อมูล...</p></div>');
- try{await hrLoad(kinds)}catch(e){toast(e.message,'err');return}
+ S._hrKinds=kinds;
+ try{await hrLoad(kinds);await hrSync(true)}catch(e){toast(e.message,'err');return}
  if((location.hash.slice(1)||'').split('/')[0]!==route)return;
  const out=draw();
  $('#app').innerHTML=layout(route,title,out.body||out,out.extra||extra);
@@ -7317,6 +7318,20 @@ function hrDpView(id){cfView(()=>hrDpEdit(id),hrCan.hr(),'',hrCan.hr()?`hrDpDel(
  document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 })();
+
+/* ---------- อัปเดตอัตโนมัติ: ข้อมูลที่คนอื่นบันทึก / แก้ / ลบ ขึ้นเองโดยไม่ต้องรีเฟรช ---------- */
+HR.stamp={};
+async function hrSync(now){const ks=S._hrKinds;if(!ks||!ks.length||!token()||document.hidden)return;
+ let st;try{st=await rpc('ly_hr_stamp',{p_token:token(),p_kinds:ks})}catch(e){return}
+ const ch=Object.keys(st||{}).filter(k=>HR.stamp[k]!==undefined&&HR.stamp[k]!==st[k]&&HR.d[k]);
+ Object.assign(HR.stamp,st);
+ if(!ch.length)return;
+ await hrLoad(ch,true).catch(()=>{});if(now)return;/* opening a page: it draws with the fresh data itself */
+ S._hrDirty=true;hrApply()}
+function hrApply(){if(!S._hrDirty)return;const busy=$('#modal').innerHTML!==''||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+ if(busy)return;S._hrDirty=false;const r=(location.hash.slice(1)||'').split('/')[0];if(HR_VIEWS[r])hrRedraw()}
+setInterval(()=>{hrSync();hrApply()},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)hrSync()});
 
 /* ===================== ใบ PO Tops (บิลเงินสดส่ง Tops / เซ็นทรัลฟู้ดรีเทล) ===================== */
 const TOPS_CO={name:'ห้างหุ้นส่วนจำกัด คุณลำยอง (สำนักงานใหญ่)',addr1:'83 ซ.ประชานุกูล 3 ซอย 1',addr2:'แขวงวงศ์ส่วาง เขตบางซื่อ กรุงเทพ 10800'};
