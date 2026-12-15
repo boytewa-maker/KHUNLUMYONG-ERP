@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-15-ly43">
+<html lang="th" data-build="2026-12-15-ly44">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -7319,7 +7319,7 @@ function hrDpView(id){cfView(()=>hrDpEdit(id),hrCan.hr(),'',hrCan.hr()?`hrDpDel(
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 })();
 
-/* ---------- อัปเดตอัตโนมัติ: ข้อมูลที่คนอื่นบันทึก / แก้ / ลบ ขึ้นเองโดยไม่ต้องรีเฟรช ---------- */
+/* ---------- อัปเดตอัตโนมัติ: ข้อมูลที่คนอื่นบันทึก / แก้ / ลบ ขึ้นเองภายในไม่กี่วินาที (เช็คทุก 5 วินาที) ---------- */
 HR.stamp={};
 async function hrSync(now){const ks=S._hrKinds;if(!ks||!ks.length||!token()||document.hidden)return;
  let st;try{st=await rpc('ly_hr_stamp',{p_token:token(),p_kinds:ks})}catch(e){return}
@@ -7328,10 +7328,19 @@ async function hrSync(now){const ks=S._hrKinds;if(!ks||!ks.length||!token()||doc
  if(!ch.length)return;
  await hrLoad(ch,true).catch(()=>{});if(now)return;/* opening a page: it draws with the fresh data itself */
  S._hrDirty=true;hrApply()}
-function hrApply(){if(!S._hrDirty)return;const busy=$('#modal').innerHTML!==''||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
- if(busy)return;S._hrDirty=false;const r=(location.hash.slice(1)||'').split('/')[0];if(HR_VIEWS[r])hrRedraw()}
-setInterval(()=>{hrSync();hrApply()},8000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)hrSync()});
+function hrApply(){if(!S._hrDirty)return;if(!rtIdle())return;S._hrDirty=false;const r=(location.hash.slice(1)||'').split('/')[0];if(HR_VIEWS[r])hrRedraw()}
+/* stock / purchasing / costs: same idea, using a fingerprint of those tables */
+const DBST={stock:null,cost:null};
+async function dbSync(){if(!S.user||!token()||document.hidden)return;let st;try{st=await rpc('ly_db_stamp',{p_token:token()})}catch(e){return}if(!st)return;
+ if(DBST.stock&&st.stock!==DBST.stock)S._dbDirty=true;
+ if(DBST.cost&&st.cost!==DBST.cost){S._costDirty=true;try{if(typeof tcLoad==='function'&&TC.map)await tcLoad(true)}catch(e){}try{if(typeof pcLoad==='function'&&PC.loaded)await pcLoad(true)}catch(e){}}
+ DBST.stock=st.stock;DBST.cost=st.cost;dbApply()}
+function rtIdle(){if(!S.user||S.form||S.poDraft||S.poEdit||S.busy||$('#modal').innerHTML)return false;if(typeof pendingChanges==='function'&&pendingChanges().length)return false;
+ const ae=document.activeElement;return !(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))}
+async function dbApply(){if(!(S._dbDirty||S._costDirty)||!rtIdle())return;const stock=S._dbDirty;S._dbDirty=false;S._costDirty=false;const y=window.scrollY;
+ try{if(stock)await reloadSnapshot();if(rtIdle()){render();if(y){requestAnimationFrame(()=>window.scrollTo(0,y));setTimeout(()=>window.scrollTo(0,y),120)}}}catch(e){S._dbDirty=stock}}
+setInterval(()=>{hrSync();hrApply();dbSync()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hrSync();dbSync()}});
 
 /* ===================== ใบ PO Tops (บิลเงินสดส่ง Tops / เซ็นทรัลฟู้ดรีเทล) ===================== */
 const TOPS_CO={name:'ห้างหุ้นส่วนจำกัด คุณลำยอง (สำนักงานใหญ่)',addr1:'83 ซ.ประชานุกูล 3 ซอย 1',addr2:'แขวงวงศ์ส่วาง เขตบางซื่อ กรุงเทพ 10800'};
