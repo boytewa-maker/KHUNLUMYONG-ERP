@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-15-ly44">
+<html lang="th" data-build="2026-12-15-ly45">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2357,6 +2357,12 @@ tr.ac-on td{background:#F1F8F5}
 .xc-ix{flex:1;min-width:0}.xc-ix b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xc-ix small{color:#718096;font-size:12px}.xc-none{text-align:center;padding:16px 0}
 @media(max-width:1200px){.xc-wrap{grid-template-columns:1fr}}
 @media(max-width:700px){.xc-c{min-height:64px;padding:5px}.xc-r{display:none}.xc-top b{font-size:11px}}
+/* เลข PO ซ้ำ */
+.tp-dupbar{background:#FBE9E8;border:1px solid #F2B8B5;color:#9B2C2A;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+.tp-tbl tr.tp-duprow td{background:#FDF0EF!important}.tp-tbl tr.tp-duprow td:first-child{box-shadow:inset 4px 0 0 #C03935}
+.tp-dupbadge{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#C03935;border-radius:999px;padding:1px 8px;vertical-align:middle}
+.tp-dupmsg{color:#C03935;font-size:13px;font-weight:600;margin-top:-4px}.tp-dupmsg:empty{display:none}.tp-dupin{border-color:#C03935!important;box-shadow:0 0 0 3px rgba(192,57,53,.12)!important}
+.tp-warn.tp-warn-red{background:#FBE9E8!important;border-color:#F2B8B5!important;color:#9B2C2A!important}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -7435,15 +7441,16 @@ function tpKpiPaint(list,on){const el=document.getElementById('tpKpi');if(!el)re
 function tpBillsPaint(){
  const el=document.getElementById('tpBills');if(!el)return;const canEdit=hrCan.topsEdit(),list=tpFiltered().slice().reverse(),all=hrRows('topspo').length;tpKpiPaint(list,(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpFrom||S.tpTo||String(S.tpQ||'').trim());
  const sd=d=>{if(!d)return '-';const [y,m,dd]=String(d).split('-');return dd+'/'+m+'/'+String(+y+543).slice(2)};
- el.innerHTML=list.length?`<div class="tp-tw"><table class="tp-tbl"><thead><tr><th>เลขที่ใบสั่งซื้อ / วันที่</th><th>ลูกค้า / สาขา</th><th class="c">รายการ</th><th class="r">ยอดรวม (บาท)</th><th class="r"></th></tr></thead><tbody>
- ${list.map(b=>{const col=tpColor(b.branch);return `<tr class="tp-click" tabindex="0" title="ดูรายละเอียดบิล" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
-  <td class="tp-c-no"><b>${b.orderNo?'PO-'+esc(b.orderNo):'—'}</b><small>${sd(b.date)}</small></td>
+ const dups=tpDupNos();
+ el.innerHTML=(dups.size?`<div class="tp-dupbar" role="alert">⚠️ พบเลขที่ใบสั่งซื้อซ้ำ ${dups.size} เลข: ${[...dups].map(n=>`<b>PO-${esc(n)}</b>`).join(', ')} — ตรวจสอบและลบใบที่บันทึกซ้ำ</div>`:'')+(list.length?`<div class="tp-tw"><table class="tp-tbl"><thead><tr><th>เลขที่ใบสั่งซื้อ / วันที่</th><th>ลูกค้า / สาขา</th><th class="c">รายการ</th><th class="r">ยอดรวม (บาท)</th><th class="r"></th></tr></thead><tbody>
+ ${list.map(b=>{const col=tpColor(b.branch),dp=dups.has(String(b.orderNo||'').trim());return `<tr class="tp-click ${dp?'tp-duprow':''}" tabindex="0" title="${dp?'เลขที่ใบสั่งซื้อซ้ำ':'ดูรายละเอียดบิล'}" onclick="if(!event.target.closest('button'))tpDetail('${b.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();tpDetail('${b.id}')}">
+  <td class="tp-c-no"><b>${b.orderNo?'PO-'+esc(b.orderNo):'—'}</b>${dp?'<span class="tp-dupbadge">PO ซ้ำ</span>':''}<small>${sd(b.date)}</small></td>
   <td class="tp-c-cu"><span class="tp-cu">${esc(b.customer||'ไม่ระบุชื่อ')}</span><span class="tp-pill" style="--bc:${col}"><i></i>${esc(b.branch||'ไม่ระบุ')}</span></td>
   <td class="c tp-c-n">${(b.items||[]).length}</td>
   <td class="r tp-c-t">${hrM(tpTotal(b))}</td>
   <td class="r tp-c-a"><span class="tp-open">›</span></td></tr>`}).join('')}
  </tbody></table></div>`
-  :`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`;
+  :`<div class="tp-empty-card">${all?'ไม่พบบิลตามตัวกรองนี้ — ลองเปลี่ยนคำค้น สาขา หรือเดือน':'ยังไม่มีบิล — กด “+ บันทึกบิลใหม่” เพื่อเริ่มต้น'}</div>`);
  const sum=document.getElementById('tpFltSum'),on=(S.tpBr&&S.tpBr!=='ทั้งหมด')||S.tpMon||S.tpFrom||S.tpTo||String(S.tpQ||'').trim();
  if(sum)sum.innerHTML=on?`แสดง <b>${list.length}</b> จาก ${all} บิล · รวม <b>${hrM(list.reduce((s,b)=>s+tpTotal(b),0))}</b> บาท <button class="tp-flt-clear" onclick="S.tpBr='';S.tpMon='';S.tpQ='';S.tpFrom='';S.tpTo='';hrRedraw()">ล้างตัวกรอง</button>`:`ทั้งหมด ${all} บิล`;
 }
@@ -7508,7 +7515,7 @@ function tpEdit(id){if(!TC.map&&hrCan.topsEdit()){tcLoad().then(()=>tpEdit(id));
    <div class="field" id="tp_brc_w" style="${isCustom?'':'display:none'}"><label for="tp_brc">ระบุชื่อสาขา</label><input id="tp_brc" value="${esc(isCustom?b.branch:'')}" placeholder="เช่น สาขาทองหล่อ" oninput="S.tp.branch=this.value.trim()"></div>
    <div class="field"><label for="tp_date">วันที่</label><input type="date" id="tp_date" value="${esc(b.date||'')}" oninput="S.tp.date=this.value"></div></div>
   <div class="tp-frow"><div class="field"><label for="tp_cu">ชื่อลูกค้า / สาขา (ใบเสร็จ)</label><input id="tp_cu" value="${esc(b.customer||'')}" placeholder="เช่น เซ็นทรัลฟู้ดรีเทล บจ.สาขาลาดพร้าว" oninput="S.tp.customer=this.value"></div>
-   <div class="field tp-nof"><label for="tp_no">เลขที่ใบสั่งซื้อ</label><input id="tp_no" inputmode="numeric" value="${esc(b.orderNo||'')}" placeholder="เช่น 16870146" oninput="S.tp.orderNo=this.value.trim()"></div></div>
+   <div class="field tp-nof"><label for="tp_no">เลขที่ใบสั่งซื้อ</label><input id="tp_no" inputmode="numeric" value="${esc(b.orderNo||'')}" placeholder="เช่น 16870146" oninput="S.tp.orderNo=this.value.trim();tpDupHint()"></div><div class="tp-dupmsg" id="tp_dupmsg" role="alert"></div></div>
   <div class="tp-hint" style="margin-top:-6px">เลขที่ใบสั่งซื้อเติมเลขถัดไปให้อัตโนมัติ แก้ไขเป็นเลขจริงได้ตลอด</div>
   <div class="field" id="tp_addr_w" style="${isCustom?'':'display:none'}"><label for="tp_addr">ที่อยู่สาขา (พิมพ์ในบิล)</label><input id="tp_addr" value="${esc(b.address||'')}" oninput="S.tp.address=this.value"></div>
   <div class="tp-ihead"><b>รายการสินค้า</b><span class="tp-hint">แตะชื่อสินค้าด้านล่างเพื่อเพิ่มรายการ หรือพิมพ์เองในช่องก็ได้ ระบบเติมราคาต่อหน่วยให้อัตโนมัติ</span></div>
@@ -7547,7 +7554,7 @@ function tpClean(){
 function tpReview(){
  const b=tpClean();if(!b)return;S.tpPending=b;
  const dup=b.orderNo&&hrRows('topspo').find(x=>x.id!==b.id&&String(x.orderNo||'')===b.orderNo);
- modal('ตรวจสอบตัวอย่างก่อนบันทึก',`<p class="tp-hint" style="margin-top:-8px">ตรวจชื่อ ที่อยู่ รายการ และยอดรวมให้ครบ ก่อนกดบันทึก</p>${dup?`<div class="tp-warn">⚠️ เลขที่ใบสั่งซื้อ ${esc(b.orderNo)} ซ้ำกับบิลวันที่ ${tpDate(dup.date)} (สาขา${esc(dup.branch||'')})</div>`:''}
+ modal('ตรวจสอบตัวอย่างก่อนบันทึก',`<p class="tp-hint" style="margin-top:-8px">ตรวจชื่อ ที่อยู่ รายการ และยอดรวมให้ครบ ก่อนกดบันทึก</p>${dup?`<div class="tp-warn tp-warn-red">⚠️ เลขที่ใบสั่งซื้อ ${esc(b.orderNo)} ซ้ำกับบิลวันที่ ${tpDate(dup.date)} (สาขา${esc(dup.branch||'')})</div>`:''}
   <div class="hr-prev">${tpPaper(b)}</div>
   <div class="tp-factions"><button class="btn sec" onclick="S.tpBack=true;tpEdit(S.tp.id)">✏️ กลับไปแก้ไข</button><button class="btn" id="tpSaveBtn" onclick="tpSave()">🖨️ พิมพ์เลย (บันทึกบิล)</button></div>`,{wide:true});
 }
@@ -7556,7 +7563,7 @@ function tpSave(){
  hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);if(typeof tbAfterPo==='function')tbAfterPo([b.date,S.tpOldDate]);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
 }
 function tpDel(id){const b=hrRows('topspo').find(x=>x.id===id);if(!b)return;if(!confirm('ลบบิลนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;
- hrBusy(null,async()=>{await hrDelete('topspo',id);S.tp=null;closeModal();toast('ลบบิลแล้ว');hrRedraw()})}
+ hrBusy(null,async()=>{await hrDelete('topspo',id);await tpCleanBuy(b.date);S.tp=null;closeModal();toast('ลบบิลแล้ว');hrRedraw()})}
 
 /* ---------- paper / print ---------- */
 /* screen preview + print: a copy of the Word layout (Angsana New 14pt, US Letter, 0.5" margins) */
@@ -7711,6 +7718,16 @@ function tpDetail(id){
   <div class="tpd-actions">${canEdit?`<button class="btn sec tp-del" onclick="tpDel('${b.id}')">${ic('trash',15)} ลบบิล</button>`:''}<span class="tpd-sp"></span>
    <button class="btn sec" onclick="tpDocx('${b.id}',this)">${ic('dl',15)} Word</button><button class="btn sec" onclick="tpPrint('${b.id}',this)">${ic('print',15)} พิมพ์</button>${canEdit?`<button class="btn" onclick="tpEdit('${b.id}')">${ic('edit',15)} แก้ไขบิล</button>`:''}</div></div>`,{wide:true,center:true,cls:'tpd-modal'});
 }
+
+/* เลข PO ซ้ำ: ทุกใบที่ใช้เลขเดียวกันขึ้นสีแดง */
+function tpDupNos(){const c={};hrRows('topspo').forEach(b=>{const n=String(b.orderNo||'').trim();if(n)c[n]=(c[n]||0)+1});return new Set(Object.keys(c).filter(n=>c[n]>1))}
+function tpDupHint(){const el=document.getElementById('tp_dupmsg');if(!el||!S.tp)return;const n=String(S.tp.orderNo||'').trim(),d=n&&hrRows('topspo').find(x=>x.id!==S.tp.id&&String(x.orderNo||'').trim()===n);
+ el.innerHTML=d?`⚠️ เลขนี้ซ้ำกับใบวันที่ ${tpDate(d.date)} สาขา${esc(d.branch||'-')}`:'';document.getElementById('tp_no')&&document.getElementById('tp_no').classList.toggle('tp-dupin',!!d)}
+/* ลบใบ PO แล้ว ถ้าวันนั้นไม่มีใบ PO เหลือ ให้ลบบิลเงินสดที่บันทึกราคาไว้ด้วย (บิลเงินสด / สินค้าคงคลังคำนวณจากใบ PO อยู่แล้ว) */
+async function tpCleanBuy(poDate){if(typeof tbBuyDate!=='function'||!poDate)return;const bd=tbBuyDate(poDate);
+ if(hrRows('topspo').some(x=>x.date&&tbBuyDate(x.date)===bd))return;
+ try{await hrLoad(['topsbuy'],true)}catch(e){}
+ for(const r of hrRows('topsbuy').filter(x=>x.date===bd)){try{await hrDelete('topsbuy',r.id)}catch(e){}}}
 
 /* ===================== สินค้าและต้นทุน (product master + actual / Top cost) — no link to stock quantities ===================== */
 const PC={costs:{},loaded:false,edits:{},show:200};
