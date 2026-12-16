@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-15-ly45">
+<html lang="th" data-build="2026-12-16-ly46">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -7551,14 +7551,15 @@ function tpClean(){
  if(!b.address&&tpBrDef(b.branch))b.address=tpBrDef(b.branch).address||'';
  return Object.assign({},b,{items,customer:String(b.customer||'').trim(),address:String(b.address||'').trim(),orderNo:String(b.orderNo||'').trim()});
 }
+function tpDupOf(b){const n=String(b&&b.orderNo||'').trim();return n?hrRows('topspo').find(x=>x.id!==b.id&&String(x.orderNo||'').trim()===n):null}
 function tpReview(){
- const b=tpClean();if(!b)return;S.tpPending=b;
+ const b=tpClean();if(!b)return;{const d=tpDupOf(b);if(d){tpDupHint();const i=document.getElementById('tp_no');if(i)i.focus();return toast(`เลขที่ใบสั่งซื้อ ${b.orderNo} ซ้ำกับใบวันที่ ${tpDate(d.date)} สาขา${d.branch||'-'} — ไม่สามารถบันทึกได้`,'err')}}S.tpPending=b;
  const dup=b.orderNo&&hrRows('topspo').find(x=>x.id!==b.id&&String(x.orderNo||'')===b.orderNo);
  modal('ตรวจสอบตัวอย่างก่อนบันทึก',`<p class="tp-hint" style="margin-top:-8px">ตรวจชื่อ ที่อยู่ รายการ และยอดรวมให้ครบ ก่อนกดบันทึก</p>${dup?`<div class="tp-warn tp-warn-red">⚠️ เลขที่ใบสั่งซื้อ ${esc(b.orderNo)} ซ้ำกับบิลวันที่ ${tpDate(dup.date)} (สาขา${esc(dup.branch||'')})</div>`:''}
   <div class="hr-prev">${tpPaper(b)}</div>
   <div class="tp-factions"><button class="btn sec" onclick="S.tpBack=true;tpEdit(S.tp.id)">✏️ กลับไปแก้ไข</button><button class="btn" id="tpSaveBtn" onclick="tpSave()">🖨️ พิมพ์เลย (บันทึกบิล)</button></div>`,{wide:true});
 }
-function tpSave(){
+function tpSave(){if(S.tpPending&&tpDupOf(S.tpPending))return toast('เลขที่ใบสั่งซื้อซ้ำ ไม่สามารถบันทึกได้','err');
  const b=S.tpPending;if(!b)return;const btn=$('#tpSaveBtn');if(btn)btn.textContent='กำลังบันทึก…';
  hrBusy(btn,async()=>{if(!tpBrDef(b.branch)&&hrCan.topsEdit()){const ds=tpBrDefs();await hrSave('topsbranch',{name:b.branch,customer:b.customer,address:b.address,color:TP_PALETTE[ds.length%TP_PALETTE.length],order:ds.length?Math.max(...ds.map(x=>hrN(x.order)))+1:0})}const r=await hrSave('topspo',b);if(typeof tbAfterPo==='function')tbAfterPo([b.date,S.tpOldDate]);S.tp=null;S.tpPending=null;S.tpSel=r.id;closeModal();toast('บันทึกบิลเรียบร้อยแล้ว');hrRedraw();setTimeout(()=>tpDocx(r.id),300)}).finally(()=>{if(btn&&document.body.contains(btn))btn.textContent='🖨️ พิมพ์เลย (บันทึกบิล)'});
 }
@@ -7722,7 +7723,7 @@ function tpDetail(id){
 /* เลข PO ซ้ำ: ทุกใบที่ใช้เลขเดียวกันขึ้นสีแดง */
 function tpDupNos(){const c={};hrRows('topspo').forEach(b=>{const n=String(b.orderNo||'').trim();if(n)c[n]=(c[n]||0)+1});return new Set(Object.keys(c).filter(n=>c[n]>1))}
 function tpDupHint(){const el=document.getElementById('tp_dupmsg');if(!el||!S.tp)return;const n=String(S.tp.orderNo||'').trim(),d=n&&hrRows('topspo').find(x=>x.id!==S.tp.id&&String(x.orderNo||'').trim()===n);
- el.innerHTML=d?`⚠️ เลขนี้ซ้ำกับใบวันที่ ${tpDate(d.date)} สาขา${esc(d.branch||'-')}`:'';document.getElementById('tp_no')&&document.getElementById('tp_no').classList.toggle('tp-dupin',!!d)}
+ el.innerHTML=d?`⚠️ เลขนี้ซ้ำกับใบวันที่ ${tpDate(d.date)} สาขา${esc(d.branch||'-')} — บันทึกไม่ได้ กรุณาแก้เลขที่ใบสั่งซื้อ`:'';document.getElementById('tp_no')&&document.getElementById('tp_no').classList.toggle('tp-dupin',!!d)}
 /* ลบใบ PO แล้ว ถ้าวันนั้นไม่มีใบ PO เหลือ ให้ลบบิลเงินสดที่บันทึกราคาไว้ด้วย (บิลเงินสด / สินค้าคงคลังคำนวณจากใบ PO อยู่แล้ว) */
 async function tpCleanBuy(poDate){if(typeof tbBuyDate!=='function'||!poDate)return;const bd=tbBuyDate(poDate);
  if(hrRows('topspo').some(x=>x.date&&tbBuyDate(x.date)===bd))return;
