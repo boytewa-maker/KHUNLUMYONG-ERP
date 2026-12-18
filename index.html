@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-16-ly46">
+<html lang="th" data-build="2026-12-18-ly47">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2363,6 +2363,7 @@ tr.ac-on td{background:#F1F8F5}
 .tp-dupbadge{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#C03935;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .tp-dupmsg{color:#C03935;font-size:13px;font-weight:600;margin-top:-4px}.tp-dupmsg:empty{display:none}.tp-dupin{border-color:#C03935!important;box-shadow:0 0 0 3px rgba(192,57,53,.12)!important}
 .tp-warn.tp-warn-red{background:#FBE9E8!important;border-color:#F2B8B5!important;color:#9B2C2A!important}
+.bk-act{white-space:nowrap;text-align:right}.bk-act .btn+.btn{margin-left:6px}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2773,7 +2774,7 @@ const ROUTE_PARENT={product:'products',productEdit:'products',productNew:'produc
  po:'purchaseOrders',poNew:'purchaseOrders',poEdit:'purchaseOrders',inCN:'receiveCenter',inTH:'receiveCenter',out:'issueCenter',reqnew:'issueCenter',requests:'issueCenter'};
 const ROUTE_NEED={productEdit:'productEdit',productNew:'productEdit',poNew:'po',poEdit:'po',inCN:'in',inTH:'in',out:'out',reqnew:'request'};
 // action that turns a menu from "view only" into a working page (also lets per-user extra permissions open the menu)
-const ROUTE_ACTION_PERM={hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],expCal:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
+const ROUTE_ACTION_PERM={backup:'masters',hrEmployees:'hr',hrDispatch:'hr',hrPayroll:'hrPay',hrOrg:'hr',hrDocs:['hr','salesView','salesEdit'],hrSales:['salesView','salesEdit'],hrTopsDash:['topsView','topsEdit'],expense:['expEdit','expApprove'],expCal:['expEdit','expApprove'],hrCard:'hr',hrTopsBuy:['topsView','topsEdit'],hrTopsStock:['topsView','topsEdit'],prodCost:['pcView','pcEdit'],costHistory:['pcView','pcEdit'],hrTops:['topsView','topsEdit'],costEditor:['productEdit','cost','pcEdit'],warehouses:'products',suppliers:'supEdit',reqApprove:['out','approve','rqView'],salesReq:['reqAck'],coordHist:'reqAck',receiveCenter:'in',issueCenter:['out','request','approveFinal'],transfer:'transfer',adjust:['count','adjust'],purchaseOrders:['po','poView'],categoryEditor:'productEdit',settings:'masters',adminCenter:'masters',accessControl:'masters',labels:'labels',scan:'scan',stockValue:'value',reports:'reports',docs:'docs',jobs:'jobs',reorder:'reorder',products:'products',dashboard:'dash'};
 function routeLevel(route){if(!S.user)return null;if(S.user.role==='admin')return 'M';const r=ROUTE_PARENT[route]||route;const m=ROLE_ACCESS[r];return m?(m[S.user.role]||null):null}
 function canAct(route){const a=ROUTE_ACTION_PERM[ROUTE_PARENT[route]||route];return a?[].concat(a).some(can):false}
 // true when the user may open the menu but not change anything in it
@@ -2793,10 +2794,10 @@ function rqHome(){return routeAllowed('reqApprove')&&can('approve')?'reqApprove'
 const can=p=>!!(S.user&&(S.user.role==='admin'?(p==='masters'||p==='cancel'||!Array.isArray(S.user.permissions)||S.user.permissions.includes(p)):(p!=='masters'&&p!=='cancel'&&(
  Array.isArray(S.user.permissions)?S.user.permissions.includes(p):(PERM[S.user.role]||[]).includes(p)
 ))));
-const ROUTE_EXTRA={adminCenter:['masters'],productNew:['productEdit'],receiveCenter:['in'],issueCenter:['request'],reqApprove:['approve'],salesReq:['reqAck'],purchaseOrders:['poView'],suppliers:['supEdit'],stockValue:['value'],costEditor:['productEdit'],categoryEditor:['productEdit'],poNew:['po','in'],po:['po'],product:['products'],productEdit:['productEdit'],reqnew:['request'],settings:['masters'],accessControl:['masters']};
+const ROUTE_EXTRA={backup:['masters'],adminCenter:['masters'],productNew:['productEdit'],receiveCenter:['in'],issueCenter:['request'],reqApprove:['approve'],salesReq:['reqAck'],purchaseOrders:['poView'],suppliers:['supEdit'],stockValue:['value'],costEditor:['productEdit'],categoryEditor:['productEdit'],poNew:['po','in'],po:['po'],product:['products'],productEdit:['productEdit'],reqnew:['request'],settings:['masters'],accessControl:['masters']};
 const ROUTE_ACTION={receiveCenter:'in',issueCenter:'request',inCN:'in',inTH:'in',out:'out',transfer:'transfer',adjust:'count',requests:'request',reorder:'reorder',docs:'docs',jobs:'jobs',reports:'reports',scan:'scan',labels:'labels',suppliers:'products',warehouses:'products',warehouse:'products',chinaStock:'products',products:'products',dashboard:'dash',purchaseOrders:'po'};
 function routePerms(route){if(ROUTE_EXTRA[route])return ROUTE_EXTRA[route];const a=ROUTE_ACTION_PERM[route];return a?[[].concat(a)[0]]:[ROUTE_ACTION[route]||'dash']}
-const ADMIN_ALWAYS=new Set(['accessControl','settings','adminCenter']);
+const ADMIN_ALWAYS=new Set(['accessControl','settings','adminCenter','backup']);
 function routeAllowed(route){
  if(!S.user)return false;
  if(S.user.role==='admin'){ // admin keeps system-management pages; other menus follow the admin's own ticks (if any were saved)
@@ -3235,6 +3236,7 @@ const NAV=[
  ['เครื่องมือและตั้งค่าระบบ'],
  ['labels','labels','qr','พิมพ์ป้าย QR'],
  ['masters','accessControl','check','สิทธิ์ผู้ใช้งาน'],
+ ['masters','backup','dl','สำรองข้อมูล'],
  // still reachable from inside pages, not shown in the sidebar
  ['reorder','reorder','alert','สินค้าใกล้หมด','hidden'],
  ['products','products','box','สินค้าและยอดคงเหลือ','hidden'],
@@ -8765,6 +8767,63 @@ async function acMemberDel(id){
 function acPinCell(id){const p=S.acPins&&S.acPins[id];return `<span class="ac-pin" data-u="${esc(id)}">${!S.acPins?'…':p?(S.acShow?`<b>${esc(p)}</b>`:'••••'):'<small class="sub" title="จะแสดงหลังผู้ใช้นี้เข้าระบบครั้งถัดไป หรือเมื่อตั้ง PIN ใหม่">ยังไม่ทราบ</small>'}</span>`}
 function acPinsPaint(){document.querySelectorAll('.ac-pin').forEach(el=>{el.outerHTML=acPinCell(el.dataset.u)});const e=document.querySelector('.ac-eye');if(e)e.classList.toggle('on',!!S.acShow)}
 async function acLoadPins(){if(!S.user||S.user.role!=='admin'||S.acPinsLoading)return;S.acPinsLoading=true;try{S.acPins=await rpc('ly_user_pins',{p_token:token()})||{}}catch(e){S.acPins={}}finally{S.acPinsLoading=false}acPinsPaint()}
+
+/* ===== สำรองข้อมูลรายเดือน (ผู้ดูแลระบบ) =====
+   เซิร์ฟเวอร์สร้างสำเนาทั้งระบบอัตโนมัติทุกต้นเดือน (pg_cron) + กดสำรองเองได้ · ดาวน์โหลดเป็น Excel (อ่านง่าย) หรือ JSON (ไฟล์เต็ม) */
+const BK_TBL={products:'สินค้า',docs:'เอกสารคลัง',ledger:'ความเคลื่อนไหวสต็อก',requests:'คำขอเบิก',pos:'ใบขอซื้อ',suppliers:'Supplier',counts:'ตรวจนับ',jobs:'งาน/โปรเจกต์',
+ categories:'หมวดสินค้า',locations:'คลัง/Location',departments:'แผนก',app_users:'ผู้ใช้งาน',settings:'ตั้งค่า',cost_history:'ประวัติราคา',audit:'ประวัติแก้ไขสต็อก',
+ product_costs:'ต้นทุนสินค้า',product_cost_history:'ประวัติต้นทุน',hr_records:'ข้อมูล HR/TOPS/ค่าใช้จ่าย',hr_log:'ประวัติการทำงาน',hr_seq:'เลขที่เอกสาร',doc_seq:'เลขที่เอกสารคลัง'};
+const BK_KIND={employee:'พนักงาน',dispatch:'ใบส่งตัว',payslip:'สลิปเงินเดือน',leave:'การลา',holiday:'วันหยุด',sale:'เอกสารขาย',customer:'ลูกค้า',topspo:'PO TOPS',topsbranch:'สาขา TOPS',topsbuy:'บิลเงินสด TOPS',expense:'บันทึกค่าใช้จ่าย',expcat:'หมวดค่าใช้จ่าย'};
+const BK_TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const bkMonth=m=>{const [y,mo]=String(m).split('-');return BK_TH[+mo-1]+' '+(+y+543)};
+const bkSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB';
+const bkWhen=s=>{const [d,t]=String(s).split('T');const [y,m,dd]=d.split('-');return `${+dd}/${+m}/${+y+543} ${t||''}`};
+S.bk=S.bk||{list:null,busy:false};
+function bkBody(){
+ const L=S.bk.list;
+ const rows=!L?'<tr><td colspan="6" class="sub">กำลังโหลด...</td></tr>':!L.length?'<tr><td colspan="6" class="sub">ยังไม่มีไฟล์สำรอง</td></tr>':L.map(b=>{
+  const n=b.counts||{},tot=Object.values(n).reduce((s,x)=>s+(+x||0),0);
+  return `<tr><td><b>${bkMonth(b.month)}</b></td><td>${b.kind==='auto'?'<span class="pill g">อัตโนมัติ</span>':'<span class="pill o">สำรองเอง</span>'}</td><td>${bkWhen(b.at)}${b.by?` · ${esc(b.by)}`:''}</td><td class="num">${tot.toLocaleString()} แถว</td><td class="num">${bkSize(b.bytes)}</td>
+   <td class="bk-act"><button class="btn sm" onclick="bkDl(${b.id},'xlsx')">${ic('dl')} Excel</button><button class="btn sm sec" onclick="bkDl(${b.id},'json')">${ic('dl')} JSON</button></td></tr>`}).join('');
+ return `<div class="panel bk-wrap"><h2>สำรองข้อมูลรายเดือน<span class="r"><button class="btn sm" ${S.bk.busy?'disabled':''} onclick="bkNow()">${ic('plus')} สำรองตอนนี้</button></span></h2>
+  <p class="sub">ระบบสำรองข้อมูลทั้งระบบให้อัตโนมัติทุกวันที่ 1 ของเดือน (00:05 น.) และเก็บไว้บนเซิร์ฟเวอร์ทุกเดือน กดดาวน์โหลดเก็บไว้ในเครื่องได้ตลอด
+  · ครอบคลุม สต็อก, ต้นทุน, ข้อมูลพนักงาน/สลิป, TOPS และยอดขาย, ค่าใช้จ่าย และประวัติการแก้ไข · ไม่รวม PIN และข้อมูลการเข้าสู่ระบบ</p>
+  <div class="tw"><table class="t"><thead><tr><th>เดือน</th><th>ประเภท</th><th>สร้างเมื่อ</th><th class="num">ข้อมูล</th><th class="num">ขนาด</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="sub" style="margin-top:8px"><b>Excel</b> แยกชีตตามหมวด เปิดอ่านได้ทันที · <b>JSON</b> ไฟล์ข้อมูลเต็มสำหรับกู้คืนระบบ</p></div>`}
+async function bkLoad(){try{S.bk.list=await rpc('ly_backup_list',{p_token:token()})}catch(e){S.bk.list=[];toast(e.message,'err')}bkPaint()}
+function bkPaint(){const el=document.getElementById('bk_box');if(el)el.innerHTML=bkBody()}
+function bkPanel(){setTimeout(bkLoad,0);return `<div id="bk_box">${bkBody()}</div>`}
+function viewBackup(){$('#app').innerHTML=layout('backup','สำรองข้อมูล',bkPanel())}
+HR_VIEWS.backup=viewBackup;
+backupHtml=bkPanel; // หน้า ตั้งค่า › สำรองข้อมูล เดิม ใช้ชุดเดียวกัน
+async function bkNow(){if(S.bk.busy)return;S.bk.busy=true;bkPaint();
+ try{await rpc('ly_backup_now',{p_token:token()});toast('สำรองข้อมูลแล้ว');await bkLoad()}catch(e){toast(e.message,'err')}finally{S.bk.busy=false;bkPaint()}}
+function bkCell(v){if(v==null)return '';if(typeof v==='object')v=JSON.stringify(v);if(typeof v==='string'&&v.length>32000)v=v.slice(0,32000)+'…';return v}
+function bkSheet(wb,name,rows){
+ const keys=[];rows.forEach(r=>Object.keys(r).forEach(k=>{if(!keys.includes(k))keys.push(k)}));
+ const aoa=[keys.length?keys:['(ไม่มีข้อมูล)'],...rows.map(r=>keys.map(k=>bkCell(r[k])))];
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map(k=>({wch:Math.min(40,Math.max(10,String(k).length+4))}));
+ let nm=String(name).replace(/[\\/?*\[\]:]/g,' ').slice(0,31),i=2;while(wb.SheetNames.includes(nm))nm=String(name).slice(0,28)+' '+(i++);
+ XLSX.utils.book_append_sheet(wb,ws,nm)}
+async function bkDl(id,fmt){
+ const b=(S.bk.list||[]).find(x=>x.id===id);toast('กำลังเตรียมไฟล์...');
+ let d;try{d=await rpc('ly_backup_get',{p_token:token(),p_id:id})}catch(e){toast(e.message,'err');return}
+ if(!d){toast('ไม่พบไฟล์สำรอง','err');return}
+ const base='lamyong-backup-'+String(d.at||'').slice(0,16).replace(/[-:]/g,'').replace('T','-');
+ const a=document.createElement('a');
+ if(fmt==='json'){a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=base+'.json'}
+ else{
+  const wb=XLSX.utils.book_new(),T=d.tables||{};
+  const sum=[['ไฟล์สำรองข้อมูล หจก.ลำยอง','',''],['สร้างเมื่อ',bkWhen(d.at),''],['',''],['หมวด','ตาราง','จำนวนแถว']];
+  Object.keys(T).forEach(k=>{if(k!=='hr_records')sum.push([BK_TBL[k]||k,k,T[k].length])});
+  const hr=T.hr_records||[],kinds=[...new Set(hr.map(r=>r.kind))];
+  kinds.forEach(k=>sum.push([BK_KIND[k]||k,'hr_records:'+k,hr.filter(r=>r.kind===k).length]));
+  const ws=XLSX.utils.aoa_to_sheet(sum);ws['!cols']=[{wch:30},{wch:26},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,'สรุป');
+  kinds.forEach(k=>bkSheet(wb,BK_KIND[k]||k,hr.filter(r=>r.kind===k).map(r=>({id:r.id,...(r.data||{}),updated_at:r.updated_at,updated_by:r.updated_by}))));
+  Object.keys(T).forEach(k=>{if(k!=='hr_records')bkSheet(wb,BK_TBL[k]||k,T[k])});
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=base+'.xlsx'}
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 </script>
 </body>
