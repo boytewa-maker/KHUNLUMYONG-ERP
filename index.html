@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-18-ly47">
+<html lang="th" data-build="2026-12-19-ly48">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2364,6 +2364,9 @@ tr.ac-on td{background:#F1F8F5}
 .tp-dupmsg{color:#C03935;font-size:13px;font-weight:600;margin-top:-4px}.tp-dupmsg:empty{display:none}.tp-dupin{border-color:#C03935!important;box-shadow:0 0 0 3px rgba(192,57,53,.12)!important}
 .tp-warn.tp-warn-red{background:#FBE9E8!important;border-color:#F2B8B5!important;color:#9B2C2A!important}
 .bk-act{white-space:nowrap;text-align:right}.bk-act .btn+.btn{margin-left:6px}
+.xb-tbl tr.xb-void td{color:#98A2B3}.xb-tbl tr.xb-void .xb-pin,.xb-tbl tr.xb-void .xb-pout{text-decoration:line-through}
+.ex-void{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FDECEC;color:#C03935;font-size:13.5px}.ex-void small{color:#C03935;opacity:.8}
+.btn.ex-nobtn{background:#D92D20;border-color:#D92D20;color:#fff}.btn.ex-nobtn:hover{background:#C03935}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -8435,7 +8438,8 @@ function actXlsx(){const st=actSt(),t=(NAV.find(n=>n[1]===st.m)||[])[3]||'';expo
 
 /* ===================== เบิกค่าใช้จ่าย + บัตรพนักงาน ===================== */
 /* ---------- เบิกค่าใช้จ่าย: claims (kind 'expense') with หมวด / รายการ managed in the app (kind 'expcat') ---------- */
-const EXP_ST={pending:['รออนุมัติ','st-wait'],approved:['อนุมัติแล้ว','st-ok'],paid:['จ่ายเงินแล้ว','st-paid'],rejected:['ไม่อนุมัติ','st-no']};
+const EXP_ST={pending:['รออนุมัติ','st-wait'],approved:['อนุมัติแล้ว','st-ok'],paid:['จ่ายเงินแล้ว','st-paid'],rejected:['ไม่อนุมัติ','st-no'],cancelled:['ยกเลิกแล้ว','st-no']};
+const expOff=x=>['rejected','cancelled'].includes(x&&x.status);
 const EXP_DEFAULT=[['ค่าแรงพนักงาน',['พนักงานรายวัน (วันละ 500 บาท)','ค่าคอม (ร้อยละ … บาท หักวันหยุด)']],['ค่าเดินทาง',['ค่าน้ำมัน','ค่าทางด่วน','ค่าแท็กซี่ / วิน','ค่าที่จอดรถ']],['ค่าขนส่ง',['ค่าส่งสินค้า','ค่าจ้างรถ']],
  ['วัสดุ บรรจุภัณฑ์ และยูนิฟอร์ม',['ค่าแพ็คเกจจิ้ง','ค่าสติ๊กเกอร์','ค่ายูนิฟอร์ม TOPS','อุปกรณ์ตัดแต่งผลไม้']],['ค่าใช้จ่ายทางการค้า TOPS',['ค่า Rebate','ค่า CPN 1–2','ค่าสนับสนุน','ค่าสื่อโฆษณา']],
  ['ค่าอาหาร / รับรอง',['ค่าอาหาร','ค่าเครื่องดื่ม']],['ค่าสาธารณูปโภค',['ค่าไฟฟ้า','ค่าน้ำประปา','ค่าโทรศัพท์ / อินเทอร์เน็ต']],['อื่น ๆ',['เบ็ดเตล็ด']]];
@@ -8454,7 +8458,7 @@ const xbMonL=m=>{const [y,mm]=m.split('-');return TH_MONTHS[+mm-1]+' '+(+y+543)}
 const xbMonS=m=>{const [y,mm]=m.split('-');return TH_MS[+mm-1]+' '+String(+y+543).slice(2)};
 const xbAddM=(m,k)=>{const [y,mm]=m.split('-').map(Number),d=new Date(Date.UTC(y,mm-1+k,1));return d.toISOString().slice(0,7)};
 const xbIn=x=>x.dir==='in';
-const xbCounts=x=>xbIn(x)||(x.status||'pending')==='paid';
+const xbCounts=x=>x.status!=='cancelled'&&(xbIn(x)||(x.status||'pending')==='paid');
 /* every line as one movement */
 function xbLines(){const out=[];hrRows('expense').forEach(x=>(x.lines||[]).forEach((l,i)=>out.push({x,l,i,dir:xbIn(x)?'in':'out',date:x.date||'',amt:hrN(l.amount),ok:xbCounts(x)})));return out}
 function xbState(){return S.exf=S.exf&&S.exf.mon?S.exf:{mon:ld().slice(0,7),cat:'',q:'',tab:'sum',qd:'out'}}
@@ -8502,7 +8506,7 @@ function xbSeed(){if(S.xbSeeded||!expCan.approve()||!hrRows('expcat').length||hr
 function expPaint(){const el=document.getElementById('exList');if(!el)return;const f=xbState(),m=f.mon,all=xbLines();
  const inM=a=>a.filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100;
  const ok=all.filter(r=>r.ok),before=ok.filter(r=>r.date.slice(0,7)<m),carry=sum(before.filter(r=>r.dir==='in'))-sum(before.filter(r=>r.dir==='out'));
- const mIn=inM(ok).filter(r=>r.dir==='in'),mOut=inM(ok).filter(r=>r.dir==='out'),pend=inM(all).filter(r=>!r.ok&&(r.x.status||'pending')!=='rejected');
+ const mIn=inM(ok).filter(r=>r.dir==='in'),mOut=inM(ok).filter(r=>r.dir==='out'),pend=inM(all).filter(r=>!r.ok&&!expOff(r.x));
  const bal=carry+sum(mIn)-sum(mOut),ml=xbMonL(m);
  const card=(icon,l,v,s,col)=>`<div class="tp-stat xb-k ${col}"><span class="tp-sico">${ic(icon,20)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v} <small>บาท</small></div><div class="tp-stat-s">${s}</div></div></div>`;
  const k=document.getElementById('exKpi');if(k)k.innerHTML=`<div class="tp-stats xb-stats3">${card('money','ยอดคงเหลือ',hrM(bal),carry?`ยอดยกมา ${hrM(carry)} บาท`:ml,'k-bal')}${card('in','รายรับ',hrM(sum(mIn)),`${mIn.length} รายการ · ${ml}`,'k-in')}${card('out','รายจ่าย',hrM(sum(mOut)),`${mOut.length} รายการ · ${ml}${pend.length?` · รออนุมัติ / รอจ่าย ${hrM(sum(pend))}`:''}`,'k-out')}</div>`;
@@ -8531,14 +8535,14 @@ function expPaint(){const el=document.getElementById('exList');if(!el)return;con
  const asc=list.slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.x.no||'').localeCompare(String(b.x.no||''))||a.i-b.i),run=!f.cat&&!q;let b=carry;
  el.innerHTML=asc.length?`<div class="tp-tw"><table class="tp-tbl xb-tbl"><thead><tr><th>วันที่</th><th>เลขที่</th><th>หมวด / รายการ</th><th>ผู้เบิก / รับจาก</th><th class="r">รายรับ</th><th class="r">รายจ่าย</th>${run?'<th class="r">คงเหลือ</th>':''}<th>สถานะ</th></tr></thead><tbody>
  ${run?`<tr class="xb-carry"><td colspan="6">ยอดยกมา</td><td class="r"><b>${hrM(carry)}</b></td><td></td></tr>`:''}
- ${asc.map(r=>{if(r.ok)b+=r.dir==='in'?r.amt:-r.amt;const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<tr class="tp-click" tabindex="0" onclick="expView('${r.x.id}')" onkeydown="if(event.key==='Enter')expView('${r.x.id}')">
+ ${asc.map(r=>{if(r.ok)b+=r.dir==='in'?r.amt:-r.amt;const st=r.x.status==='cancelled'?EXP_ST.cancelled:r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<tr class="tp-click${r.x.status==='cancelled'?' xb-void':''}" tabindex="0" onclick="expView('${r.x.id}')" onkeydown="if(event.key==='Enter')expView('${r.x.id}')">
   <td class="nw">${expSD(r.date)}</td><td class="nw">${esc(r.x.no||'-')}</td><td><span class="ex-cat">${esc(r.l.cat||'-')}</span> ${esc(r.l.item||'')}${r.l.desc?`<br><small class="sub">${esc(r.l.desc)}</small>`:''}</td><td>${esc(r.x.requester||'-')}</td>
-  <td class="r xb-pin">${r.dir==='in'?hrM(r.amt):''}</td><td class="r xb-pout ${r.ok?'':'xb-dim'}">${r.dir==='out'?hrM(r.amt):''}</td>${run?`<td class="r">${r.ok?hrM(b):'—'}</td>`:''}<td><span class="ex-st ${st[1]}">${st[0]}</span></td></tr>`}).join('')}</tbody></table></div>`
+  <td class="r xb-pin ${r.ok?'':'xb-dim'}">${r.dir==='in'?hrM(r.amt):''}</td><td class="r xb-pout ${r.ok?'':'xb-dim'}">${r.dir==='out'?hrM(r.amt):''}</td>${run?`<td class="r">${r.ok?hrM(b):'—'}</td>`:''}<td><span class="ex-st ${st[1]}">${st[0]}</span></td></tr>`}).join('')}</tbody></table></div>`
  :`<div class="tp-empty-card">${hrRows('expense').length?'ไม่พบรายการตามตัวกรองนี้':'ยังไม่มีรายการ — บันทึกรายจ่าย / รายรับได้จากแถวด้านบน'}</div>`}
-function xbXlsx(){const f=xbState();const rows=xbLines().filter(r=>r.date.slice(0,7)===f.mon).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({'วันที่':expSD(r.date),'เลขที่':r.x.no||'','ประเภท':r.dir==='in'?'รายรับ':'รายจ่าย','หมวด':r.l.cat||'','รายการ':r.l.item||'','รายละเอียด':r.l.desc||'','ผู้เบิก / รับจาก':r.x.requester||'','รายรับ':r.dir==='in'?r.amt:'','รายจ่าย':r.dir==='out'?r.amt:'','สถานะ':r.dir==='in'?'รับเงินแล้ว':(EXP_ST[r.x.status||'pending']||EXP_ST.pending)[0]}));
+function xbXlsx(){const f=xbState();const rows=xbLines().filter(r=>r.date.slice(0,7)===f.mon).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({'วันที่':expSD(r.date),'เลขที่':r.x.no||'','ประเภท':r.dir==='in'?'รายรับ':'รายจ่าย','หมวด':r.l.cat||'','รายการ':r.l.item||'','รายละเอียด':r.l.desc||'','ผู้เบิก / รับจาก':r.x.requester||'','รายรับ':r.dir==='in'?r.amt:'','รายจ่าย':r.dir==='out'?r.amt:'','สถานะ':r.x.status==='cancelled'?'ยกเลิกแล้ว':r.dir==='in'?'รับเงินแล้ว':(EXP_ST[r.x.status||'pending']||EXP_ST.pending)[0]}));
  exportRows(rows,'เงินสดย่อย-'+xbMonL(f.mon))}
 /* claim form */
-const expCanEdit=x=>!!x&&((expCan.edit()&&(x.status||'pending')==='pending'&&x.dir!=='in')||expCan.approve()||can('masters'));
+const expCanEdit=x=>!!x&&x.status!=='cancelled'&&((expCan.edit()&&(x.status||'pending')==='pending'&&x.dir!=='in')||expCan.approve()||can('masters'));
 function expEdit(id){if(!expCan.edit())return;
  const x=id?JSON.parse(JSON.stringify(hrRows('expense').find(r=>r.id===id)||{})):{date:ld(),requester:S.user.name,lines:[{cat:'',item:'',desc:'',amount:''}],note:'',status:'pending'};
  if(id&&!expCanEdit(x))return toast('แก้ไขได้เฉพาะรายการที่รออนุมัติ (ผู้อนุมัติแก้ไขได้ทุกสถานะ)','err');
@@ -8574,21 +8578,34 @@ function expSave(){const x=S.ex;x.date=$('#ex_date').value||ld();x.requester=$('
  const row=Object.assign({},x,{lines:ls,status:x.status||'pending',by:x.by||S.user.id});if(!row.id)delete row.id;
  hrBusy($('#ex_save'),async()=>{const r=await hrSave('expense',row);closeModal();toast('บันทึก '+(r.no||'')+' แล้ว');hrRedraw()})}
 /* view + approve / pay / reject / delete / print */
-function expView(id){const x=hrRows('expense').find(r=>r.id===id);if(!x)return;const st=x.status||'pending',inc=x.dir==='in',s=inc?['รับเงินแล้ว','st-paid']:(EXP_ST[st]||EXP_ST.pending);S.exView=id;
+function expView(id){const x=hrRows('expense').find(r=>r.id===id);if(!x)return;const st=x.status||'pending',inc=x.dir==='in',s=st==='cancelled'?EXP_ST.cancelled:inc?['รับเงินแล้ว','st-paid']:(EXP_ST[st]||EXP_ST.pending);S.exView=id;
  const acts=[];if(expCan.approve()&&st==='pending')acts.push(`<button class="btn sec ex-no" onclick="expSet('rejected')">ไม่อนุมัติ</button><button class="btn" onclick="expSet('approved')">${ic('check',15)} อนุมัติ</button>`);
  if(expCan.approve()&&st==='approved')acts.push(`<button class="btn" onclick="expSet('paid')">${ic('money',15)} บันทึกจ่ายเงินแล้ว</button>`);
  if(expCanEdit(x))acts.unshift(`<button class="btn sec" onclick="expEdit('${id}')">${ic('edit',15)} แก้ไข</button>`);
- const del=(expCan.edit()&&st==='pending')||can('masters')?`<button class="btn sec tp-del" onclick="expDel('${id}')">${ic('trash',15)} ลบ</button>`:'';
+ if(expCan.approve()&&st==='cancelled')acts.push(`<button class="btn sec" onclick="expRestore()">${ic('back',15)} คืนสถานะ</button>`);
+ if(expCan.approve()&&!expOff(x)&&(inc||st==='paid'||st==='approved'))acts.unshift(`<button class="btn sec ex-no" onclick="expCancel()">ยกเลิก</button>`);
+ const del=(expCan.edit()&&st==='pending')||expCan.approve()||can('masters')?`<button class="btn sec tp-del" onclick="expDel('${id}')">${ic('trash',15)} ลบ</button>`:'';
  modal((inc?'รายรับเงินสดย่อย ':'บันทึกค่าใช้จ่าย ')+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#0E9E7A"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ${inc?'รับจาก':'ผู้เบิก'} ${esc(x.requester||'-')}${x.vendor?' · ผู้ขาย '+esc(x.vendor):''}${x.ref?' · อ้างอิง '+esc(x.ref):''}</small></div><div class="tpd-sum"><small>${inc?'ยอดรับรวม':'ยอดรวม'}</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
   <div class="tp-tw"><table class="tp-tbl"><thead><tr><th>#</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน</th></tr></thead><tbody>${(x.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`).join('')}</tbody></table></div>
   ${x.note?`<p class="ex-note"><b>หมายเหตุ:</b> ${esc(x.note)}</p>`:''}${x.receipt?`<div class="ex-rcv"><img src="${x.receipt}" alt="ใบเสร็จ"></div>`:''}
-  <p class="sub ex-log">${x.approvedBy?`${st==='rejected'?'ไม่อนุมัติ':'อนุมัติ'}โดย ${esc(x.approvedBy)} · ${expSD(x.approvedAt)}`:''}${x.paidAt?` · จ่ายเงิน ${expSD(x.paidAt)}${x.paidBy?' โดย '+esc(x.paidBy):''}`:''}</p>
+  <p class="sub ex-log">${x.approvedBy?`${st==='rejected'?'ไม่อนุมัติ':'อนุมัติ'}โดย ${esc(x.approvedBy)} · ${expSD(x.approvedAt)}`:''}${x.paidAt?` · ${inc?'รับเงิน':'จ่ายเงิน'} ${expSD(x.paidAt)}${x.paidBy?' โดย '+esc(x.paidBy):''}`:''}</p>${st==='cancelled'?`<p class="ex-void"><b>ยกเลิกโดย ${esc(x.cancelledBy||'-')} · ${expSD(x.cancelledAt)}</b>${x.cancelReason?' — เหตุผล: '+esc(x.cancelReason):''}<br><small>ไม่นับรวมในยอดรายรับ / รายจ่าย / คงเหลือ</small></p>`:''}
   <div class="tp-factions">${del}<span style="flex:1"></span><button class="btn sec" onclick="expPrint('${id}',this)">${ic('print',15)} ${inc?'พิมพ์ใบรับเงิน':'พิมพ์'}</button>${acts.join('')}</div></div>`,{wide:true,center:true,cls:'tpd-modal'})}
 function expSet(st){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!expCan.approve())return;
  if(st==='rejected'&&!confirm('ยืนยันไม่อนุมัติรายการนี้?'))return;
  const row=Object.assign({},x,{status:st});if(st==='approved'||st==='rejected'){row.approvedBy=S.user.name;row.approvedAt=ld()}if(st==='paid'){row.paidAt=ld();row.paidBy=S.user.name}
  hrBusy(null,async()=>{await hrSave('expense',row);toast(EXP_ST[st][0]);hrRedraw();expView(x.id)})}
-function expDel(id){if(!confirm('ลบรายการนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบแล้ว');hrRedraw()})}
+/* ยกเลิก: เก็บเอกสารและเลขที่ไว้ แต่ไม่นับยอด · คืนสถานะได้ */
+function expCancel(){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!expCan.approve())return;
+ modal('ยกเลิก '+esc(x.no||''),`<p class="sub">รายการนี้จะถูกเก็บไว้พร้อมเลขที่เดิม แต่ไม่นับรวมในยอดรายรับ / รายจ่าย / คงเหลือ และกด "คืนสถานะ" ภายหลังได้</p>
+ <div class="field"><label>เหตุผลที่ยกเลิก</label><textarea id="ex_cr" rows="2" placeholder="เช่น บันทึกซ้ำ / จำนวนเงินผิด"></textarea></div>
+ <div class="tp-factions"><button class="btn sec" onclick="expView('${x.id}')">กลับ</button><span style="flex:1"></span><button class="btn ex-nobtn" id="ex_cok" onclick="expCancelOk()">ยืนยันยกเลิก</button></div>`,{center:true})}
+function expCancelOk(){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x)return;
+ const row=Object.assign({},x,{status:'cancelled',prevStatus:x.status||'pending',cancelledBy:S.user.name,cancelledAt:ld(),cancelReason:($('#ex_cr').value||'').trim()});
+ hrBusy($('#ex_cok'),async()=>{await hrSave('expense',row);toast('ยกเลิก '+(x.no||'')+' แล้ว');hrRedraw();expView(x.id)})}
+function expRestore(){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!expCan.approve())return;
+ const row=Object.assign({},x,{status:x.prevStatus||(x.dir==='in'?'paid':'pending')});delete row.prevStatus;delete row.cancelledBy;delete row.cancelledAt;delete row.cancelReason;
+ hrBusy(null,async()=>{await hrSave('expense',row);toast('คืนสถานะแล้ว');hrRedraw();expView(x.id)})}
+function expDel(id){if(!confirm('ลบรายการนี้ถาวรใช่หรือไม่? (ถ้าต้องการเก็บเอกสารไว้ ให้ใช้ "ยกเลิก" แทน)'))return;hrBusy(null,async()=>{await hrDelete('expense',id);closeModal();toast('ลบแล้ว');hrRedraw()})}
 function expPaper(x){const ls=x.lines||[],inc=x.dir==='in',tot=expTotal(x),C=TB_CUST,rows=Math.max(6,ls.length);
  const kv=(k,v)=>`<div class="ed-kv"><span>${k}</span><b>${v||'-'}</b></div>`;
  return `<article class="ed-doc"><header class="ed-h"><div class="ed-co"><div class="ed-logo">ล</div><div><div><b>ผู้${inc?'รับเงิน':'ซื้อ'} :</b> ${esc(C.name)}</div><div>${esc(C.addr)}</div><div><b>เลขที่ภาษี :</b> ${esc(C.tax)}</div><div><b>ผู้บันทึก :</b> ${esc(x.requester||'-')}</div></div></div>
@@ -8669,7 +8686,7 @@ function xbComCalc(){const b=hrN(($('#xq_base')||{}).value),p=hrN(($('#xq_pct')|
  if(b>0&&p>0){const v=Math.round(b*p)/100;$('#xq_amt').value=v.toFixed(2);if(r)r.innerHTML=`ค่าคอม = ${hrM(b)} × ${p}% = <b>${hrM(v)}</b> บาท`}else if(r)r.textContent='กรอกยอดและเปอร์เซ็นต์ ระบบคำนวณค่าคอมให้ในช่องจำนวนเงิน'}
 /* ===================== ปฏิทินค่าใช้จ่าย ===================== */
 function ecState(){return S.ecal=S.ecal||{mon:ld().slice(0,7),mode:'all',cat:'',who:'',day:''}}
-function ecLines(){const f=ecState();return xbLines().filter(r=>(f.mode==='all'||r.dir===f.mode)&&(!f.cat||r.l.cat===f.cat)&&(!f.who||(r.x.requester||'')===f.who)&&(r.x.status||'pending')!=='rejected')}
+function ecLines(){const f=ecState();return xbLines().filter(r=>(f.mode==='all'||r.dir===f.mode)&&(!f.cat||r.l.cat===f.cat)&&(!f.who||(r.x.requester||'')===f.who)&&!expOff(r.x))}
 function viewExpCal(){
  hrPage('expCal','ปฏิทินค่าใช้จ่าย',['expense','expcat','employee'],()=>{
   if(!expCan.use())return '<div class="panel"><p class="sub">บัญชีนี้ไม่มีสิทธิ์ใช้เมนูบันทึกค่าใช้จ่าย</p></div>';
