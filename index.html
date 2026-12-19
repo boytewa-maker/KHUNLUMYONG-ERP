@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-19-ly48">
+<html lang="th" data-build="2026-12-19-ly49">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2367,6 +2367,9 @@ tr.ac-on td{background:#F1F8F5}
 .xb-tbl tr.xb-void td{color:#98A2B3}.xb-tbl tr.xb-void .xb-pin,.xb-tbl tr.xb-void .xb-pout{text-decoration:line-through}
 .ex-void{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FDECEC;color:#C03935;font-size:13.5px}.ex-void small{color:#C03935;opacity:.8}
 .btn.ex-nobtn{background:#D92D20;border-color:#D92D20;color:#fff}.btn.ex-nobtn:hover{background:#C03935}
+@media(min-width:1100px){.xc-flt{flex-wrap:nowrap;gap:10px}.xc-flt .field:first-child{flex:none}.xc-flt .seg{flex-wrap:nowrap;white-space:nowrap}.xc-flt .seg button{white-space:nowrap}.xc-flt select{min-width:0;width:128px}.xc-flt>.btn{padding-left:12px;padding-right:12px}.xc-flt>.btn{white-space:nowrap;flex:none}}
+.xc-top{flex-wrap:wrap;row-gap:0}.xc-top b{font-size:12.5px;white-space:nowrap;margin-left:auto}
+.xc-dash{margin-bottom:14px}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -3220,7 +3223,6 @@ const NAV=[
  ['topsView','hrTopsBuy','docs','บิลเงินสด'],
  ['topsView','hrTopsStock','box','สินค้าคงคลัง'],
  ['การเงินและค่าใช้จ่าย'],
- ['expEdit','expense','money','บันทึกค่าใช้จ่าย'],
  ['expEdit','expCal','list','ปฏิทินค่าใช้จ่าย'],
  ['บุคลากร'],
  ['hr','hrOrg','dash','Dashboard องค์กร'],
@@ -3808,7 +3810,7 @@ const ACC_MAP={
 
  hrEmployees:{base:['hr']},hrDispatch:{base:['hr']},hrPayroll:{base:['hrPay']},hrOrg:{base:['hr']},
  hrSales:{base:['salesView'],subs:[['salesEdit','บันทึกการขาย / ออกเอกสารขาย']]},
- hrTopsDash:{base:['topsView']},expense:{base:['expEdit'],subs:[['expApprove','อนุมัติ / บันทึกจ่ายเงิน']]},expCal:{base:['expEdit']},hrCard:{base:['hr']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
+ hrTopsDash:{base:['topsView']},expCal:{base:['expEdit'],subs:[['expApprove','อนุมัติ / บันทึกจ่ายเงิน']]},hrCard:{base:['hr']},hrTopsBuy:{base:['topsView'],subs:[['topsEdit','แก้ไขราคา / ข้อมูลบิลเงินสด']]},hrTopsStock:{base:['topsView']},
  costHistory:{base:['pcView']},
  hrTops:{base:['topsView'],subs:[['topsEdit','บันทึก / แก้ไข / ลบบิล']]},
  hrDocs:{base:['hr']}};
@@ -8329,7 +8331,7 @@ const ACT_SRC={
  adjust:{docs:'ADJUST',audit:['counts']},transfer:{docs:'TRANSFER'},
  suppliers:{audit:['suppliers']},purchaseOrders:{audit:['pos']},
  hrTops:{hr:['topspo','topsbranch']},hrTopsBuy:{hr:['topsbuy']},
- expense:{hr:['expense','expcat']},
+ expCal:{hr:['expense','expcat']},
  hrEmployees:{hr:['employee']},hrOrg:{hr:['holiday','leave']},hrDispatch:{hr:['dispatch']},hrPayroll:{hr:['payslip']},
  jobs:{audit:['jobs']},hrDocs:{hr:['sale','customer']},
  costEditor:{audit:['products'],pc:true},
@@ -8499,10 +8501,34 @@ function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.r
  const row={date,requester:who,lines:[Object.assign({cat:v[0],item:v[1],desc,amount:amt},com&&com.base&&com.pct?com:{})],note:'',by:S.user.id};
  if(d==='in'){Object.assign(row,{dir:'in',status:'paid',paidAt:date,paidBy:S.user.name})}
  else if(expCan.approve())Object.assign(row,{status:'paid',approvedBy:S.user.name,approvedAt:date,paidAt:date,paidBy:S.user.name});else row.status='pending';
- hrBusy($('#xq_save'),async()=>{const r=await hrSave('expense',row);toast('บันทึก '+(r.no||'')+' แล้ว');closeModal();S.exf.mon=date.slice(0,7);hrRedraw()})}
+ hrBusy($('#xq_save'),async()=>{const r=await hrSave('expense',row);toast('บันทึก '+(r.no||'')+' แล้ว');closeModal();S.exf.mon=date.slice(0,7);if(S.ecal)S.ecal.mon=date.slice(0,7);hrRedraw()})}
 /* income category is created once, for accounts that can approve */
 function xbSeed(){if(S.xbSeeded||!expCan.approve()||!hrRows('expcat').length||hrRows('expcat').some(c=>c.dir==='in'))return;S.xbSeeded=1;
  hrSave('expcat',{name:'รับเงินเติมเงินสดย่อย',items:['รับเงินสดจากผู้บริหาร','รับเงินโอนเข้า'],dir:'in',order:99,active:true}).then(()=>hrRedraw()).catch(e=>toast(e.message,'err'))}
+/* แดชบอร์ด (ยอดคงเหลือ / รายรับ / รายจ่าย / กราฟหมวด / แนวโน้ม 6 เดือน) ของเดือน m — ใช้บนหน้าปฏิทินค่าใช้จ่าย */
+function xbDash(m){if(!document.getElementById('exKpi'))return;const all=xbLines();
+ const inM=a=>a.filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100;
+ const ok=all.filter(r=>r.ok),before=ok.filter(r=>r.date.slice(0,7)<m),carry=sum(before.filter(r=>r.dir==='in'))-sum(before.filter(r=>r.dir==='out'));
+ const mIn=inM(ok).filter(r=>r.dir==='in'),mOut=inM(ok).filter(r=>r.dir==='out'),pend=inM(all).filter(r=>!r.ok&&!expOff(r.x));
+ const bal=carry+sum(mIn)-sum(mOut),ml=xbMonL(m);
+ const card=(icon,l,v,s,col)=>`<div class="tp-stat xb-k ${col}"><span class="tp-sico">${ic(icon,20)}</span><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v} <small>บาท</small></div><div class="tp-stat-s">${s}</div></div></div>`;
+ const k=document.getElementById('exKpi');if(k)k.innerHTML=`<div class="tp-stats xb-stats3">${card('money','ยอดคงเหลือ',hrM(bal),carry?`ยอดยกมา ${hrM(carry)} บาท`:ml,'k-bal')}${card('in','รายรับ',hrM(sum(mIn)),`${mIn.length} รายการ · ${ml}`,'k-in')}${card('out','รายจ่าย',hrM(sum(mOut)),`${mOut.length} รายการ · ${ml}${pend.length?` · รออนุมัติ / รอจ่าย ${hrM(sum(pend))}`:''}`,'k-out')}</div>`;
+ /* donut: this month's expenses by category */
+ const byCat=a=>{const g={};a.forEach(r=>{const c=r.l.cat||'ไม่ระบุหมวด';g[c]=g[c]||{n:0,v:0};g[c].n++;g[c].v+=r.amt});return Object.entries(g).sort((x,y)=>y[1].v-x[1].v)};
+ const oc=byCat(mOut),tot=sum(mOut);let top=oc.slice(0,6);if(oc.length>6)top.push([`อื่น ๆ (${oc.length-6} หมวด)`,oc.slice(6).reduce((s,x)=>({n:s.n+x[1].n,v:s.v+x[1].v}),{n:0,v:0})]);
+ const dm=document.getElementById('xbDonutM');if(dm)dm.textContent='('+ml+')';
+ const dn=document.getElementById('xbDonut');if(dn){let a0=-Math.PI/2;const R=62,r0=40,arc=(v,i)=>{if(!tot)return '';const a1=a0+v/tot*Math.PI*2,large=a1-a0>Math.PI?1:0,p=(a,rr)=>[70+rr*Math.cos(a),70+rr*Math.sin(a)].map(n=>n.toFixed(2)).join(' ');
+   const d=v>=tot?`M${p(-Math.PI/2,R)}A${R} ${R} 0 1 1 ${p(Math.PI*1.5-0.0001,R)}L${p(Math.PI*1.5-0.0001,r0)}A${r0} ${r0} 0 1 0 ${p(-Math.PI/2,r0)}Z`:`M${p(a0,R)}A${R} ${R} 0 ${large} 1 ${p(a1,R)}L${p(a1,r0)}A${r0} ${r0} 0 ${large} 0 ${p(a0,r0)}Z`;a0=a1;return `<path d="${d}" fill="${XB_COL[i%XB_COL.length]}"/>`};
+  dn.innerHTML=tot?`<div class="xb-donut"><svg viewBox="0 0 140 140" role="img" aria-label="สัดส่วนรายจ่ายตามหมวด">${top.map((c,i)=>arc(c[1].v,i)).join('')}<text x="70" y="69" text-anchor="middle" class="xb-dv">${hrM(tot)}</text><text x="70" y="84" text-anchor="middle" class="xb-ds">บาท</text></svg>
+   <div class="xb-leg">${top.map((c,i)=>`<div><i style="background:${XB_COL[i%XB_COL.length]}"></i><span>${esc(c[0])}</span><em>${(c[1].v/tot*100).toFixed(1)}%</em><b>${hrM(c[1].v)}</b></div>`).join('')}<div class="xb-legt"><span>รวมรายจ่าย</span><b>${hrM(tot)}</b></div></div></div>`:'<p class="sub xb-empty">ยังไม่มีรายจ่ายที่จ่ายแล้วในเดือนนี้</p>'}
+ /* bars: last 6 months of expenses */
+ const ms=[...Array(6)].map((_,i)=>xbAddM(m,i-5)),vs=ms.map(mm=>sum(ok.filter(r=>r.dir==='out'&&r.date.slice(0,7)===mm)));
+ 
+ const bx=document.getElementById('xbBars');if(bx){const mx=Math.max(...vs,1);
+  const nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(mx))),s=[1,2,2.5,5,10].find(s=>s*p*4>=mx)*p;return s})(),top4=nice*4,W=560,H=230,L=44,B=200,bw=(W-L-10)/6;
+  bx.innerHTML=`<svg class="xb-bar" viewBox="0 0 ${W} ${H+14}" role="img" aria-label="รายจ่าย 6 เดือนล่าสุด">${[0,1,2,3,4].map(i=>{const y=B-(B-20)*i/4;return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" class="xb-grid"/><text x="${L-6}" y="${y+4}" text-anchor="end" class="xb-ax">${i?(nice*i>=1000?(nice*i/1000)+'K':nice*i):0}</text>`}).join('')}
+   ${vs.map((v,i)=>{const h=(B-20)*v/top4,x=L+i*bw+bw*.18,w=bw*.64,cur=i===5;return `<rect x="${x}" y="${B-h}" width="${w}" height="${Math.max(h,v?2:0)}" rx="5" class="${cur?'xb-b1':'xb-b0'}"/>${v?`<text x="${x+w/2}" y="${B-h-7}" text-anchor="middle" class="xb-bv ${cur?'on':''}">${Math.round(v).toLocaleString('th-TH')}</text>`:''}<text x="${x+w/2}" y="${B+20}" text-anchor="middle" class="xb-ax ${cur?'on':''}">${xbMonS(ms[i])}</text>`}).join('')}</svg>`}
+}
 function expPaint(){const el=document.getElementById('exList');if(!el)return;const f=xbState(),m=f.mon,all=xbLines();
  const inM=a=>a.filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100;
  const ok=all.filter(r=>r.ok),before=ok.filter(r=>r.date.slice(0,7)<m),carry=sum(before.filter(r=>r.dir==='in'))-sum(before.filter(r=>r.dir==='out'));
@@ -8695,8 +8721,11 @@ function viewExpCal(){
   <div class="panel xc-flt"><div class="field"><label>โหมดปฏิทิน</label><div class="seg">${[['all','ทั้งหมด'],['in','รายรับ'],['out','รายจ่าย']].map(m=>`<button class="${f.mode===m[0]?'on':''}" onclick="S.ecal.mode='${m[0]}';hrRedraw()">${m[1]}</button>`).join('')}</div></div>
    <div class="field"><label for="ec_cat">หมวด</label><select id="ec_cat" onchange="S.ecal.cat=this.value;ecPaint()"><option value="">ทุกหมวด</option>${cats.map(c=>`<option ${f.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
    <div class="field"><label for="ec_who">ผู้เบิก / รับจาก</label><select id="ec_who" onchange="S.ecal.who=this.value;ecPaint()"><option value="">ทุกคน</option>${whos.map(c=>`<option ${f.who===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
-   <span style="flex:1"></span><button class="btn sec" onclick="S.ecal=null;hrRedraw()">ล้างตัวกรอง</button>${expCan.edit()?`<button class="btn" onclick="xbQuickOpen()">${ic('plus',15)} บันทึกรายการ</button>`:''}</div>
-  <div class="xc-wrap"><div class="xc-main"><div class="panel"><div class="xc-sumh"><h3 class="xb-h" id="ecTitle"></h3></div><div class="tp-stats tp-stats4" id="ecKpi"></div></div>
+   <span style="flex:1"></span><button class="btn sec" onclick="S.ecal=null;hrRedraw()" title="ล้างตัวกรอง">ล้าง</button>${expCan.edit()?`<button class="btn sec" title="จัดการหมวดและรายการ" onclick="expCatManage()">${ic('layers',15)} หมวด</button>`:''}<button class="btn sec" onclick="xbState();S.exf.mon=ecState().mon;xbXlsx()">${ic('dl',15)} Excel</button>${expCan.edit()?`<button class="btn" onclick="xbQuickOpen()">${ic('plus',15)} บันทึกรายการ</button>`:''}</div>
+  <div class="xb xc-dash"><div id="exKpi"></div>
+  <div class="xb-charts" id="xbCharts"><section class="xb-card" id="xbDonutC"><h3 class="xb-h">รายจ่ายตามหมวดหมู่ <small id="xbDonutM"></small></h3><div id="xbDonut"></div></section>
+   <section class="xb-card"><h3 class="xb-h">แนวโน้มรายจ่าย 6 เดือนล่าสุด</h3><div id="xbBars"></div></section></div></div>
+  <div class="xc-wrap"><div class="xc-main">
    <div class="panel xc-calp"><div class="xc-nav"><button class="btn sec od-arr" aria-label="เดือนก่อน" onclick="ecMove(-1)">‹</button><b id="ecMon"></b><button class="btn sec od-arr" aria-label="เดือนถัดไป" onclick="ecMove(1)">›</button><button class="btn sec" onclick="S.ecal.mon=ld().slice(0,7);S.ecal.day='';ecPaint()">เดือนนี้</button></div>
     <div class="xc-grid xc-dow">${OD_DOW.map((x,i)=>`<div class="${i===0||i===6?'od-we':''}">${x}</div>`).join('')}</div><div class="xc-grid" id="ecCal"></div></div></div>
   <aside class="xc-side"><div class="panel"><h3 class="xb-h" id="ecWkT"></h3><div id="ecWeek"></div></div><div class="panel" id="ecDay"></div></aside></div></div>`};
@@ -8706,10 +8735,10 @@ function ecMove(k){const f=ecState();f.mon=xbAddM(f.mon,k);f.day='';ecPaint()}
 function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;const f=ecState(),m=f.mon,[y,mm]=m.split('-').map(Number),dim=new Date(Date.UTC(y,mm,0)).getUTCDate(),start=new Date(Date.UTC(y,mm-1,1)).getUTCDay(),today=ld(),ml=xbMonL(m);
  const ls=ecLines().filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100,by={};ls.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
  const inn=ls.filter(r=>r.dir==='in'),out=ls.filter(r=>r.dir==='out'&&r.ok),pend=ls.filter(r=>r.dir==='out'&&!r.ok);
- $('#ecTitle').innerHTML=`สรุปยอดทั้งเดือน ${ml}`;$('#ecMon').textContent=ml;
+ $('#ecMon').textContent=ml;xbDash(m);
  const card=(c,l,v,s,bar)=>`<div class="tp-stat xb-k ${c}"><div class="tp-stxt"><div class="tp-stat-l">${l}</div><div class="tp-stat-v">${v} <small>บาท</small></div><div class="tp-stat-s">${s}</div>${bar!=null?`<div class="xc-bar"><span style="width:${Math.min(100,bar)}%"></span></div>`:''}</div></div>`;
  const tIn=sum(inn),tOut=sum(out),tP=sum(pend);
- $('#ecKpi').innerHTML=card('k-in','รายรับ',hrM(tIn),`${inn.length} รายการ`)+card('k-out','รายจ่าย (จ่ายแล้ว)',hrM(tOut),`${out.length} รายการ`,tIn?tOut/tIn*100:null)+card('k-p','รออนุมัติ / รอจ่าย',hrM(tP),`${pend.length} รายการ · ยังไม่ตัดยอด`)+card('k-bal',tIn-tOut>=0?'รับ − จ่าย':'รับ − จ่าย (ติดลบ)',(tIn-tOut>=0?'+':'')+hrM(tIn-tOut),'สุทธิของเดือนนี้ (เฉพาะที่เกิดขึ้นจริง)');
+ if($('#ecKpi'))$('#ecKpi').innerHTML=card('k-in','รายรับ',hrM(tIn),`${inn.length} รายการ`)+card('k-out','รายจ่าย (จ่ายแล้ว)',hrM(tOut),`${out.length} รายการ`,tIn?tOut/tIn*100:null)+card('k-p','รออนุมัติ / รอจ่าย',hrM(tP),`${pend.length} รายการ · ยังไม่ตัดยอด`)+card('k-bal',tIn-tOut>=0?'รับ − จ่าย':'รับ − จ่าย (ติดลบ)',(tIn-tOut>=0?'+':'')+hrM(tIn-tOut),'สุทธิของเดือนนี้ (เฉพาะที่เกิดขึ้นจริง)');
  let h='';for(let i=0;i<start;i++)h+='<div class="xc-c xc-empty"></div>';
  for(let d=1;d<=dim;d++){const iso=`${m}-${String(d).padStart(2,'0')}`,a=by[iso]||[],i1=sum(a.filter(r=>r.dir==='in')),o1=sum(a.filter(r=>r.dir==='out'&&r.ok)),p1=sum(a.filter(r=>r.dir==='out'&&!r.ok)),net=i1-o1,dow=(start+d-1)%7;
   h+=`<div role="button" tabindex="0" class="xc-c ${iso===today?'xc-today':''} ${f.day===iso?'xc-sel':''} ${dow===0||dow===6?'od-we':''}" onclick="S.ecal.day='${iso}';ecPaint()" onkeydown="if(event.key==='Enter'){S.ecal.day='${iso}';ecPaint()}"><div class="xc-top"><span class="xc-d">${d}</span>${i1||o1?`<b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${hrM(net)}</b>`:''}</div>
@@ -8726,6 +8755,7 @@ function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;con
   ${dl.length?dl.map(r=>{const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<button class="xc-it" onclick="expView('${r.x.id}')"><span class="xc-ia ${r.dir}">${r.dir==='in'?'↗':'↘'}</span><span class="xc-ix"><b>${esc(r.l.item||r.l.cat||'-')}</b><small>${esc(r.x.no||'')} · ${esc(r.x.requester||'-')} · <span class="ex-st ${st[1]}">${st[0]}</span></small></span><b class="${r.dir==='in'?'pos':(r.ok?'neg':'pend')}">${r.dir==='in'?'+':'−'}${hrM(r.amt)}</b></button>`}).join(''):'<p class="sub xc-none">ไม่มีรายการในวันนี้</p>'}`
   :'<h3 class="xb-h">เลือกวันในปฏิทิน</h3><p class="sub xc-none">กดที่วันในปฏิทิน เพื่อดูรายการของวันนั้น</p>'}
 HR_VIEWS.expCal=viewExpCal;
+HR_VIEWS.expense=()=>{location.replace('#expCal')}; // หน้า บันทึกค่าใช้จ่าย เดิม รวมเข้าปฏิทินค่าใช้จ่ายแล้ว
 
 /* ===================== สมาชิก / บัญชีผู้ใช้งาน (on the access-control page) ===================== */
 function acMembersHtml(chosen){
