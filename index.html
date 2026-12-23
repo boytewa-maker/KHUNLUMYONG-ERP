@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-19-ly49">
+<html lang="th" data-build="2026-12-23-ly50">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1820,6 +1820,9 @@ tr.ac-on td{background:#F1F8F5}
 .od-dt.hol{background:#FBE9E8;color:#C03935}.od-dt.lv{background:#E8921B;color:#fff}.od-dt.lvp{background:#FFF8EC;color:#9A5B0C;border:1.5px solid #E8921B}
 .od-ix b{display:block}.od-ix small{color:#718096;font-size:12.5px}.od-none{text-align:center;padding:18px}
 @media(max-width:1000px){.od-body{grid-template-columns:1fr}.od-c{min-height:52px}.od-t{display:none}}
+.od-n{font-size:10.5px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#667085;font-style:italic}
+.od-ln{display:block;color:#4A5568!important;margin-top:2px;white-space:normal}
+@media(max-width:1000px){.od-n{display:none}}
 /* ---------- ใบ PO Tops (layout mirrors the original สมุดบิลเงินสด page) ---------- */
 .tp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .tp-stat{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--ui-line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(23,43,54,.04),0 6px 20px rgba(23,43,54,.05);min-width:0}
@@ -6886,14 +6889,14 @@ function viewHrEmployees(){
   const q=(S.hrq||'').toLowerCase(),st=S.hrst||'active';
   let rows=hrRows('employee').filter(e=>(st==='all'||(st==='active')===(e.status!=='resigned'))&&(!q||(hrFullName(e)+' '+(e.code||'')+' '+(e.position||'')+' '+(e.dept||'')+' '+(e.nick||'')).toLowerCase().includes(q)));
   rows.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
-  const act=hrActive(),monthly=act.filter(e=>e.type!=='daily').reduce((s,e)=>s+hrN(e.pay),0);
+  const act=hrActive(),monthly=act.filter(e=>e.type!=='daily').reduce((s,e)=>s+hrN(e.pay),0),dailyE=act.filter(e=>e.type==='daily'),daily=dailyE.reduce((s,e)=>s+hrN(e.pay),0);
   const tr=rows.map(e=>`<tr class="tp-click" tabindex="0" title="คลิกเพื่อแก้ไข" onclick="if(!event.target.closest('button'))hrEmpEdit('${e.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)hrEmpEdit('${e.id}')"><td><b>${esc(e.code||'-')}</b></td><td><b>${esc(hrFullName(e))}</b>${e.nick?`<br><small class="sub">(${esc(e.nick)})</small>`:''}</td><td>${esc(e.position||'-')}</td><td class="hr-copt">${esc(e.dept||'-')}</td><td class="hr-copt">${esc(e.phone||'-')}</td><td class="hr-copt">${dTH(e.start)||'-'}</td><td class="num">${e.pay?fm2(e.pay)+'<br><small class="sub">'+(e.type==='daily'?'ต่อวัน':'ต่อเดือน')+'</small>':'-'}</td><td>${e.status==='resigned'?hrPill('ลาออก','r'):hrPill('ทำงานอยู่','g')}</td>
    <td class="hr-act"><button class="btn sm sec" onclick="hrEmpDocs('${e.id}')">${ic('docs',15)} เอกสาร</button></td></tr>`).join('');
   return `<datalist id="hr_pos_list">${[...new Set(hrRows('employee').map(e=>e.position).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="hr_dept_list">${[...new Set(hrRows('employee').map(e=>e.dept).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="hr_bank_list">${HR_BANKS.map(x=>`<option value="${x}">`).join('')}</datalist>
   <div class="grid3"><div class="kpi blu"><div class="h"><span class="ico">${ic('job')}</span>พนักงานที่ทำงานอยู่</div><div class="n">${act.length}</div><div class="s">ทั้งหมด ${hrRows('employee').length} คน (รวมลาออก)</div></div>
-  <div class="kpi grn"><div class="h"><span class="ico">${ic('money')}</span>เงินเดือนรายเดือนรวม</div><div class="n money">${fm(monthly)}</div><div class="s">เฉพาะพนักงานรายเดือนที่ทำงานอยู่</div></div>
+  <div class="kpi grn"><div class="h"><span class="ico">${ic('money')}</span>เงินเดือน / ค่าจ้างรวม</div><div class="n money">${fm(monthly+daily)}</div><div class="s">รายเดือน ${fm(monthly)}${dailyE.length?` + รายวัน ${fm(daily)}/วัน (${dailyE.length} คน)`:''} · พนักงานที่ทำงานอยู่</div></div>
   <div class="kpi yel"><div class="h"><span class="ico">${ic('truck')}</span>พนักงานรายวัน</div><div class="n">${act.filter(e=>e.type==='daily').length}</div><div class="s">คน</div></div></div>
   ${S.hrView==='org'?hrOrgPanel(hrVSeg()):`<div class="panel"><div class="hr-bar">${hrVSeg()}<input class="hr-search" placeholder="ค้นหา ชื่อ / รหัส / ตำแหน่ง / แผนก" value="${esc(S.hrq||'')}" oninput="S.hrq=this.value;clearTimeout(S._hrT);S._hrT=setTimeout(()=>{hrRedraw();const i=document.querySelector('.hr-search');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)">
    <div class="hr-chips">${[['active','ทำงานอยู่'],['resigned','ลาออก'],['all','ทั้งหมด']].map(c=>`<button class="chip ${st===c[0]?'on':''}" onclick="S.hrst='${c[0]}';hrRedraw()">${c[1]}</button>`).join('')}</div>
@@ -7118,8 +7121,8 @@ const OD_DOW=['อา','จ','อ','พ','พฤ','ศ','ส'];
 const odIso=d=>d.toISOString().slice(0,10);
 function odDays(a,b){const out=[];if(!a)return out;let d=new Date(a+'T00:00:00Z');const e=new Date((b&&b>=a?b:a)+'T00:00:00Z');for(let i=0;d<=e&&i<370;i++){out.push(odIso(d));d.setUTCDate(d.getUTCDate()+1)}return out}
 function odEvents(mon){const ev={},add=(d,x)=>{if(d.slice(0,7)===mon)(ev[d]=ev[d]||[]).push(x)};
- hrRows('holiday').forEach(h=>add(String(h.date||''),{k:'hol',id:h.id,t:h.name||'วันหยุดบริษัท'}));
- hrRows('leave').filter(l=>l.status!=='rejected').forEach(l=>{const e=hrEmp(l.empId),n=e?(e.nick||e.first||hrFullName(e)):(l.empName||'?');odDays(l.from,l.to).forEach(d=>add(d,{k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${n} · ${l.type||'ลา'}`,l}))});
+ hrRows('holiday').forEach(h=>add(String(h.date||''),{k:'hol',id:h.id,t:h.name||'วันหยุดบริษัท',n:h.note||''}));
+ hrRows('leave').filter(l=>l.status!=='rejected').forEach(l=>{const e=hrEmp(l.empId),n=e?(e.nick||e.first||hrFullName(e)):(l.empName||'?');odDays(l.from,l.to).forEach(d=>add(d,{k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${n} · ${l.type||'ลา'}`,n:l.note||'',l}))});
  return ev}
 function viewHrOrg(){
  hrPage('hrOrg','Dashboard องค์กร',['employee','holiday','leave'],()=>{
@@ -7129,11 +7132,11 @@ function viewHrOrg(){
    lvs=hrRows('leave').filter(l=>l.status!=='rejected'&&odDays(l.from,l.to).some(d=>d.slice(0,7)===mon)),lvDays=Object.values(ev).reduce((s,a)=>s+a.filter(x=>x.k!=='hol').length,0);
   let cells='';for(let i=0;i<start;i++)cells+='<div class="od-c od-empty"></div>';
   for(let d=1;d<=dim;d++){const iso=`${mon}-${String(d).padStart(2,'0')}`,es=ev[iso]||[],h=es.find(x=>x.k==='hol'),lv=es.filter(x=>x.k!=='hol'),dow=(start+d-1)%7;
-   cells+=`<button class="od-c ${h?'od-hol':''} ${lv.length?(lv.some(x=>x.k==='lv')?'od-lv':'od-lvp'):''} ${iso===today?'od-today':''} ${dow===0||dow===6?'od-we':''}" onclick="odDay('${iso}')">${iso===today?'<small class="od-tag">วันนี้</small>':''}<b>${d}</b>${h?`<span class="od-t">${esc(h.t)}</span>`:''}${lv.length?`<span class="od-t">${esc(lv[0].t)}${lv.length>1?` +${lv.length-1}`:''}</span>`:''}</button>`}
-  const items=[...hol.map(x=>({d:x.date,k:'hol',id:x.id,t:x.name||'วันหยุดบริษัท',s:'วันหยุดบริษัท'})),
-   ...lvs.map(l=>{const e=hrEmp(l.empId);return {d:l.from<`${mon}-01`?`${mon}-01`:l.from,k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${l.type||'ลา'} · ${e?hrFullName(e):(l.empName||'-')}`,s:`วันลาพนักงาน${l.to&&l.to!==l.from?` · ${dTH(l.from)} – ${dTH(l.to)}`:''} (${(LV_ST[l.status]||LV_ST.pending)[0]})`}})].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+   cells+=`<button class="od-c ${h?'od-hol':''} ${lv.length?(lv.some(x=>x.k==='lv')?'od-lv':'od-lvp'):''} ${iso===today?'od-today':''} ${dow===0||dow===6?'od-we':''}" onclick="odDay('${iso}')">${iso===today?'<small class="od-tag">วันนี้</small>':''}<b>${d}</b>${h?`<span class="od-t">${esc(h.t)}</span>${h.n?`<span class="od-n" title="${esc(h.n)}">${esc(h.n)}</span>`:''}`:''}${lv.length?`<span class="od-t">${esc(lv[0].t)}${lv.length>1?` +${lv.length-1}`:''}</span>${lv[0].n?`<span class="od-n" title="${esc(lv[0].n)}">${esc(lv[0].n)}</span>`:''}`:''}</button>`}
+  const items=[...hol.map(x=>({d:x.date,k:'hol',id:x.id,t:x.name||'วันหยุดบริษัท',s:'วันหยุดบริษัท',n:x.note||''})),
+   ...lvs.map(l=>{const e=hrEmp(l.empId);return {d:l.from<`${mon}-01`?`${mon}-01`:l.from,k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${l.type||'ลา'} · ${e?hrFullName(e):(l.empName||'-')}`,s:`วันลาพนักงาน${l.to&&l.to!==l.from?` · ${dTH(l.from)} – ${dTH(l.to)}`:''} (${(LV_ST[l.status]||LV_ST.pending)[0]})`,n:l.note||''}})].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
   const mL=new Date(Date.UTC(y,m-1,1)).toLocaleDateString('th-TH',{month:'long',year:'numeric',timeZone:'UTC'});
-  const it=x=>{const dt=new Date(x.d+'T00:00:00Z');return `<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${dt.getUTCDate()}</b><small>${OD_DOW[dt.getUTCDay()]}</small></span><span class="od-ix"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`};
+  const it=x=>{const dt=new Date(x.d+'T00:00:00Z');return `<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${dt.getUTCDate()}</b><small>${OD_DOW[dt.getUTCDay()]}</small></span><span class="od-ix"><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${x.n?`<small class="od-ln">หมายเหตุ: ${esc(x.n)}</small>`:''}</span></button>`};
   return {body:`<div class="panel od"><div class="od-head"><div><h2>${mL}</h2><p class="sub">ปฏิทินวันหยุดบริษัทและวันลาพนักงาน</p></div>
    <div class="od-nav"><button class="btn sec" onclick="odAdd('hol')">${ic('plus',15)} วันหยุดบริษัท</button><button class="btn" onclick="odAdd('lv')">${ic('plus',15)} บันทึกวันลา</button><button class="btn sec" onclick="S.odMon='';hrRedraw()">วันนี้</button><button class="btn sec od-arr" aria-label="เดือนก่อน" onclick="odMove(-1)">‹</button><button class="btn sec od-arr" aria-label="เดือนถัดไป" onclick="odMove(1)">›</button></div></div>
    <div class="od-body"><div><div class="od-grid od-dow">${OD_DOW.map((x,i)=>`<div class="${i===0||i===6?'od-we':''}">${x}</div>`).join('')}</div><div class="od-grid">${cells}</div>
@@ -7144,9 +7147,9 @@ function viewHrOrg(){
 }
 function odMove(k){const [y,m]=(S.odMon||ld().slice(0,7)).split('-').map(Number);S.odMon=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7);hrRedraw()}
 function odDay(iso){const es=odEvents(iso.slice(0,7))[iso]||[];
- modal(new Date(iso+'T00:00:00Z').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),`${es.length?`<div class="od-list">${es.map(x=>`<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${+iso.slice(8)}</b></span><span class="od-ix"><b>${esc(x.t)}</b><small>${x.k==='hol'?'วันหยุดบริษัท':(LV_ST[x.l.status]||LV_ST.pending)[0]}</small></span></button>`).join('')}</div>`:'<p class="sub">ยังไม่มีรายการในวันนี้</p>'}
+ modal(new Date(iso+'T00:00:00Z').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),`${es.length?`<div class="od-list">${es.map(x=>`<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${+iso.slice(8)}</b></span><span class="od-ix"><b>${esc(x.t)}</b><small>${x.k==='hol'?'วันหยุดบริษัท':(LV_ST[x.l.status]||LV_ST.pending)[0]}</small>${x.n?`<small class="od-ln">หมายเหตุ: ${esc(x.n)}</small>`:''}</span></button>`).join('')}</div>`:'<p class="sub">ยังไม่มีรายการในวันนี้</p>'}
  ${hrCan.hr()?`<div class="btns" style="margin-top:14px"><button class="btn sec" onclick="odAdd('hol','${iso}')">${ic('plus',15)} วันหยุดบริษัท</button><button class="btn" onclick="odAdd('lv','${iso}')">${ic('plus',15)} บันทึกวันลา</button></div>`:''}`,{center:true})}
-const OD_HOL_F=[{k:'date',l:'วันที่',t:'date',req:1},{k:'name',l:'ชื่อวันหยุด',req:1,ph:'เช่น วันพ่อแห่งชาติ',max:80}];
+const OD_HOL_F=[{k:'date',l:'วันที่',t:'date',req:1},{k:'name',l:'ชื่อวันหยุด',req:1,ph:'เช่น วันพ่อแห่งชาติ',max:80},{k:'note',l:'หมายเหตุ',max:200}];
 const odLvF=()=>[{k:'empId',l:'พนักงาน',t:'select',req:1,opts:[['','— เลือกพนักงาน —'],...hrActive().map(e=>[e.id,`${e.code||''} ${hrFullName(e)}`])]},{k:'type',l:'ประเภทการลา',t:'select',opts:LV_TYPES},
  {k:'from',l:'ตั้งแต่วันที่',t:'date',req:1},{k:'to',l:'ถึงวันที่',t:'date'},{k:'status',l:'สถานะ',t:'select',opts:Object.entries(LV_ST).map(([k,v])=>[k,v[0]])},{k:'note',l:'หมายเหตุ',max:200}];
 const odBtns=kind=>`<div class="btns"><button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="od_save" onclick="odSave('${kind}')">บันทึก</button></div>`;
