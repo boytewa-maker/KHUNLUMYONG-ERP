@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-23-ly50">
+<html lang="th" data-build="2026-12-25-ly51">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2373,6 +2373,7 @@ tr.ac-on td{background:#F1F8F5}
 @media(min-width:1100px){.xc-flt{flex-wrap:nowrap;gap:10px}.xc-flt .field:first-child{flex:none}.xc-flt .seg{flex-wrap:nowrap;white-space:nowrap}.xc-flt .seg button{white-space:nowrap}.xc-flt select{min-width:0;width:128px}.xc-flt>.btn{padding-left:12px;padding-right:12px}.xc-flt>.btn{white-space:nowrap;flex:none}}
 .xc-top{flex-wrap:wrap;row-gap:0}.xc-top b{font-size:12.5px;white-space:nowrap;margin-left:auto}
 .xc-dash{margin-bottom:14px}
+.tp-row.tp-new input{background:#E6F6EF;border-color:#0E9E7A;transition:background .4s}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -7543,7 +7544,10 @@ function tpBranchPick(v){
  S.tp.items=[];tpRowsDraw(); // same as the original: switching branch starts the item list fresh
 }
 function tpChipsDraw(){const el=$('#tpChips');if(el)el.innerHTML=tpKnownItems().map(n=>`<button type="button" class="tp-chip" data-n="${esc(n)}" onclick="tpChip(this.dataset.n)">${esc(n)}</button>`).join('')}
-function tpChip(n){const p=tpPrices();S.tp.items.push({qty:'',name:n,unitPrice:p[n]!=null?p[n]:''});tpRowsDraw();const qs=document.querySelectorAll('#tpRows .tp-q');qs.length&&qs[qs.length-1].focus()}
+function tpChip(n){const p=tpPrices(),sc=[document.scrollingElement,...document.querySelectorAll('.modal,.modal-body,main,.main,#app')].filter(Boolean).map(e=>[e,e.scrollTop]);
+ S.tp.items.push({qty:'',name:n,unitPrice:p[n]!=null?p[n]:''});tpRowsDraw();
+ const qs=document.querySelectorAll('#tpRows .tp-q'),q=qs[qs.length-1];const rw=q&&q.closest('.tp-row');if(rw){rw.classList.add('tp-new');setTimeout(()=>rw.classList.remove('tp-new'),1400)}
+ sc.forEach(([e,t])=>{e.scrollTop=t});requestAnimationFrame(()=>sc.forEach(([e,t])=>{e.scrollTop=t}))} // กดชื่อสินค้าแล้วหน้าจออยู่ที่เดิม
 function tpAddRow(){S.tp.items.push({qty:'',name:'',unitPrice:''});tpRowsDraw();const ns=document.querySelectorAll('#tpRows .tp-q');ns.length&&ns[ns.length-1].focus()}
 function tpRowsDraw(){
  const el=$('#tpRows');if(!el)return;
