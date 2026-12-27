@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-28-ly53">
+<html lang="th" data-build="2026-12-28-ly54">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2377,6 +2377,7 @@ tr.ac-on td{background:#F1F8F5}
 .wg-warn{display:grid;gap:4px;background:#FFF8E1;border:1px solid #F2C94C;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;color:#5F4300}.wg-warn b{font-size:14px}.wg-warn .btn{justify-self:start;margin-top:4px}
 .wg-sum,.wg-r{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #E2EAE7}.wg-sum{border-bottom:0;font-weight:600}.wg-r span{color:#667085}.wg-r b{text-align:right}.wg-r.neg b{color:#C03935}.wg-r.tot{border-bottom:0;font-size:17px}.wg-r.tot b{color:#087660}.wg-note{font-size:12px;margin:0}
 .wg-hint:empty{display:none}.wg-hint{display:grid;gap:2px;background:#EEF8F4;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}.wg-hint small{color:#667085}
+.wg-of{margin:-6px 0 10px;font-size:12.5px}.wg-next{background:#F7FAF9;margin:10px 0 0}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -9022,10 +9023,13 @@ async function bkDl(id,fmt){
  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ===== ค่าแรง/เงินเดือนอัตโนมัติ: พนักงาน + วันลา → ปฏิทินค่าใช้จ่าย =====
-   คำนวณสดจากข้อมูลพนักงานและวันลา (อนุมัติแล้ว) ไม่เขียนลงฐานข้อมูล · เดือนละ 1 ยอดต่อคน ลงวันสิ้นเดือน
+   คำนวณสดจากข้อมูลพนักงานและวันลา (อนุมัติแล้ว) ไม่เขียนลงฐานข้อมูล · เดือนละ 1 ยอดต่อคน จ่ายวันที่ 1 ของเดือนถัดไป (m = เดือนที่ทำงาน)
    รายวัน = (วันทั้งหมดในเดือน − วันลา) × ค่าแรง · รายเดือน = เงินเดือน − วันลาที่เลือก "หักเงิน" × เงินเดือน ÷ 30
    ถ้าเดือนนั้นมีค่าแรง/เงินเดือนที่กรอกเองอยู่แล้ว ระบบไม่นับซ้ำ จนกว่าจะกดใช้ยอดอัตโนมัติ */
 const WG_FROM='2026-12',WG_CAT='ค่าแรงพนักงาน';
+const wgPay=m=>xbAddM(m,1)+'-01'; // วันจ่ายของค่าจ้างเดือน m
+/* รายการที่กรอกเองเป็นค่าจ้างของเดือนไหน: ลงวันที่ 1 = ของเดือนก่อน, วันอื่น = ของเดือนนั้น */
+const wgOf=d=>d.slice(8)==='01'?xbAddM(d.slice(0,7),-1):d.slice(0,7);
 const wgR2=n=>Math.round((n+Number.EPSILON)*100)/100;
 const wgEnd=m=>{const [y,k]=m.split('-').map(Number);return m+'-'+new Date(Date.UTC(y,k,0)).getUTCDate()};
 function wgCalc(e,m){
@@ -9039,26 +9043,26 @@ function wgCalc(e,m){
 const wgRows=m=>hrCan.hr()?hrRows('employee').map(e=>wgCalc(e,m)).filter(Boolean).sort((a,b)=>String(a.e.code||'').localeCompare(String(b.e.code||''),'th',{numeric:true})):[];
 const wgIsMan=(l,daily)=>(daily?/พนักงานรายวัน|ค่าแรงรายวัน/:/เงินเดือน/).test((l.item||'')+' '+(l.desc||''));
 /* รายการที่กรอกเองของเดือนนั้น (ยังไม่ยกเลิก) */
-const wgManual=(m,daily)=>hrRows('expense').filter(x=>x.dir!=='in'&&!expOff(x)&&String(x.date||'').slice(0,7)===m&&(x.lines||[]).some(l=>wgIsMan(l,daily)));
+const wgManual=(m,daily)=>hrRows('expense').filter(x=>x.dir!=='in'&&!expOff(x)&&x.date&&wgOf(String(x.date))===m&&(x.lines||[]).some(l=>wgIsMan(l,daily)));
 function wgLines(){
  if(!hrCan.hr()||!HR.d.employee||!HR.d.leave)return [];
  const last=[ld().slice(0,7),(S.ecal&&S.ecal.mon)||'',(S.exf&&S.exf.mon)||''].concat(hrRows('expense').map(x=>String(x.date||'').slice(0,7))).sort().pop(),out=[];
- for(let m=WG_FROM,i=0;m<=last&&i<240;m=xbAddM(m,1),i++){const man={true:wgManual(m,true).length,false:wgManual(m,false).length};
+ for(let m=WG_FROM,i=0;xbAddM(m,1)<=last&&i<240;m=xbAddM(m,1),i++){const man={true:wgManual(m,true).length,false:wgManual(m,false).length};
   wgRows(m).forEach(w=>{if(man[w.daily]||!w.net)return;
-   out.push({x:{id:'auto:'+w.e.id+':'+m,no:'อัตโนมัติ',requester:hrFullName(w.e),status:'auto',date:wgEnd(m)},l:{cat:WG_CAT,item:(w.daily?'ค่าแรงรายวัน ':'เงินเดือน ')+(w.e.nick||w.e.first||''),desc:wgText(w)},i:0,dir:'out',date:wgEnd(m),amt:w.net,ok:true})})}
+   out.push({x:{id:'auto:'+w.e.id+':'+m,no:'อัตโนมัติ',requester:hrFullName(w.e),status:'auto',date:wgPay(m)},l:{cat:WG_CAT,item:(w.daily?'ค่าแรงรายวัน ':'เงินเดือน ')+(w.e.nick||w.e.first||''),desc:'ของเดือน '+xbMonL(m)+' · '+wgText(w)},i:0,dir:'out',date:wgPay(m),amt:w.net,ok:true})})}
  return out}
 const wgText=w=>w.daily?`${w.days-w.cut.length} วัน × ${hrM(w.pay)}${w.cut.length?` (ลา ${w.cut.length} วัน)`:''}`:`${w.full?'เต็มเดือน':w.days+' วัน'}${w.cut.length?` · หักลา ${w.cut.length} วัน`:w.leave.length?` · ลา ${w.leave.length} วัน ไม่หัก`:''}`;
 const wgD=a=>a.map(d=>+d.slice(8)).join(', ');
-function wgPaint(m){const el=document.getElementById('ecWage');if(!el)return;
+function wgPaint(pm){const m=xbAddM(pm,-1),nx=wgRows(pm),next=nx.length?`<button class="xc-it wg-next" onclick="ecMove(1)"><span class="xc-ix"><b>รอบถัดไป · จ่าย ${expSD(wgPay(pm))}</b><small>ค่าจ้างเดือน ${xbMonL(pm)}${pm>=ld().slice(0,7)?' (ประมาณการ)':''}</small></span><b>${hrM(wgR2(nx.reduce((s,w)=>s+w.net,0)))} ›</b></button>`:'';const el=document.getElementById('ecWage');if(!el)return;
  if(!hrCan.hr()){el.style.display='none';return}
- const ws=wgRows(m);if(!ws.length){el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · ${xbMonL(m)}</h3><p class="sub xc-none">${m<WG_FROM?'ระบบเริ่มคำนวณตั้งแต่ '+xbMonL(WG_FROM):'ยังไม่มีพนักงานที่ใส่ค่าจ้างไว้'}</p>`;return}
+ const ws=wgRows(m);if(!ws.length){el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · ${xbMonL(pm)}</h3><p class="sub xc-none">${m<WG_FROM?'รอบแรกที่ระบบคำนวณ จ่ายวันที่ '+expSD(wgPay(WG_FROM)):'ยังไม่มีพนักงานที่ใส่ค่าจ้างไว้'}</p>${next}`;return}
  const box=daily=>{const w=ws.filter(x=>x.daily===daily),man=wgManual(m,daily);if(!w.length||!man.length)return '';
   const amt=wgR2(man.reduce((s,x)=>s+(x.lines||[]).filter(l=>wgIsMan(l,daily)).reduce((t,l)=>t+hrN(l.amount),0),0)),pure=man.every(x=>(x.lines||[]).every(l=>wgIsMan(l,daily)));
-  return `<div class="wg-warn"><b>${daily?'ค่าแรงรายวัน':'เงินเดือน'}: เดือนนี้กรอกเองไว้ ${hrM(amt)}</b><span>ระบบคำนวณได้ ${hrM(wgR2(w.reduce((s,x)=>s+x.net,0)))} · ตอนนี้นับยอดที่กรอกเองเพื่อไม่ให้ซ้ำ</span>${!pure?`<small>${man.map(x=>esc(x.no||'')).join(', ')} มีรายการอื่นรวมอยู่ กรุณาแก้ไขเอกสารเอง</small>`:expCan.approve()?`<button class="btn sm" onclick="wgUse('${m}',${daily})">ใช้ยอดอัตโนมัติแทน</button>`:'<small>ผู้มีสิทธิ์อนุมัติกดเปลี่ยนเป็นยอดอัตโนมัติได้</small>'}</div>`};
- el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · ${xbMonL(m)}</h3>${box(true)}${box(false)}${ws.map(w=>`<button class="xc-it" onclick="wgView('${w.e.id}','${m}')"><span class="xc-ix"><b>${esc(hrFullName(w.e))}</b><small>${esc(wgText(w))}</small></span><b class="neg">${hrM(w.net)}</b></button>`).join('')}
-  <div class="wg-sum"><span>รวมหลังหักวันลา</span><b>${hrM(wgR2(ws.reduce((s,w)=>s+w.net,0)))}</b></div><p class="sub wg-note">คำนวณจากข้อมูลพนักงานและวันลาที่อนุมัติแล้ว${m>=ld().slice(0,7)?' · เดือนนี้ยังไม่จบ เป็นยอดประมาณการทั้งเดือน':''}</p>`}
+  return `<div class="wg-warn"><b>${daily?'ค่าแรงรายวัน':'เงินเดือน'}: กรอกเองไว้ ${hrM(amt)}</b><small>${man.map(x=>`${esc(x.no||'')} (${expSD(x.date)})`).join(', ')}</small><span>ระบบคำนวณได้ ${hrM(wgR2(w.reduce((s,x)=>s+x.net,0)))} · ตอนนี้นับยอดที่กรอกเองเพื่อไม่ให้ซ้ำ</span>${!pure?`<small>${man.map(x=>esc(x.no||'')).join(', ')} มีรายการอื่นรวมอยู่ กรุณาแก้ไขเอกสารเอง</small>`:expCan.approve()?`<button class="btn sm" onclick="wgUse('${m}',${daily})">ใช้ยอดอัตโนมัติแทน</button>`:'<small>ผู้มีสิทธิ์อนุมัติกดเปลี่ยนเป็นยอดอัตโนมัติได้</small>'}</div>`};
+ el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · จ่าย ${expSD(wgPay(m))}</h3><p class="sub wg-of">ค่าจ้างของเดือน ${xbMonL(m)}</p>${box(true)}${box(false)}${ws.map(w=>`<button class="xc-it" onclick="wgView('${w.e.id}','${m}')"><span class="xc-ix"><b>${esc(hrFullName(w.e))}</b><small>${esc(wgText(w))}</small></span><b class="neg">${hrM(w.net)}</b></button>`).join('')}
+  <div class="wg-sum"><span>รวมหลังหักวันลา</span><b>${hrM(wgR2(ws.reduce((s,w)=>s+w.net,0)))}</b></div><p class="sub wg-note">คำนวณจากข้อมูลพนักงานและวันลาที่อนุมัติแล้ว${m>=ld().slice(0,7)?' · เดือนที่ทำงานยังไม่จบ เป็นยอดประมาณการ':''}</p>${next}`}
 function wgView(id,m){const e=hrEmp(id),w=e&&wgCalc(e,m);if(!w)return;const r=(a,b,c)=>`<div class="wg-r ${c||''}"><span>${a}</span><b>${b}</b></div>`;
- modal(`${w.daily?'ค่าแรง':'เงินเดือน'} ${esc(hrFullName(e))}`,`<p class="sub" style="margin:-6px 0 10px">${xbMonL(m)} · ลงปฏิทินวันที่ ${expSD(wgEnd(m))} · คำนวณอัตโนมัติ</p>
+ modal(`${w.daily?'ค่าแรง':'เงินเดือน'} ${esc(hrFullName(e))}`,`<p class="sub" style="margin:-6px 0 10px">ค่าจ้างเดือน ${xbMonL(m)} · จ่ายวันที่ ${expSD(wgPay(m))} · คำนวณอัตโนมัติ</p>
  ${r('อัตรา',w.daily?hrM(w.pay)+' / วัน':hrM(w.pay)+' / เดือน')}${r('ช่วงที่คิด',`${expSD(w.a)} – ${expSD(w.b)} (${w.days} วัน)`)}${r('ก่อนหักวันลา',hrM(w.base))}
  ${r('วันลา',w.leave.length?`${w.leave.length} วัน (วันที่ ${wgD(w.leave)})`:'ไม่มี')}${w.leave.length&&!w.daily?r('วันลาที่หักเงิน',w.cut.length?`${w.cut.length} วัน (วันที่ ${wgD(w.cut)})`:'ไม่หัก'):''}
  ${w.cut.length?r('หักวันลา',`−${hrM(w.ded)} (${w.cut.length} × ${hrM(wgR2(w.rate))})`,'neg'):''}${r('ยอดที่จ่าย',hrM(w.net)+' บาท','tot')}
