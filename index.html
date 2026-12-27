@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-28-ly55">
+<html lang="th" data-build="2026-12-28-ly56">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2355,7 +2355,7 @@ tr.ac-on td{background:#F1F8F5}
 .xc-wt{width:100%;font-size:13px;border-collapse:collapse}.xc-wt th{text-align:right;color:#4A5568;font-weight:600;padding:6px 4px;border-bottom:1px solid #E2EAE7}.xc-wt th:first-child,.xc-wt td:first-child{text-align:left}
 .xc-wt td{text-align:right;padding:7px 4px;border-bottom:1px solid #EEF3F1;font-variant-numeric:tabular-nums}.xc-wsum td{font-weight:700;border-bottom:0}
 .xc-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.xc-dh .xb-h{margin:0}
-.xc-it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #E2EAE7;border-radius:12px;background:#fff;padding:9px 10px;margin-bottom:8px;font:inherit;cursor:pointer}.xc-it:hover{border-color:#0E9E7A}
+.xc-it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #E2EAE7;border-radius:12px;background:#fff;padding:9px 10px;margin-bottom:8px;font:inherit;cursor:pointer}@media(hover:hover){.xc-it:hover{border-color:#0E9E7A}}
 .xc-ia{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.xc-ia.in{background:#E6F4EC;color:#16845B}.xc-ia.out{background:#FBE9E8;color:#C03935}
 .xc-ix{flex:1;min-width:0}.xc-ix b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xc-ix small{color:#718096;font-size:12px}.xc-none{text-align:center;padding:16px 0}
 @media(max-width:1200px){.xc-wrap{grid-template-columns:1fr}}
@@ -2381,6 +2381,8 @@ tr.ac-on td{background:#F1F8F5}
 .xc-dg{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;font-size:13px;color:#4A5568}.xc-dg:first-of-type{margin-top:0}.xc-dg em{font-style:normal;font-weight:600;margin-left:8px;font-variant-numeric:tabular-nums}.xc-dg .pos{color:#16845B}.xc-dg .neg{color:#C03935}
 .xc-r span i{font-weight:inherit;color:inherit!important}.xc-ix small{white-space:normal}.xc-all{width:100%;justify-content:center}
 #ecDay:not(:empty){max-height:none}
+.xc-none:empty{display:none}.xc-ix .ex-st{display:inline-block;margin-top:3px;font-size:12px}.xc-ix small:empty{display:none}
+.xc-ix small+.ex-st{margin-left:6px}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -8900,7 +8902,7 @@ function ecPick(d){const f=ecState();f.day=f.day===d?'':d;ecPaint();if(f.day&&in
 function ecMove(k){const f=ecState();f.mon=xbAddM(f.mon,k);f.day='';ecPaint()}
 const ecAmt=n=>hrM(n).replace(/(\.\d+)$/,'<i class="xc-dec">$1</i>');
 /* 1 แถวรายการในปฏิทินค่าใช้จ่าย */
-const ecItem=r=>{const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<button class="xc-it" onclick="expView('${r.x.id}')"><span class="xc-ia ${r.dir}">${r.dir==='in'?'↗':'↘'}</span><span class="xc-ix"><b>${esc(r.l.item||r.l.cat||'-')}</b><small>${r.l.desc?esc(r.l.desc)+' · ':''}${esc(r.x.requester||'-')} · <span class="ex-st ${st[1]}">${st[0]}</span></small></span><b class="${r.dir==='in'?'pos':(r.ok?'neg':'pend')}">${r.dir==='in'?'+':'−'}${hrM(r.amt)}</b></button>`};
+const ecItem=r=>{const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<button class="xc-it" onclick="expView('${r.x.id}')"><span class="xc-ix"><b>${esc(r.l.item||r.l.cat||'-')}</b><small>${[r.l.desc,r.x.status==='auto'?'':r.x.requester].filter(Boolean).map(esc).join(' · ')}</small>${r.dir==='in'||r.x.status==='paid'||r.x.status==='auto'?'':`<span class="ex-st ${st[1]}">${st[0]}</span>`}</span><b class="${r.dir==='in'?'pos':(r.ok?'neg':'pend')}">${r.dir==='in'?'+':'−'}${hrM(r.amt)}</b></button>`};
 function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;const f=ecState(),m=f.mon,[y,mm]=m.split('-').map(Number),dim=new Date(Date.UTC(y,mm,0)).getUTCDate(),start=new Date(Date.UTC(y,mm-1,1)).getUTCDay(),today=ld(),ml=xbMonL(m);
  const ls=ecLines().filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100,by={};ls.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
  const inn=ls.filter(r=>r.dir==='in'),out=ls.filter(r=>r.dir==='out'&&r.ok),pend=ls.filter(r=>r.dir==='out'&&!r.ok);
@@ -8910,7 +8912,7 @@ function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;con
  if($('#ecKpi'))$('#ecKpi').innerHTML=card('k-in','รายรับ',hrM(tIn),`${inn.length} รายการ`)+card('k-out','รายจ่าย (จ่ายแล้ว)',hrM(tOut),`${out.length} รายการ`,tIn?tOut/tIn*100:null)+card('k-p','รออนุมัติ / รอจ่าย',hrM(tP),`${pend.length} รายการ · ยังไม่ตัดยอด`)+card('k-bal',tIn-tOut>=0?'รับ − จ่าย':'รับ − จ่าย (ติดลบ)',(tIn-tOut>=0?'+':'')+hrM(tIn-tOut),'สุทธิของเดือนนี้ (เฉพาะที่เกิดขึ้นจริง)');
  let h='';for(let i=0;i<start;i++)h+='<div class="xc-c xc-empty"></div>';
  for(let d=1;d<=dim;d++){const iso=`${m}-${String(d).padStart(2,'0')}`,a=by[iso]||[],i1=sum(a.filter(r=>r.dir==='in')),o1=sum(a.filter(r=>r.dir==='out'&&r.ok)),p1=sum(a.filter(r=>r.dir==='out'&&!r.ok)),net=i1-o1,dow=(start+d-1)%7;
-  h+=`<div role="button" tabindex="0" class="xc-c ${iso===today?'xc-today':''} ${f.day===iso?'xc-sel':''} ${dow===0||dow===6?'od-we':''}" onclick="ecPick('${iso}')" onkeydown="if(event.key==='Enter'){S.ecal.day='${iso}';ecPaint()}"><div class="xc-top"><span class="xc-d">${d}</span>${i1||o1?`<b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${hrM(net).replace(/(\.\d+)$/,'<i class="xc-dec">$1</i>')}</b>`:''}</div>
+  h+=`<div role="button" tabindex="0" class="xc-c ${iso===today?'xc-today':''} ${f.day===iso?'xc-sel':''} ${dow===0||dow===6?'od-we':''}" onclick="ecPick('${iso}')" onkeydown="if(event.key==='Enter'){S.ecal.day='${iso}';ecPaint()}"><div class="xc-top"><span class="xc-d">${d}</span>${i1&&o1?`<b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${hrM(net).replace(/(\.\d+)$/,'<i class="xc-dec">$1</i>')}</b>`:''}</div>
    ${i1?`<div class="xc-r in"><i>↗</i><span>${ecAmt(i1)}</span></div>`:''}${o1?`<div class="xc-r out"><i>↘</i><span>${ecAmt(o1)}</span></div>`:''}${p1?`<div class="xc-r pend"><em>รออนุมัติ</em><span>${ecAmt(p1)}</span></div>`:''}</div>`}
  cal.innerHTML=h;
  /* weekly table */
@@ -8922,7 +8924,7 @@ function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;con
  const dl=f.day&&f.day.slice(0,7)===m?(by[f.day]||[]):null;
  $('#ecDay').innerHTML=dl?`<div class="xc-dh"><h3 class="xb-h">${expSD(f.day)}</h3>${expCan.edit()?`<button class="btn sm" onclick="xbQuickOpen();setTimeout(()=>{const d=document.getElementById('xq_date');if(d)d.value='${f.day}'},30)">${ic('plus',14)} เพิ่ม</button>`:''}</div>
   ${dl.length?dl.map(ecItem).join(''):'<p class="sub xc-none">ไม่มีรายการในวันนี้</p>'}<button class="btn sm sec xc-all" onclick="S.ecal.day='';ecPaint()">ดูรายการทั้งเดือน</button>`
-  :`<h3 class="xb-h" style="margin-bottom:10px">รายการเดือน ${ml} <small>(${ls.length} รายการ)</small></h3>${ls.length?Object.keys(by).sort().map(d=>{const a=by[d],i=sum(a.filter(r=>r.dir==='in')),o=sum(a.filter(r=>r.dir==='out'&&r.ok));return `<div class="xc-dg"><b>${OD_DOW[new Date(d+'T00:00:00Z').getUTCDay()]} ${+d.slice(8)} ${TH_MS[mm-1]}</b><span>${i?`<em class="pos">+${hrM(i)}</em>`:''}${o?`<em class="neg">−${hrM(o)}</em>`:''}</span></div>${a.map(ecItem).join('')}`}).join(''):'<p class="sub xc-none">เดือนนี้ยังไม่มีรายการ</p>'}`}
+  :`<h3 class="xb-h" style="margin-bottom:10px">รายการเดือน ${ml} <small>(${ls.length} รายการ)</small></h3>${ls.length?Object.keys(by).sort().map(d=>{const a=by[d],i=sum(a.filter(r=>r.dir==='in')),o=sum(a.filter(r=>r.dir==='out'&&r.ok));return `<div class="xc-dg"><b>${OD_DOW[new Date(d+'T00:00:00Z').getUTCDay()]} ${+d.slice(8)} ${TH_MS[mm-1]}</b><span>${a.length<2?'':(i?`<em class="pos">+${hrM(i)}</em>`:'')+(o?`<em class="neg">−${hrM(o)}</em>`:'')}</span></div>${a.map(ecItem).join('')}`}).join(''):'<p class="sub xc-none">เดือนนี้ยังไม่มีรายการ</p>'}`}
 HR_VIEWS.expCal=viewExpCal;
 HR_VIEWS.expense=()=>{location.replace('#expCal')}; // หน้า บันทึกค่าใช้จ่าย เดิม รวมเข้าปฏิทินค่าใช้จ่ายแล้ว
 
@@ -9074,11 +9076,11 @@ const wgText=w=>w.daily?`${w.days-w.cut.length} วัน × ${hrM(w.pay)}${w.cu
 const wgD=a=>a.map(d=>+d.slice(8)).join(', ');
 function wgPaint(pm){const m=xbAddM(pm,-1),nx=wgRows(pm),next=nx.length?`<button class="xc-it wg-next" onclick="ecMove(1)"><span class="xc-ix"><b>รอบถัดไป · จ่าย ${expSD(wgPay(pm))}</b><small>ค่าจ้างเดือน ${xbMonL(pm)}${pm>=ld().slice(0,7)?' (ประมาณการ)':''}</small></span><b>${hrM(wgR2(nx.reduce((s,w)=>s+w.net,0)))} ›</b></button>`:'';const el=document.getElementById('ecWage');if(!el)return;
  if(!hrCan.hr()){el.style.display='none';return}
- const ws=wgRows(m);if(!ws.length){el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · ${xbMonL(pm)}</h3><p class="sub xc-none">${m<WG_FROM?'รอบแรกที่ระบบคำนวณ จ่ายวันที่ '+expSD(wgPay(WG_FROM)):'ยังไม่มีพนักงานที่ใส่ค่าจ้างไว้'}</p>${next}`;return}
+ const ws=wgRows(m);if(!ws.length){el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · ${xbMonL(pm)}</h3><p class="sub xc-none">${m<WG_FROM&&next?'':'ยังไม่มีพนักงานที่ใส่ค่าจ้างไว้'}</p>${next}`;return}
  const box=daily=>{const w=ws.filter(x=>x.daily===daily),man=wgManual(m,daily);if(!w.length||!man.length)return '';
   const amt=wgR2(man.reduce((s,x)=>s+(x.lines||[]).filter(l=>wgIsMan(l,daily)).reduce((t,l)=>t+hrN(l.amount),0),0)),pure=man.every(x=>(x.lines||[]).every(l=>wgIsMan(l,daily)));
   return `<div class="wg-warn"><b>${daily?'ค่าแรงรายวัน':'เงินเดือน'}: กรอกเองไว้ ${hrM(amt)}</b><small>${man.map(x=>`${esc(x.no||'')} (${expSD(x.date)})`).join(', ')}</small><span>ระบบคำนวณได้ ${hrM(wgR2(w.reduce((s,x)=>s+x.net,0)))} · ตอนนี้นับยอดที่กรอกเองเพื่อไม่ให้ซ้ำ</span>${!pure?`<small>${man.map(x=>esc(x.no||'')).join(', ')} มีรายการอื่นรวมอยู่ กรุณาแก้ไขเอกสารเอง</small>`:expCan.approve()?`<button class="btn sm" onclick="wgUse('${m}',${daily})">ใช้ยอดอัตโนมัติแทน</button>`:'<small>ผู้มีสิทธิ์อนุมัติกดเปลี่ยนเป็นยอดอัตโนมัติได้</small>'}</div>`};
- el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · จ่าย ${expSD(wgPay(m))}</h3><p class="sub wg-of">ค่าจ้างของเดือน ${xbMonL(m)}</p>${box(true)}${box(false)}${ws.map(w=>`<button class="xc-it" onclick="wgView('${w.e.id}','${m}')"><span class="xc-ix"><b>${esc(hrFullName(w.e))}</b><small>${esc(wgText(w))}</small></span><b class="neg">${hrM(w.net)}</b></button>`).join('')}
+ el.innerHTML=`<h3 class="xb-h">ค่าแรง / เงินเดือน · จ่าย ${expSD(wgPay(m))}</h3><p class="sub wg-of">ค่าจ้างของเดือน ${xbMonL(m)}</p>${box(true)}${box(false)}${ws.filter(w=>wgManual(m,w.daily).length).map(w=>`<button class="xc-it" onclick="wgView('${w.e.id}','${m}')"><span class="xc-ix"><b>${esc(hrFullName(w.e))}</b><small>${esc(wgText(w))}</small></span><b class="neg">${hrM(w.net)}</b></button>`).join('')}
   <div class="wg-sum"><span>รวมหลังหักวันลา</span><b>${hrM(wgR2(ws.reduce((s,w)=>s+w.net,0)))}</b></div><p class="sub wg-note">คำนวณจากข้อมูลพนักงานและวันลาที่อนุมัติแล้ว${m>=ld().slice(0,7)?' · เดือนที่ทำงานยังไม่จบ เป็นยอดประมาณการ':''}</p>${next}`}
 function wgView(id,m){const e=hrEmp(id),w=e&&wgCalc(e,m);if(!w)return;const r=(a,b,c)=>`<div class="wg-r ${c||''}"><span>${a}</span><b>${b}</b></div>`;
  modal(`${w.daily?'ค่าแรง':'เงินเดือน'} ${esc(hrFullName(e))}`,`<p class="sub" style="margin:-6px 0 10px">ค่าจ้างเดือน ${xbMonL(m)} · จ่ายวันที่ ${expSD(wgPay(m))} · คำนวณอัตโนมัติ</p>
