@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-28-ly54">
+<html lang="th" data-build="2026-12-28-ly55">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2378,6 +2378,9 @@ tr.ac-on td{background:#F1F8F5}
 .wg-sum,.wg-r{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #E2EAE7}.wg-sum{border-bottom:0;font-weight:600}.wg-r span{color:#667085}.wg-r b{text-align:right}.wg-r.neg b{color:#C03935}.wg-r.tot{border-bottom:0;font-size:17px}.wg-r.tot b{color:#087660}.wg-note{font-size:12px;margin:0}
 .wg-hint:empty{display:none}.wg-hint{display:grid;gap:2px;background:#EEF8F4;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}.wg-hint small{color:#667085}
 .wg-of{margin:-6px 0 10px;font-size:12.5px}.wg-next{background:#F7FAF9;margin:10px 0 0}
+.xc-dg{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;font-size:13px;color:#4A5568}.xc-dg:first-of-type{margin-top:0}.xc-dg em{font-style:normal;font-weight:600;margin-left:8px;font-variant-numeric:tabular-nums}.xc-dg .pos{color:#16845B}.xc-dg .neg{color:#C03935}
+.xc-r span i{font-weight:inherit;color:inherit!important}.xc-ix small{white-space:normal}.xc-all{width:100%;justify-content:center}
+#ecDay:not(:empty){max-height:none}
 /* ---------- สินค้าและต้นทุน ---------- */
 .pc-panel{padding:18px 18px 0}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -2812,6 +2815,16 @@ html,body,button,a,input,select,textarea,label,[role=button]{touch-action:manipu
  .pmg-top .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pmg-top .btns .btn{margin:0;justify-content:center;padding:0 8px}.pmg-top .btns .btn:first-child:nth-last-child(odd){grid-column:1/-1}
 }
 @media screen and (max-width:760px){.mback{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important}.mback>.modal{margin:0!important;flex:0 1 auto}}
+@media screen and (max-width:760px){
+ /* แถบหัวพื้นทึบ: เบลอ + ติดขอบ ทำให้ Safari กระพริบตอนเลื่อน */
+ .main .top{background:#F0F7F4;backdrop-filter:none;-webkit-backdrop-filter:none}
+ /* ปฏิทินค่าใช้จ่าย: เงินเข้า (เขียว +) / เงินออก (แดง −) แยกบรรทัด */
+ .xc-c .xc-top b{display:none}
+ .xc-c .xc-r{display:block;font-size:9.5px;line-height:1.35;letter-spacing:-.04em;font-weight:700;white-space:nowrap}
+ .xc-c .xc-r>i,.xc-c .xc-r em{display:none}
+ .xc-c .xc-r.in span{color:#16845B}.xc-c .xc-r.in span::before{content:"+"}.xc-c .xc-r.out span{color:#C03935}.xc-c .xc-r.out span::before{content:"−"}.xc-c .xc-r.pend span{color:#9A5B0C}
+ .xc-side{display:flex;flex-direction:column}#ecDay{order:-1}
+}
 </style>
 </head>
 <body>
@@ -3097,7 +3110,7 @@ function startAutoRefresh(){
 async function autoRefresh(){
  if(!S.user||document.hidden||S.form||S.poDraft||S.poEdit||S.busy||$('#modal').innerHTML||pendingChanges().length)return;
  const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
- try{const y=window.scrollY;await reloadSnapshot();if(S.user&&!S.form&&!$('#modal').innerHTML){render();window.scrollTo(0,y)}}catch(e){}
+ try{await dbSync();await hrSync()}catch(e){} /* วาดใหม่เฉพาะเมื่อข้อมูลเปลี่ยนจริง — เดิมวาดทั้งหน้าใหม่ทุก 1 นาที ทำให้กระพริบ */
 }
 async function postDoc(input){
  if(!S.user)throw new Error('กรุณาเข้าสู่ระบบ');
@@ -6963,15 +6976,17 @@ const hrCo=()=>{const c=poCompany();return Object.assign({},c,{name:(!c.name||/^
 
 /* ---------- shared page shell + form helpers ---------- */
 async function hrPage(route,title,kinds,draw,extra){
+ const paint=()=>{const out=draw();$('#app').innerHTML=layout(route,title,out.body||out,out.extra||extra);if(out.after)out.after()};
+ /* มีข้อมูลในเครื่องแล้ว → วาดทันที ไม่ล้างจอเป็น "กำลังโหลด" (กันหน้ากระพริบ) แล้วค่อยเช็คของใหม่เบื้องหลัง */
+ if(kinds.every(k=>HR.d[k]&&HR.stamp[k]!==undefined)){S._hrKinds=kinds;const nav=S._hrRoute!==route;S._hrRoute=route;paint();if(nav)hrSync();return}
+ S._hrRoute=route;
  $('#app').innerHTML=layout(route,title,'<div class="panel"><p class="sub">กำลังโหลดข้อมูล...</p></div>');
  S._hrKinds=kinds;
  try{await hrLoad(kinds);await hrSync(true)}catch(e){toast(e.message,'err');return}
  if((location.hash.slice(1)||'').split('/')[0]!==route)return;
- const out=draw();
- $('#app').innerHTML=layout(route,title,out.body||out,out.extra||extra);
- if(out.after)out.after();
+ paint();
 }
-function hrRedraw(){const y=window.scrollY;render();if(y){const back=()=>window.scrollTo(0,Math.min(y,document.documentElement.scrollHeight));requestAnimationFrame(back);setTimeout(back,120)}}
+function hrRedraw(){const y=window.scrollY;render();if(y){const back=()=>{const t=Math.min(y,document.documentElement.scrollHeight-innerHeight);if(Math.abs(window.scrollY-t)>1)window.scrollTo(0,t)};back();requestAnimationFrame(back)}}
 function hrField(f,v){
  const id='hf_'+f.k,val=v==null?'':v,req=f.req?' <span class="req">*</span>':'';
  let inp;
@@ -7498,7 +7513,7 @@ async function dbSync(){if(!S.user||!token()||document.hidden)return;let st;try{
 function rtIdle(){if(!S.user||S.form||S.poDraft||S.poEdit||S.busy||$('#modal').innerHTML)return false;if(typeof pendingChanges==='function'&&pendingChanges().length)return false;
  const ae=document.activeElement;return !(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))}
 async function dbApply(){if(!(S._dbDirty||S._costDirty)||!rtIdle())return;const stock=S._dbDirty;S._dbDirty=false;S._costDirty=false;const y=window.scrollY;
- try{if(stock)await reloadSnapshot();if(rtIdle()){render();if(y){requestAnimationFrame(()=>window.scrollTo(0,y));setTimeout(()=>window.scrollTo(0,y),120)}}}catch(e){S._dbDirty=stock}}
+ try{if(stock)await reloadSnapshot();if(rtIdle()){render();if(y){window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))}}}catch(e){S._dbDirty=stock}}
 setInterval(()=>{hrSync();hrApply();dbSync()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){hrSync();dbSync()}});
 
@@ -8881,7 +8896,11 @@ function viewExpCal(){
   <aside class="xc-side"><div class="panel"><h3 class="xb-h" id="ecWkT"></h3><div id="ecWeek"></div></div><div class="panel" id="ecDay"></div><div class="panel" id="ecWage"></div></aside></div></div>`};
  });
 }
+function ecPick(d){const f=ecState();f.day=f.day===d?'':d;ecPaint();if(f.day&&innerWidth<=760){const e=document.getElementById('ecDay');if(e&&e.getBoundingClientRect().top>innerHeight-160)e.scrollIntoView({behavior:'smooth',block:'center'})}}
 function ecMove(k){const f=ecState();f.mon=xbAddM(f.mon,k);f.day='';ecPaint()}
+const ecAmt=n=>hrM(n).replace(/(\.\d+)$/,'<i class="xc-dec">$1</i>');
+/* 1 แถวรายการในปฏิทินค่าใช้จ่าย */
+const ecItem=r=>{const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<button class="xc-it" onclick="expView('${r.x.id}')"><span class="xc-ia ${r.dir}">${r.dir==='in'?'↗':'↘'}</span><span class="xc-ix"><b>${esc(r.l.item||r.l.cat||'-')}</b><small>${r.l.desc?esc(r.l.desc)+' · ':''}${esc(r.x.requester||'-')} · <span class="ex-st ${st[1]}">${st[0]}</span></small></span><b class="${r.dir==='in'?'pos':(r.ok?'neg':'pend')}">${r.dir==='in'?'+':'−'}${hrM(r.amt)}</b></button>`};
 function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;const f=ecState(),m=f.mon,[y,mm]=m.split('-').map(Number),dim=new Date(Date.UTC(y,mm,0)).getUTCDate(),start=new Date(Date.UTC(y,mm-1,1)).getUTCDay(),today=ld(),ml=xbMonL(m);
  const ls=ecLines().filter(r=>r.date.slice(0,7)===m),sum=a=>Math.round(a.reduce((s,r)=>s+r.amt,0)*100)/100,by={};ls.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
  const inn=ls.filter(r=>r.dir==='in'),out=ls.filter(r=>r.dir==='out'&&r.ok),pend=ls.filter(r=>r.dir==='out'&&!r.ok);
@@ -8891,8 +8910,8 @@ function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;con
  if($('#ecKpi'))$('#ecKpi').innerHTML=card('k-in','รายรับ',hrM(tIn),`${inn.length} รายการ`)+card('k-out','รายจ่าย (จ่ายแล้ว)',hrM(tOut),`${out.length} รายการ`,tIn?tOut/tIn*100:null)+card('k-p','รออนุมัติ / รอจ่าย',hrM(tP),`${pend.length} รายการ · ยังไม่ตัดยอด`)+card('k-bal',tIn-tOut>=0?'รับ − จ่าย':'รับ − จ่าย (ติดลบ)',(tIn-tOut>=0?'+':'')+hrM(tIn-tOut),'สุทธิของเดือนนี้ (เฉพาะที่เกิดขึ้นจริง)');
  let h='';for(let i=0;i<start;i++)h+='<div class="xc-c xc-empty"></div>';
  for(let d=1;d<=dim;d++){const iso=`${m}-${String(d).padStart(2,'0')}`,a=by[iso]||[],i1=sum(a.filter(r=>r.dir==='in')),o1=sum(a.filter(r=>r.dir==='out'&&r.ok)),p1=sum(a.filter(r=>r.dir==='out'&&!r.ok)),net=i1-o1,dow=(start+d-1)%7;
-  h+=`<div role="button" tabindex="0" class="xc-c ${iso===today?'xc-today':''} ${f.day===iso?'xc-sel':''} ${dow===0||dow===6?'od-we':''}" onclick="S.ecal.day='${iso}';ecPaint()" onkeydown="if(event.key==='Enter'){S.ecal.day='${iso}';ecPaint()}"><div class="xc-top"><span class="xc-d">${d}</span>${i1||o1?`<b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${hrM(net).replace(/(\.\d+)$/,'<i class="xc-dec">$1</i>')}</b>`:''}</div>
-   ${i1?`<div class="xc-r in"><i>↗</i><span>${hrM(i1)}</span></div>`:''}${o1?`<div class="xc-r out"><i>↘</i><span>${hrM(o1)}</span></div>`:''}${p1?`<div class="xc-r pend"><em>รออนุมัติ</em><span>${hrM(p1)}</span></div>`:''}</div>`}
+  h+=`<div role="button" tabindex="0" class="xc-c ${iso===today?'xc-today':''} ${f.day===iso?'xc-sel':''} ${dow===0||dow===6?'od-we':''}" onclick="ecPick('${iso}')" onkeydown="if(event.key==='Enter'){S.ecal.day='${iso}';ecPaint()}"><div class="xc-top"><span class="xc-d">${d}</span>${i1||o1?`<b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${hrM(net).replace(/(\.\d+)$/,'<i class="xc-dec">$1</i>')}</b>`:''}</div>
+   ${i1?`<div class="xc-r in"><i>↗</i><span>${ecAmt(i1)}</span></div>`:''}${o1?`<div class="xc-r out"><i>↘</i><span>${ecAmt(o1)}</span></div>`:''}${p1?`<div class="xc-r pend"><em>รออนุมัติ</em><span>${ecAmt(p1)}</span></div>`:''}</div>`}
  cal.innerHTML=h;
  /* weekly table */
  $('#ecWkT').innerHTML=`ยอดรายสัปดาห์ · ${ml}`;const wk=[];let s0=1;while(s0<=dim){const e0=Math.min(dim,s0+(6-((start+s0-1)%7)));wk.push([s0,e0]);s0=e0+1}
@@ -8902,8 +8921,8 @@ function ecPaint(){const cal=document.getElementById('ecCal');if(!cal)return;con
  /* selected day */
  const dl=f.day&&f.day.slice(0,7)===m?(by[f.day]||[]):null;
  $('#ecDay').innerHTML=dl?`<div class="xc-dh"><h3 class="xb-h">${expSD(f.day)}</h3>${expCan.edit()?`<button class="btn sm" onclick="xbQuickOpen();setTimeout(()=>{const d=document.getElementById('xq_date');if(d)d.value='${f.day}'},30)">${ic('plus',14)} เพิ่ม</button>`:''}</div>
-  ${dl.length?dl.map(r=>{const st=r.dir==='in'?['รับเงินแล้ว','st-paid']:(EXP_ST[r.x.status||'pending']||EXP_ST.pending);return `<button class="xc-it" onclick="expView('${r.x.id}')"><span class="xc-ia ${r.dir}">${r.dir==='in'?'↗':'↘'}</span><span class="xc-ix"><b>${esc(r.l.item||r.l.cat||'-')}</b><small>${esc(r.x.no||'')} · ${esc(r.x.requester||'-')} · <span class="ex-st ${st[1]}">${st[0]}</span></small></span><b class="${r.dir==='in'?'pos':(r.ok?'neg':'pend')}">${r.dir==='in'?'+':'−'}${hrM(r.amt)}</b></button>`}).join(''):'<p class="sub xc-none">ไม่มีรายการในวันนี้</p>'}`
-  :'<h3 class="xb-h">เลือกวันในปฏิทิน</h3><p class="sub xc-none">กดที่วันในปฏิทิน เพื่อดูรายการของวันนั้น</p>'}
+  ${dl.length?dl.map(ecItem).join(''):'<p class="sub xc-none">ไม่มีรายการในวันนี้</p>'}<button class="btn sm sec xc-all" onclick="S.ecal.day='';ecPaint()">ดูรายการทั้งเดือน</button>`
+  :`<h3 class="xb-h" style="margin-bottom:10px">รายการเดือน ${ml} <small>(${ls.length} รายการ)</small></h3>${ls.length?Object.keys(by).sort().map(d=>{const a=by[d],i=sum(a.filter(r=>r.dir==='in')),o=sum(a.filter(r=>r.dir==='out'&&r.ok));return `<div class="xc-dg"><b>${OD_DOW[new Date(d+'T00:00:00Z').getUTCDay()]} ${+d.slice(8)} ${TH_MS[mm-1]}</b><span>${i?`<em class="pos">+${hrM(i)}</em>`:''}${o?`<em class="neg">−${hrM(o)}</em>`:''}</span></div>${a.map(ecItem).join('')}`}).join(''):'<p class="sub xc-none">เดือนนี้ยังไม่มีรายการ</p>'}`}
 HR_VIEWS.expCal=viewExpCal;
 HR_VIEWS.expense=()=>{location.replace('#expCal')}; // หน้า บันทึกค่าใช้จ่าย เดิม รวมเข้าปฏิทินค่าใช้จ่ายแล้ว
 
