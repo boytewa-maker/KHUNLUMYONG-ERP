@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-31-ly58">
+<html lang="th" data-build="2026-12-31-ly59">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2336,6 +2336,10 @@ tr.ac-on td{background:#F1F8F5}
 .cf-ro ::placeholder{color:transparent!important}
 .ex-newcat{align-items:center}.ex-newcat select{flex:0 0 170px;width:170px!important}.ex-newcat input{flex:1 1 auto;min-width:200px;width:auto!important}.ex-newcat .btn{flex:none}
 .cf-rofoot .cf-del{color:#C03935}
+.xpo-btn{width:100%;justify-content:space-between;margin-bottom:8px;background:#fff}.xpo{background:#fff;border:1px solid #D3F2B4;border-radius:10px;padding:8px;margin-bottom:10px}
+.xpo-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}.xpo-f select{min-width:0;width:100%}.xpo-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+.xpo-r{display:flex!important;align-items:center;gap:10px;min-height:44px;padding:4px;margin:0!important;border-bottom:1px solid #EEF2F0;cursor:pointer;font-weight:400;font-size:14px;color:#14213d}.xpo-r input{width:20px!important;height:20px!important;min-height:0!important;flex:none;margin:0;accent-color:#0E9E7A}.xpo-r span{flex:1;min-width:0}.xpo-r small{display:block;font-size:12px;color:#667085}.xpo-r em{font-style:normal;color:#9A5B0C}.xpo-r b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.xpo-all{font-weight:600!important;background:#F7FAF9;border-radius:8px}
+.xpo-used{margin:10px 0;padding:10px 12px;border:1px solid #E2EAE7;border-radius:10px;font-size:14px}.xpo-used summary{cursor:pointer;font-weight:600}.xpo-used div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #EEF2F0}.xpo-used summary+div{margin-top:8px}
 .xb-com{background:#EAF9D8;border:1px solid #D3F2B4;border-radius:12px;padding:10px 12px 6px;margin-bottom:10px}.xb-com[hidden]{display:none}.xb-comr{font-size:13px;color:#087660;margin:-2px 0 6px}
 /* ปฏิทินค่าใช้จ่าย */
 .xc-flt{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.xc-flt .field{margin:0}.xc-flt select{min-width:180px}
@@ -8654,12 +8658,12 @@ function viewExpense(){
   <div class="xb-chips" id="exSum"></div><div id="exList"></div></section></div>`};
  });
 }
-function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'?'in':'out',cats=expCats(d),who=d==='in'?'รับจาก':'ผู้เบิก';
+function xbQuickOpen(){if(!expCan.edit())return;S.xpo=null;const f=xbState(),d=f.qd==='in'?'in':'out',cats=expCats(d),who=d==='in'?'รับจาก':'ผู้เบิก';
  modal(d==='in'?'บันทึกรายรับ':'บันทึกรายจ่าย',`${`<div class="seg xb-qseg" role="radiogroup" aria-label="ประเภท"><button class="${d==='out'?'on':''}" onclick="S.exf.qd='out';xbQuickOpen()">รายจ่าย</button><button class="${d==='in'?'on':''}" onclick="S.exf.qd='in';xbQuickOpen()">รายรับ</button></div>`}
  <div class="grid2"><div class="field"><label for="xq_date">วันที่</label><input type="date" id="xq_date" value="${ld()}"></div>
  <div class="field"><label for="xq_item">หมวด / รายการ</label><select id="xq_item" onchange="{const r=expRate(this.value.split('||')[1]);const a=document.getElementById('xq_amt');if(r&&!a.value)a.value=r;xbComToggle()}"><option value="">— เลือก —</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${(c.items||[]).map(n=>`<option value="${esc(c.name+'||'+n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
  <div class="field"><label for="xq_desc">รายละเอียด</label><input id="xq_desc" maxlength="200" placeholder="เช่น ค่าน้ำมันไปส่งของสาขาลาดพร้าว"></div>
- <div class="xb-com" id="xq_com" hidden><div class="grid2"><div class="field"><label for="xq_base">ยอดขาย / รายได้ที่ใช้คิดค่าคอม (บาท)</label><input id="xq_base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="xbComCalc()"></div>
+ <div class="xb-com" id="xq_com" hidden><div id="xq_po"></div><div class="grid2"><div class="field"><label for="xq_base">ยอดขาย / รายได้ที่ใช้คิดค่าคอม (บาท)</label><input id="xq_base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="xbPoManual();xbComCalc()"></div>
  <div class="field"><label for="xq_pct">อัตราค่าคอม (%)</label><input id="xq_pct" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="เช่น 3" oninput="xbComCalc()"></div></div>
  <div class="xb-comr" id="xq_comr">กรอกยอดและเปอร์เซ็นต์ ระบบคำนวณค่าคอมให้ในช่องจำนวนเงิน</div></div>
  <div class="grid2"><div class="field"><label for="xq_amt">จำนวนเงิน (บาท)</label><input id="xq_amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
@@ -8669,8 +8673,8 @@ function xbQuickOpen(){if(!expCan.edit())return;const f=xbState(),d=f.qd==='in'?
  <div class="btns">${d==='out'?`<button class="btn ghost" style="margin-right:auto" onclick="closeModal();expEdit()">บันทึกหลายรายการ</button>`:''}<button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="xq_save" onclick="xbQuickSave('${d}')">บันทึก${d==='in'?'รายรับ':'รายจ่าย'}</button></div>`,{center:true})}
 function xbQuickSave(d){const v=($('#xq_item').value||'').split('||'),amt=Math.round(Number($('#xq_amt').value)*100)/100,who=$('#xq_who').value.trim(),date=$('#xq_date').value||ld();
  if(!v[0]||!v[1])return toast('กรุณาเลือกหมวด / รายการ','err');if(!isFinite(amt)||amt<=0)return toast('จำนวนเงินต้องมากกว่า 0','err');if(!who)return toast(d==='in'?'กรุณากรอกว่ารับเงินจากใคร':'กรุณากรอกชื่อผู้เบิก','err');
- const com=xbIsCom(v[1])?{base:hrN($('#xq_base').value),pct:hrN($('#xq_pct').value)}:null;
- let desc=$('#xq_desc').value.trim();if(com&&com.base&&com.pct){const t=`ยอด ${hrM(com.base)} × ${com.pct}%`;desc=desc?desc+' · '+t:t}
+ const com=xbIsCom(v[1])?{base:hrN($('#xq_base').value),pct:hrN($('#xq_pct').value)}:null,pos=com?xbPoPicked():[];if(pos.length)com.pos=pos.map(b=>({id:b.id,no:b.orderNo||'',date:b.date||'',br:b.branch||'',amt:Math.round(tpTotal(b)*100)/100}));
+ let desc=$('#xq_desc').value.trim();if(com&&com.base&&com.pct){const t=`${pos.length?`PO ${pos.length} ใบ `:''}ยอด ${hrM(com.base)} × ${com.pct}%`;desc=desc?desc+' · '+t:t}
  const row={date,requester:who,lines:[Object.assign({cat:v[0],item:v[1],desc,amount:amt},com&&com.base&&com.pct?com:{})],note:'',by:S.user.id};
  if(d==='in'){Object.assign(row,{dir:'in',status:'paid',paidAt:date,paidBy:S.user.name})}
  else if(expCan.approve())Object.assign(row,{status:'paid',approvedBy:S.user.name,approvedAt:date,paidAt:date,paidBy:S.user.name});else row.status='pending';
@@ -8786,7 +8790,7 @@ function expView(id){if(String(id).startsWith('auto:')){const [,e,m]=id.split(':
  const del=(expCan.edit()&&st==='pending')||expCan.approve()||can('masters')?`<button class="btn sec tp-del" onclick="expDel('${id}')">${ic('trash',15)} ลบ</button>`:'';
  modal((inc?'รายรับเงินสดย่อย ':'บันทึกค่าใช้จ่าย ')+esc(x.no||''),`<div class="tpd"><div class="tpd-hero" style="--bc:#0E9E7A"><div><span class="ex-st ${s[1]}">${s[0]}</span><div class="tpd-no">${esc(x.no||'-')}</div><small>${expSD(x.date)} · ${inc?'รับจาก':'ผู้เบิก'} ${esc(x.requester||'-')}${x.vendor?' · ผู้ขาย '+esc(x.vendor):''}${x.ref?' · อ้างอิง '+esc(x.ref):''}</small></div><div class="tpd-sum"><small>${inc?'ยอดรับรวม':'ยอดรวม'}</small><b>${hrM(expTotal(x))} ฿</b><small>${(x.lines||[]).length} รายการ</small></div></div>
   <div class="tp-tw"><table class="tp-tbl"><thead><tr><th>#</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th class="r">จำนวนเงิน</th></tr></thead><tbody>${(x.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.cat)}</td><td>${esc(l.item)}</td><td>${esc(l.desc||'')}</td><td class="r">${hrM(l.amount)}</td></tr>`).join('')}</tbody></table></div>
-  ${x.note?`<p class="ex-note"><b>หมายเหตุ:</b> ${esc(x.note)}</p>`:''}${x.receipt?`<div class="ex-rcv"><img src="${x.receipt}" alt="ใบเสร็จ"></div>`:''}
+  ${(x.lines||[]).filter(l=>(l.pos||[]).length).map(l=>`<details class="xpo-used"><summary>ใบ PO ที่ใช้คิดค่าคอม ${l.pos.length} ใบ · รวม ${hrM(l.base)} × ${l.pct}%</summary>${l.pos.map(b=>`<div><span>${expSD(b.date)} · ${esc(b.no||'ไม่มีเลข')} · ${esc(b.br||'-')}</span><b>${hrM(b.amt)}</b></div>`).join('')}</details>`).join('')}${x.note?`<p class="ex-note"><b>หมายเหตุ:</b> ${esc(x.note)}</p>`:''}${x.receipt?`<div class="ex-rcv"><img src="${x.receipt}" alt="ใบเสร็จ"></div>`:''}
   <p class="sub ex-log">${x.approvedBy?`${st==='rejected'?'ไม่อนุมัติ':'อนุมัติ'}โดย ${esc(x.approvedBy)} · ${expSD(x.approvedAt)}`:''}${x.paidAt?` · ${inc?'รับเงิน':'จ่ายเงิน'} ${expSD(x.paidAt)}${x.paidBy?' โดย '+esc(x.paidBy):''}`:''}</p>${st==='cancelled'?`<p class="ex-void"><b>ยกเลิกโดย ${esc(x.cancelledBy||'-')} · ${expSD(x.cancelledAt)}</b>${x.cancelReason?' — เหตุผล: '+esc(x.cancelReason):''}<br><small>ไม่นับรวมในยอดรายรับ / รายจ่าย / คงเหลือ</small></p>`:''}
   <div class="tp-factions">${del}<span style="flex:1"></span><button class="btn sec" onclick="expPrint('${id}',this)">${ic('print',15)} ${inc?'พิมพ์ใบรับเงิน':'พิมพ์'}</button>${acts.join('')}</div></div>`,{wide:true,center:true,cls:'tpd-modal'})}
 function expSet(st){const x=hrRows('expense').find(r=>r.id===S.exView);if(!x||!expCan.approve())return;
@@ -8880,9 +8884,32 @@ HR_VIEWS.expense=viewExpense;HR_VIEWS.hrCard=viewHrCard;
 
 /* ค่าคอม: amount = ยอด × % */
 const xbIsCom=n=>/ค่าคอม|คอมมิชชั่น|commission/i.test(String(n||''));
-function xbComToggle(){const it=($('#xq_item')||{}).value||'',box=$('#xq_com');if(!box)return;const on=xbIsCom(it.split('||')[1]);box.hidden=!on;if(on)xbComCalc()}
+function xbComToggle(){const it=($('#xq_item')||{}).value||'',box=$('#xq_com');if(!box)return;const on=xbIsCom(it.split('||')[1]);box.hidden=!on;if(on){xbPoInit();xbComCalc()}}
 function xbComCalc(){const b=hrN(($('#xq_base')||{}).value),p=hrN(($('#xq_pct')||{}).value),r=$('#xq_comr');
  if(b>0&&p>0){const v=Math.round(b*p)/100;$('#xq_amt').value=v.toFixed(2);if(r)r.innerHTML=`ค่าคอม = ${hrM(b)} × ${p}% = <b>${hrM(v)}</b> บาท`}else if(r)r.textContent='กรอกยอดและเปอร์เซ็นต์ ระบบคำนวณค่าคอมให้ในช่องจำนวนเงิน'}
+/* ค่าคอม: เลือกใบ PO TOPS หลายใบ → รวมยอด → × เปอร์เซ็นต์ */
+const xbPoCan=()=>can('topsView')||can('topsEdit')||can('masters');
+async function xbPoInit(){if(S.xpo||!xbPoCan()||!$('#xq_po'))return;const f=S.xpo={open:false,ids:[],mon:'',br:'',load:true};xbPoPaint();
+ try{await hrLoad(['topspo'],true)}catch(e){if(!HR.d.topspo){S.xpo=null;const el=$('#xq_po');if(el)el.innerHTML='';return toast(e.message,'err')}}
+ if(S.xpo!==f)return;f.load=false;const ms=xbPoMons(),now=ld().slice(0,7);f.mon=ms.includes(now)?now:(ms[0]||'');xbPoPaint()}
+const xbPoMons=()=>[...new Set(hrRows('topspo').map(b=>String(b.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+const xbPoShown=()=>{const f=S.xpo;return tpSorted().reverse().filter(b=>(!f.mon||String(b.date||'').slice(0,7)===f.mon)&&(!f.br||(b.branch||'')===f.br))};
+const xbPoPicked=()=>S.xpo&&S.xpo.ids.length?tpSorted().filter(b=>S.xpo.ids.includes(b.id)):[];
+/* PO ที่เคยใช้คิดค่าคอมแล้ว (เอกสารที่ยังไม่ยกเลิก) */
+function xbPoUsed(){const u={};hrRows('expense').filter(x=>!expOff(x)).forEach(x=>(x.lines||[]).forEach(l=>(l.pos||[]).forEach(b=>{(u[b.id]=u[b.id]||[]).push(x.no||'-')})));return u}
+function xbPoTog(id){const a=S.xpo.ids,i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);xbPoSum()}
+function xbPoAll(){const f=S.xpo,v=xbPoShown().map(b=>b.id),all=v.length&&v.every(i=>f.ids.includes(i));f.ids=all?f.ids.filter(i=>!v.includes(i)):[...new Set(f.ids.concat(v))];xbPoSum()}
+function xbPoSum(){const p=xbPoPicked(),b=$('#xq_base');if(b)b.value=p.length?(Math.round(p.reduce((s,x)=>s+tpTotal(x),0)*100)/100).toFixed(2):'';if(!p.length&&$('#xq_amt'))$('#xq_amt').value='';xbPoPaint();xbComCalc()}
+/* พิมพ์ยอดเอง = เลิกใช้ใบที่เลือกไว้ */
+function xbPoManual(){if(S.xpo&&S.xpo.ids.length){S.xpo.ids=[];xbPoPaint()}}
+function xbPoPaint(){const el=$('#xq_po'),f=S.xpo;if(!el||!f)return;const old=el.querySelector('.xpo-list'),y=old?old.scrollTop:0,p=xbPoPicked(),tot=p.reduce((s,b)=>s+tpTotal(b),0);
+ const head=`<button type="button" class="btn sec xpo-btn" aria-expanded="${f.open}" ${f.load?'disabled':''} onclick="S.xpo.open=!S.xpo.open;xbPoPaint()">${f.load?'กำลังโหลดใบ PO...':p.length?`เลือกแล้ว ${p.length} ใบ · รวม ${hrM(tot)}`:'เลือกจากใบ PO TOPS'} <span aria-hidden="true">${f.open?'▴':'▾'}</span></button>`;
+ if(!f.open||f.load){el.innerHTML=head;return}
+ const v=xbPoShown(),u=xbPoUsed(),brs=[...new Set(hrRows('topspo').map(b=>b.branch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th')),all=v.length&&v.every(b=>f.ids.includes(b.id));
+ el.innerHTML=head+`<div class="xpo"><div class="xpo-f"><select aria-label="เดือน" onchange="S.xpo.mon=this.value;xbPoPaint()"><option value="">ทุกเดือน</option>${xbPoMons().map(m=>`<option value="${m}" ${m===f.mon?'selected':''}>${xbMonL(m)}</option>`).join('')}</select><select aria-label="สาขา" onchange="S.xpo.br=this.value;xbPoPaint()"><option value="">ทุกสาขา</option>${brs.map(b=>`<option ${b===f.br?'selected':''}>${esc(b)}</option>`).join('')}</select></div>
+ ${v.length?`<label class="xpo-r xpo-all"><input type="checkbox" ${all?'checked':''} onchange="xbPoAll()"><span>เลือกทั้งหมดที่แสดง (${v.length} ใบ)</span><b>${hrM(v.reduce((s,b)=>s+tpTotal(b),0))}</b></label>
+ <div class="xpo-list">${v.map(b=>`<label class="xpo-r"><input type="checkbox" ${f.ids.includes(b.id)?'checked':''} onchange="xbPoTog('${b.id}')"><span>${esc(b.orderNo||'ไม่มีเลข')} · ${esc(b.branch||'-')}<small>${expSD(b.date)}${u[b.id]?` · <em>เคยคิดแล้วใน ${u[b.id].map(esc).join(', ')}</em>`:''}</small></span><b>${hrM(tpTotal(b))}</b></label>`).join('')}</div>`:'<p class="sub" style="margin:8px 0">ไม่มีใบ PO ตามตัวกรองนี้</p>'}</div>`;
+ const n=el.querySelector('.xpo-list');if(n)n.scrollTop=y}
 /* ===================== ปฏิทินค่าใช้จ่าย ===================== */
 function ecState(){return S.ecal=S.ecal||{mon:ld().slice(0,7),mode:'all',cat:'',who:'',day:''}}
 function ecLines(){const f=ecState();return xbLines().filter(r=>(f.mode==='all'||r.dir===f.mode)&&(!f.cat||r.l.cat===f.cat)&&(!f.who||(r.x.requester||'')===f.who)&&!expOff(r.x))}
