@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-build="2026-12-28-ly57">
+<html lang="th" data-build="2026-12-31-ly58">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -7301,7 +7301,7 @@ function viewHrOrg(){
   for(let d=1;d<=dim;d++){const iso=`${mon}-${String(d).padStart(2,'0')}`,es=ev[iso]||[],h=es.find(x=>x.k==='hol'),lv=es.filter(x=>x.k!=='hol'),dow=(start+d-1)%7;
    cells+=`<button class="od-c ${h?'od-hol':''} ${lv.length?(lv.some(x=>x.k==='lv')?'od-lv':'od-lvp'):''} ${iso===today?'od-today':''} ${dow===0||dow===6?'od-we':''}" onclick="odDay('${iso}')">${iso===today?'<small class="od-tag">วันนี้</small>':''}<b>${d}</b>${h?`<span class="od-t">${esc(h.t)}</span>${h.n?`<span class="od-n" title="${esc(h.n)}">${esc(h.n)}</span>`:''}`:''}${lv.length?`<span class="od-t">${esc(lv[0].t)}${lv.length>1?` +${lv.length-1}`:''}</span>${lv[0].n?`<span class="od-n" title="${esc(lv[0].n)}">${esc(lv[0].n)}</span>`:''}`:''}</button>`}
   const items=[...hol.map(x=>({d:x.date,k:'hol',id:x.id,t:x.name||'วันหยุดบริษัท',s:'วันหยุดบริษัท',n:x.note||''})),
-   ...lvs.map(l=>{const e=hrEmp(l.empId);return {d:l.from<`${mon}-01`?`${mon}-01`:l.from,k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${l.type||'ลา'} · ${e?hrFullName(e):(l.empName||'-')}`,s:`วันลาพนักงาน${l.to&&l.to!==l.from?` · ${dTH(l.from)} – ${dTH(l.to)}`:''} (${(LV_ST[l.status]||LV_ST.pending)[0]})${e&&(e.type==='daily'||l.ded==='yes')&&hrN(e.pay)>0?' · หักเงิน':''}`,n:l.note||''}})].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+   ...lvs.map(l=>{const e=hrEmp(l.empId);return {d:l.from<`${mon}-01`?`${mon}-01`:l.from,k:l.status==='approved'?'lv':'lvp',id:l.id,t:`${l.type||'ลา'} · ${e?hrFullName(e):(l.empName||'-')}`,s:`วันลาพนักงาน${l.to&&l.to!==l.from?` · ${dTH(l.from)} – ${dTH(l.to)}`:''} (${(LV_ST[l.status]||LV_ST.pending)[0]})${(()=>{const w=e&&l.status==='approved'&&wgCalc(e,mon);if(!w)return '';const k=w.cut.filter(d=>odDays(l.from,l.to).includes(d)).length;return k?` · หัก ${k} วัน`:' · ไม่หักเงิน'})()}`,n:l.note||''}})].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
   const mL=new Date(Date.UTC(y,m-1,1)).toLocaleDateString('th-TH',{month:'long',year:'numeric',timeZone:'UTC'});
   const it=x=>{const dt=new Date(x.d+'T00:00:00Z');return `<button class="od-it" onclick="${x.k==='hol'?`odHol('${x.id}')`:`odLeave('${x.id}')`}"><span class="od-dt ${x.k}"><b>${dt.getUTCDate()}</b><small>${OD_DOW[dt.getUTCDay()]}</small></span><span class="od-ix"><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${x.n?`<small class="od-ln">หมายเหตุ: ${esc(x.n)}</small>`:''}</span></button>`};
   return {body:`<div class="panel od"><div class="od-head"><div><h2>${mL}</h2><p class="sub">ปฏิทินวันหยุดบริษัทและวันลาพนักงาน</p></div>
@@ -7318,7 +7318,7 @@ function odDay(iso){const es=odEvents(iso.slice(0,7))[iso]||[];
  ${hrCan.hr()?`<div class="btns" style="margin-top:14px"><button class="btn sec" onclick="odAdd('hol','${iso}')">${ic('plus',15)} วันหยุดบริษัท</button><button class="btn" onclick="odAdd('lv','${iso}')">${ic('plus',15)} บันทึกวันลา</button></div>`:''}`,{center:true})}
 const OD_HOL_F=[{k:'date',l:'วันที่',t:'date',req:1},{k:'name',l:'ชื่อวันหยุด',req:1,ph:'เช่น วันพ่อแห่งชาติ',max:80},{k:'note',l:'หมายเหตุ',max:200}];
 const odLvF=()=>[{k:'empId',l:'พนักงาน',t:'select',req:1,opts:[['','— เลือกพนักงาน —'],...hrActive().map(e=>[e.id,`${e.code||''} ${hrFullName(e)}`])]},{k:'type',l:'ประเภทการลา',t:'select',opts:LV_TYPES},
- {k:'from',l:'ตั้งแต่วันที่',t:'date',req:1},{k:'to',l:'ถึงวันที่',t:'date'},{k:'status',l:'สถานะ',t:'select',opts:Object.entries(LV_ST).map(([k,v])=>[k,v[0]])},{k:'ded',l:'การหักเงิน (รายเดือน)',t:'select',opts:[['no','ไม่หักเงิน'],['yes','หักเงิน (เงินเดือน ÷ 30 ต่อวัน)']]},{k:'note',l:'หมายเหตุ',max:200}];
+ {k:'from',l:'ตั้งแต่วันที่',t:'date',req:1},{k:'to',l:'ถึงวันที่',t:'date'},{k:'status',l:'สถานะ',t:'select',opts:Object.entries(LV_ST).map(([k,v])=>[k,v[0]])},{k:'ded',l:'การหักเงิน (รายเดือน)',t:'select',opts:[['no','ไม่หักเงิน'],['yes','หักเงิน (ลาวันแรกของเดือนไม่หัก)']]},{k:'note',l:'หมายเหตุ',max:200}];
 const odBtns=kind=>`${kind==='leave'?(setTimeout(wgHint,0),'<div id="od_calc" class="wg-hint"></div>'):''}<div class="btns"><button class="btn sec" onclick="closeModal()">ยกเลิก</button><button class="btn" id="od_save" onclick="odSave('${kind}')">บันทึก</button></div>`;
 function odAdd(k,iso){if(!hrCan.hr())return;S.odId=null;S.odRev=null;const d=iso||ld();
  if(k==='hol')modal('เพิ่มวันหยุดบริษัท',hrFields(OD_HOL_F,{date:d})+odBtns('holiday'),{center:true});
@@ -9051,7 +9051,7 @@ async function bkDl(id,fmt){
 
 /* ===== ค่าแรง/เงินเดือนอัตโนมัติ: พนักงาน + วันลา → ปฏิทินค่าใช้จ่าย =====
    คำนวณสดจากข้อมูลพนักงานและวันลา (อนุมัติแล้ว) ไม่เขียนลงฐานข้อมูล · เดือนละ 1 ยอดต่อคน จ่ายวันที่ 1 ของเดือนถัดไป (m = เดือนที่ทำงาน)
-   รายวัน = (วันทั้งหมดในเดือน − วันลา) × ค่าแรง · รายเดือน = เงินเดือน − วันลาที่เลือก "หักเงิน" × เงินเดือน ÷ 30
+   รายวัน = (วันทั้งหมดในเดือน − วันลาที่หัก) × ค่าแรง · รายเดือน = เงินเดือน − วันลาที่เลือก "หักเงิน" × เงินเดือน ÷ 30
    ถ้าเดือนนั้นมีค่าแรง/เงินเดือนที่กรอกเองอยู่แล้ว ระบบไม่นับซ้ำ จนกว่าจะกดใช้ยอดอัตโนมัติ */
 const WG_FROM='2026-12',WG_CAT='ค่าแรงพนักงาน';
 const wgPay=m=>xbAddM(m,1)+'-01'; // วันจ่ายของค่าจ้างเดือน m
@@ -9059,12 +9059,15 @@ const wgPay=m=>xbAddM(m,1)+'-01'; // วันจ่ายของค่าจ�
 const wgOf=d=>d.slice(8)==='01'?xbAddM(d.slice(0,7),-1):d.slice(0,7);
 const wgR2=n=>Math.round((n+Number.EPSILON)*100)/100;
 const wgEnd=m=>{const [y,k]=m.split('-').map(Number);return m+'-'+new Date(Date.UTC(y,k,0)).getUTCDate()};
-function wgCalc(e,m){
+/* กติกาวันลา: ในแต่ละเดือน ลาวันแรกไม่หักเงิน หักตั้งแต่วันที่ 2 (ลา 2 หัก 1) */
+const WG_FREE=1;
+function wgCalc(e,m,lvs){
  const pay=hrN(e.pay);if(!(pay>0)||m<WG_FROM||/^TEST/i.test(e.code||''))return null;
  const m1=m+'-01',m2=wgEnd(m);if(e.status==='resigned'&&!e.end)return null;
  const a=e.start&&e.start>m1?e.start:m1,b=e.status==='resigned'&&e.end<m2?e.end:m2;if(a>b)return null;
  const days=odDays(a,b).length,full=days===odDays(m1,m2).length,daily=e.type==='daily',lv=new Set(),cut=new Set();
- hrRows('leave').filter(l=>l.empId===e.id&&l.status==='approved').forEach(l=>odDays(l.from,l.to).forEach(d=>{if(d>=a&&d<=b){lv.add(d);if(daily||l.ded==='yes')cut.add(d)}}));
+ (lvs||hrRows('leave')).filter(l=>l.empId===e.id&&l.status==='approved').forEach(l=>odDays(l.from,l.to).forEach(d=>{if(d>=a&&d<=b){lv.add(d);if(daily||l.ded==='yes')cut.add(d)}}));
+ [...cut].sort().slice(0,WG_FREE).forEach(d=>cut.delete(d));
  const rate=daily?pay:pay/30,base=daily?days*pay:full?pay:Math.min(pay,rate*days),ded=Math.min(base,cut.size*rate);
  return {e,m,daily,pay,rate,days,full,a,b,leave:[...lv].sort(),cut:[...cut].sort(),base:wgR2(base),ded:wgR2(ded),net:wgR2(base-ded)}}
 const wgRows=m=>hrCan.hr()?hrRows('employee').map(e=>wgCalc(e,m)).filter(Boolean).sort((a,b)=>String(a.e.code||'').localeCompare(String(b.e.code||''),'th',{numeric:true})):[];
@@ -9078,7 +9081,7 @@ function wgLines(){
   wgRows(m).forEach(w=>{if(man[w.daily]||!w.net)return;
    out.push({x:{id:'auto:'+w.e.id+':'+m,no:'อัตโนมัติ',requester:hrFullName(w.e),status:'auto',date:wgPay(m)},l:{cat:WG_CAT,item:(w.daily?'ค่าแรงรายวัน ':'เงินเดือน ')+(w.e.nick||w.e.first||''),desc:'ของเดือน '+xbMonL(m)+' · '+wgText(w)},i:0,dir:'out',date:wgPay(m),amt:w.net,ok:true})})}
  return out}
-const wgText=w=>w.daily?`${w.days-w.cut.length} วัน × ${hrM(w.pay)}${w.cut.length?` (ลา ${w.cut.length} วัน)`:''}`:`${w.full?'เต็มเดือน':w.days+' วัน'}${w.cut.length?` · หักลา ${w.cut.length} วัน`:w.leave.length?` · ลา ${w.leave.length} วัน ไม่หัก`:''}`;
+const wgText=w=>w.daily?`${w.days-w.cut.length} วัน × ${hrM(w.pay)}${w.leave.length?` (ลา ${w.leave.length} วัน ${w.cut.length?`หัก ${w.cut.length}`:'ไม่หัก'})`:''}`:`${w.full?'เต็มเดือน':w.days+' วัน'}${w.cut.length?` · ลา ${w.leave.length} วัน หัก ${w.cut.length}`:w.leave.length?` · ลา ${w.leave.length} วัน ไม่หัก`:''}`;
 const wgD=a=>a.map(d=>+d.slice(8)).join(', ');
 function wgPaint(pm){const m=xbAddM(pm,-1),nx=wgRows(pm),next=nx.length?`<button class="xc-it wg-next" onclick="ecMove(1)"><span class="xc-ix"><b>รอบถัดไป · จ่าย ${expSD(wgPay(pm))}</b><small>ค่าจ้างเดือน ${xbMonL(pm)}${pm>=ld().slice(0,7)?' (ประมาณการ)':''}</small></span><b>${hrM(wgR2(nx.reduce((s,w)=>s+w.net,0)))} ›</b></button>`:'';const el=document.getElementById('ecWage');if(!el)return;
  if(!hrCan.hr()){el.style.display='none';return}
@@ -9091,7 +9094,7 @@ function wgPaint(pm){const m=xbAddM(pm,-1),nx=wgRows(pm),next=nx.length?`<button
 function wgView(id,m){const e=hrEmp(id),w=e&&wgCalc(e,m);if(!w)return;const r=(a,b,c)=>`<div class="wg-r ${c||''}"><span>${a}</span><b>${b}</b></div>`;
  modal(`${w.daily?'ค่าแรง':'เงินเดือน'} ${esc(hrFullName(e))}`,`<p class="sub" style="margin:-6px 0 10px">ค่าจ้างเดือน ${xbMonL(m)} · จ่ายวันที่ ${expSD(wgPay(m))} · คำนวณอัตโนมัติ</p>
  ${r('อัตรา',w.daily?hrM(w.pay)+' / วัน':hrM(w.pay)+' / เดือน')}${r('ช่วงที่คิด',`${expSD(w.a)} – ${expSD(w.b)} (${w.days} วัน)`)}${r('ก่อนหักวันลา',hrM(w.base))}
- ${r('วันลา',w.leave.length?`${w.leave.length} วัน (วันที่ ${wgD(w.leave)})`:'ไม่มี')}${w.leave.length&&!w.daily?r('วันลาที่หักเงิน',w.cut.length?`${w.cut.length} วัน (วันที่ ${wgD(w.cut)})`:'ไม่หัก'):''}
+ ${r('วันลา',w.leave.length?`${w.leave.length} วัน (วันที่ ${wgD(w.leave)})`:'ไม่มี')}${w.leave.length?r('วันลาที่หักเงิน',w.cut.length?`${w.cut.length} วัน (วันที่ ${wgD(w.cut)})`:'ไม่หัก'):''}
  ${w.cut.length?r('หักวันลา',`−${hrM(w.ded)} (${w.cut.length} × ${hrM(wgR2(w.rate))})`,'neg'):''}${r('ยอดที่จ่าย',hrM(w.net)+' บาท','tot')}
  <div class="btns" style="margin-top:14px"><button class="btn sec" onclick="closeModal();S.odMon='${m}';go('hrOrg')">ดูปฏิทินวันลา</button><button class="btn" onclick="closeModal()">ปิด</button></div>`,{center:true})}
 function wgUse(m,daily){const man=wgManual(m,daily);if(!man.length||!expCan.approve())return;
@@ -9101,8 +9104,10 @@ function wgUse(m,daily){const man=wgManual(m,daily);if(!man.length||!expCan.appr
 function wgHint(){const el=document.getElementById('od_calc');if(!el)return;const v=k=>(document.getElementById('hf_'+k)||{}).value||'',e=hrEmp(v('empId')),n=odDays(v('from'),v('to')).length,dd=document.getElementById('hf_ded'),f=dd&&dd.closest('.field');
  if(f)f.style.display=e&&e.type==='daily'?'none':'';
  const p=e?hrN(e.pay):0;if(!e||!n||!(p>0)){el.innerHTML='';return}
- const cut=e.type==='daily'?n*p:v('ded')==='yes'?wgR2(n*p/30):0;
- el.innerHTML=`<b>ลา ${n} วัน · ${cut?`หักจากค่าจ้าง ${hrM(cut)} บาท`:'ไม่หักเงิน'}</b><small>${e.type==='daily'?`พนักงานรายวัน วันละ ${hrM(p)}`:cut?`เงินเดือน ${hrM(p)} ÷ 30 × ${n} วัน`:'เงินเดือนเต็ม'}${v('status')==='approved'?'':' · มีผลเมื่ออนุมัติแล้ว'}</small>`}
+ /* ผลต่างของยอดหัก ก่อน/หลัง ใบลานี้ รวมใบลาอื่นในเดือนเดียวกัน */
+ const old=hrRows('leave').filter(l=>l.id!==S.odId),me=old.concat({empId:e.id,from:v('from'),to:v('to'),status:'approved',ded:v('ded')}),ms=[...new Set(odDays(v('from'),v('to')).map(d=>d.slice(0,7)))];
+ const T=(L,f)=>ms.reduce((t,m)=>{const w=wgCalc(e,m,L);return t+(w?f(w):0)},0),cut=wgR2(T(me,w=>w.ded)-T(old,w=>w.ded)),cd=T(me,w=>w.cut.length)-T(old,w=>w.cut.length);
+ el.innerHTML=`<b>ลา ${n} วัน · ${cut>0?`หัก ${cd} วัน ${hrM(cut)} บาท`:'ไม่หักเงิน'}</b><small>${e.type!=='daily'&&v('ded')!=='yes'?'เลือก "ไม่หักเงิน" ไว้':'แต่ละเดือน ลาวันแรกไม่หัก หักตั้งแต่วันที่ 2'}${v('status')==='approved'?'':' · มีผลเมื่ออนุมัติแล้ว'}</small>`}
 document.addEventListener('input',e=>{if(/^hf_(empId|from|to|ded|status)$/.test(e.target.id||''))wgHint()});
 
 /* ===== โทรศัพท์: ตารางกว้างแสดงเป็นการ์ด — ใส่ชื่อคอลัมน์ให้แต่ละช่อง (CSS อยู่ใน mobile.css, จอคอมไม่เปลี่ยน) ===== */
